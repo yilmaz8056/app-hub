@@ -1,0 +1,22 @@
+{
+    "name": "Sihirli Zar",
+    "short_name": "Zar",
+    "description": "Android uyumlu salla-at özellikli 3 Boyutlu zar simülatörü.",
+    "start_url": "./index.html",
+    "display": "standalone",
+    "background_color": "#0f172a",
+    "theme_color": "#0f172a",
+    "orientation": "portrait",
+    "icons": [
+        {
+            "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgZmlsbD0iIzBmMTcyYSIvPjxwYXRoIGZpbGw9IiNmZmYiIGQ9Ik0zODQgMTI4SDEyOGMtMTcuNiAwLTMyIDE0LjQtMzIgMzJ2MjU2YzAgMTcuNiAxNC40IDMyIDMyIDMyaDI1NmMxNy42IDAgMzItMTQuNCAzMi0zMlYxNjBjMC0xNy42LTE0LjQtMzItMzItMzJ6Ii8+PGNpcmNsZSBjeD0iMTg0IiBjeT0iMTg0IiByPSIyNCIvPjxjaXJjbGUgY3g9IjMyOCIgY3k9IjMyOCIgcj0iMjQiLz48Y2lyY2xlIGN4PSIyNTYiIGN5PSIyNTYiIHI9IjMyIiBmaWxsPSIjOGI1Y2Y2Ii8+PC9zdmc+",
+            "sizes": "192x192",
+            "type": "image/svg+xml"
+        },
+        {
+            "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgZmlsbD0iIzBmMTcyYSIvPjxwYXRoIGZpbGw9IiNmZmYiIGQ9Ik0zODQgMTI4SDEyOGMtMTcuNiAwLTMyIDE0LjQtMzIgMzJ2MjU2YzAgMTcuNiAxNC40IDMyIDMyIDMyaDI1NmMxNy42IDAgMzItMTQuNCAzMi0zMlYxNjBjMC0xNy42LTE0LjQtMzItMzItMzJ6Ii8+PGNpcmNsZSBjeD0iMTg0IiBjeT0iMTg0IiByPSIyNCIvPjxjaXJjbGUgY3g9IjMyOCIgY3k9IjMyOCIgcj0iMjQiLz48Y2lyY2xlIGN4PSIyNTYiIGN5PSIyNTYiIHI9IjMyIiBmaWxsPSIjOGI1Y2Y2Ii8+PC9zdmc+",
+            "sizes": "512x512",
+            "type": "image/svg+xml"
+        }
+    ]
+}

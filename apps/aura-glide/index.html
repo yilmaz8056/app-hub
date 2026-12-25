@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Aura Glide</title>
+    <link rel="stylesheet" href="game.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&display=swap" rel="stylesheet">
+    <script>
+        window.onerror = function(msg, url, lineNo, columnNo, error) {
+            var errDiv = document.createElement('div');
+            errDiv.style.position = 'fixed';
+            errDiv.style.top = '0';
+            errDiv.style.left = '0';
+            errDiv.style.width = '100%';
+            errDiv.style.background = 'red';
+            errDiv.style.color = 'white';
+            errDiv.style.zIndex = '999999';
+            errDiv.style.padding = '20px';
+            errDiv.style.fontFamily = 'monospace';
+            errDiv.innerHTML = 'ERROR: ' + msg + '<br>Line: ' + lineNo + '<br>Col: ' + columnNo + '<br>' + (error ? error.stack : '');
+            document.body.appendChild(errDiv);
+            return false;
+        };
+    </script>
+</head>
+<body>
+    <!-- Orientation Warning (CSS Media Query shows this only on Landscape) -->
+    <div id="portrait-warning">
+        <div class="warning-content">
+            <span class="warning-icon">📱</span>
+            <h2>PLEASE ROTATE</h2>
+            <p>Aura Glide is designed for Portrait Mode.</p>
+        </div>
+    </div>
+
+    <div id="game-container">
+        <canvas id="game-canvas"></canvas>
+        
+        <!-- Near Miss Feedback Layer (managed by JS DOM insertion for performance or Canvas. Let's do Canvas for performance) -->
+        
+        <div id="ui-layer">
+            <!-- Main Menu -->
+            <div id="main-menu" class="screen active">
+                <div class="logo-container">
+                    <h1 class="glow-text title-anim">AURA GLIDE</h1>
+                </div>
+                
+                <div class="character-preview pulse-anim">
+                    <img src="assets/character.jpg" id="menu-character-img" alt="Character" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIj48Y2lyY2xlIGN4PSI1MCIgY3k9IjUwIiByPSI1MCIgZmlsbD0iI2Q0ODg1MiIvPjwvc3ZnPg=='">
+                </div>
+                
+                <div class="menu-buttons">
+                    <button id="btn-play" class="primary-btn">PLAY</button>
+                    <div class="secondary-actions">
+                        <button id="btn-mute" class="icon-btn" aria-label="Toggle Sound">
+                            <span id="mute-icon">🔊</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="stats-panel glass-panel">
+                    <div class="stat-item">
+                        <span class="stat-label">BEST SCORE</span>
+                        <span id="menu-highscore" class="stat-value highlight">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">TOTAL GAMES</span>
+                        <span id="menu-total-games" class="stat-value">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">OBSTACLES PASSED</span>
+                        <span id="menu-total-obs" class="stat-value">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ready Screen -->
+            <div id="ready-screen" class="screen">
+                <h2 id="ready-text" class="glow-text huge">READY?</h2>
+            </div>
+
+            <!-- Game HUD -->
+            <div id="game-hud" class="screen">
+                <div class="score-display">
+                    <span id="current-score" class="score-pop">0</span>
+                </div>
+                <button id="btn-pause" class="icon-btn small pause-pos">⏸️</button>
+            </div>
+
+            <!-- Pause Screen -->
+            <div id="pause-screen" class="screen overlay">
+                <h2 class="glow-text">PAUSED</h2>
+                <div class="menu-buttons">
+                    <button id="btn-resume" class="primary-btn">RESUME</button>
+                    <button id="btn-restart-pause" class="secondary-btn">RESTART (R)</button>
+                    <button id="btn-home-pause" class="secondary-btn">MAIN MENU</button>
+                </div>
+            </div>
+
+            <!-- Game Over Screen -->
+            <div id="game-over-screen" class="screen overlay">
+                <h2 class="glow-text error">GAME OVER</h2>
+                
+                <div class="score-board glass-panel">
+                    <div id="new-record-badge" class="hidden">NEW RECORD!</div>
+                    <div class="score-row">
+                        <p>SCORE</p>
+                        <h3 id="end-score">0</h3>
+                    </div>
+                    <div class="score-row">
+                        <p>BEST</p>
+                        <h4 id="end-highscore">0</h4>
+                    </div>
+                </div>
+                
+                <div class="menu-buttons">
+                    <button id="btn-restart" class="primary-btn">RETRY</button>
+                    <button id="btn-home" class="secondary-btn">HOME</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <img src="assets/character.jpg" id="game-character-img" style="display: none;" onerror="this.onerror=null; this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIj48Y2lyY2xlIGN4PSI1MCIgY3k9IjUwIiByPSI1MCIgZmlsbD0iI2Q0ODg1MiIvPjwvc3ZnPg==';">
+
+    <script src="game.js"></script>
+</body>
+</html>

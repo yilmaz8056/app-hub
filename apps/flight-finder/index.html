@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AeroFinder | Premium Uçuş Arama</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="video-background">
+        <div class="glow glow-1"></div>
+        <div class="glow glow-2"></div>
+    </div>
+    
+    <header>
+        <div class="logo">
+            <i class="fa-solid fa-plane-up"></i>
+            <span>AeroFinder</span>
+        </div>
+        <nav>
+            <a href="#" class="active">Uçuşlar</a>
+            <a href="#">Oteller</a>
+            <a href="#">Araç Kiralama</a>
+            <button class="btn-primary">Giriş Yap</button>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero">
+            <h1>Dünyayı Keşfetmeye Hazır Mısın?</h1>
+            <p>En uygun fiyatlarla, premium uçuş deneyimi şimdi parmaklarının ucunda.</p>
+        </section>
+
+        <section class="search-container glass-panel">
+            <div class="trip-type">
+                <label class="radio-btn">
+                    <input type="radio" name="trip" value="round" checked>
+                    <span>Gidiş - Dönüş</span>
+                </label>
+                <label class="radio-btn">
+                    <input type="radio" name="trip" value="one">
+                    <span>Tek Yön</span>
+                </label>
+            </div>
+            
+            <form id="searchForm" class="search-form">
+                <div class="input-group">
+                    <i class="fa-solid fa-plane-departure"></i>
+                    <div class="input-field">
+                        <label>Kalkış</label>
+                        <input type="text" id="origin" placeholder="Şehir veya Havalimanı" required autocomplete="off">
+                    </div>
+                </div>
+                
+                <div class="swap-btn-container">
+                    <button type="button" id="swapBtn" class="swap-btn"><i class="fa-solid fa-arrow-right-arrow-left"></i></button>
+                </div>
+                
+                <div class="input-group">
+                    <i class="fa-solid fa-plane-arrival"></i>
+                    <div class="input-field">
+                        <label>Varış</label>
+                        <input type="text" id="destination" placeholder="Şehir veya Havalimanı" required autocomplete="off">
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <i class="fa-regular fa-calendar-days"></i>
+                    <div class="input-field">
+                        <label>Gidiş Tarihi</label>
+                        <input type="date" id="departDate" required>
+                    </div>
+                </div>
+
+                <div class="input-group" id="returnDateGroup">
+                    <i class="fa-regular fa-calendar-check"></i>
+                    <div class="input-field">
+                        <label>Dönüş Tarihi</label>
+                        <input type="date" id="returnDate">
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <i class="fa-solid fa-user-group"></i>
+                    <div class="input-field">
+                        <label>Yolcu</label>
+                        <select id="passengers">
+                            <option value="1">1 Yetişkin</option>
+                            <option value="2">2 Yetişkin</option>
+                            <option value="3">3 Yetişkin</option>
+                            <option value="4">4+ Yetişkin</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn-search">
+                    <i class="fa-solid fa-magnifying-glass"></i> Uçuş Bul
+                </button>
+            </form>
+        </section>
+
+        <section id="resultsSection" class="results-section hidden">
+            <div class="results-header">
+                <h2 id="resultsTitle">Arama Sonuçları</h2>
+                <div class="filters">
+                    <button class="filter-btn active" data-sort="price">En Ucuz</button>
+                    <button class="filter-btn" data-sort="duration">En Hızlı</button>
+                    <button class="filter-btn" data-sort="recommended">Önerilen</button>
+                </div>
+            </div>
+            
+            <div id="loadingSpinner" class="loading-spinner hidden">
+                <div class="spinner"></div>
+                <p>En iyi teklifler aranıyor...</p>
+            </div>
+
+            <div id="flightList" class="flight-list">
+                <!-- Flights will be injected here by JS -->
+            </div>
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>

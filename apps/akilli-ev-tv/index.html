@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Salon Komuta Merkezi - Samsung TV</title>
+    <link rel="stylesheet" href="app.css">
+</head>
+<body>
+    <div class="tv-container">
+        <!-- ÜST BİLGİ VE MODÜL SEKMELERİ -->
+        <header class="header">
+            <div class="header-top">
+                <div class="brand">
+                    <span class="brand-icon">🌟</span>
+                    <div class="brand-text">
+                        <h1>SALON KOMUTA MERKEZİ</h1>
+                        <span class="brand-sub">Samsung UE43AU8000 • Hepsi Bir Arada Portalı</span>
+                    </div>
+                </div>
+
+                <div class="header-info">
+                    <div class="status-pill">
+                        <span class="status-dot"></span>
+                        <span class="status-text">Yerel Ağ</span>
+                        <span class="ip-badge">192.168.1.150</span>
+                    </div>
+                    <div class="weather-widget">
+                        <span class="weather-icon">⛅</span>
+                        <div class="weather-info">
+                            <span class="weather-temp">19°C</span>
+                            <span class="weather-desc">İstanbul</span>
+                        </div>
+                    </div>
+                    <div class="clock-widget">
+                        <div id="liveClock" class="clock-time">12:00:00</div>
+                        <div id="liveDate" class="clock-date">16 Kasım 2026</div>
+                    </div>
+                    <button id="fullscreenBtn" class="fullscreen-btn focusable" title="Tam Ekran Modu">
+                        <span class="fs-icon">⛶</span>
+                        <span class="fs-text">Tam Ekran</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- MODÜL SEÇİM SEKMELERİ (5 DENGELİ ANA MODÜL) -->
+            <nav class="nav-tabs" id="navTabs">
+                <button class="nav-tab focusable active" data-tab="smart-home">
+                    <span class="tab-icon">🏠</span> Akıllı Ev
+                </button>
+                <button class="nav-tab focusable" data-tab="finance-hub">
+                    <span class="tab-icon">📈</span> Canlı Finans
+                </button>
+                <button class="nav-tab focusable" data-tab="sports-hub">
+                    <span class="tab-icon">⚽</span> Canlı Futbol
+                </button>
+                <button class="nav-tab focusable" data-tab="radio-player">
+                    <span class="tab-icon">📻</span> Canlı Radyo & Müzik
+                </button>
+                <button class="nav-tab focusable" data-tab="ambient-frame" id="ambientTabBtn">
+                    <span class="tab-icon">🔥</span> Ambiyans & Sanat
+                </button>
+            </nav>
+        </header>
+
+        <!-- MODÜL İÇERİKLERİ -->
+        <main class="modules-container">
+            <!-- 1. MODÜL: AKILLI EV -->
+            <section id="tab-smart-home" class="tab-module active">
+                <div class="scenes-grid">
+                    <button class="scene-btn focusable active" data-scene="home">
+                        <span class="scene-icon">🏡</span>
+                        <div class="scene-details">
+                            <span class="scene-name">Evdeyim</span>
+                            <span class="scene-desc">Tüm sistemler aktif</span>
+                        </div>
+                    </button>
+                    <button class="scene-btn focusable" data-scene="away">
+                        <span class="scene-icon">🚶</span>
+                        <div class="scene-details">
+                            <span class="scene-name">Dışarıdayım</span>
+                            <span class="scene-desc">Işıkları kapat, alarm kur</span>
+                        </div>
+                    </button>
+                    <button class="scene-btn focusable" data-scene="movie">
+                        <span class="scene-icon">🍿</span>
+                        <div class="scene-details">
+                            <span class="scene-name">Sinema Modu</span>
+                            <span class="scene-desc">Loş aydınlatma & TV</span>
+                        </div>
+                    </button>
+                    <button class="scene-btn focusable" data-scene="night">
+                        <span class="scene-icon">🌙</span>
+                        <div class="scene-details">
+                            <span class="scene-name">Gece Modu</span>
+                            <span class="scene-desc">Sadece koridor aktif</span>
+                        </div>
+                    </button>
+                </div>
+
+                <div class="module-grid grid-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title-group"><span class="card-icon">🛋️</span><h3>Salon</h3></div>
+                            <span class="badge badge-temp">22.4°C</span>
+                        </div>
+                        <div class="device-list">
+                            <div class="device-item focusable" data-device="living_main_light">
+                                <div class="device-info"><span class="device-icon">💡</span><div><div class="device-name">Tavan Aydınlatması</div><div class="device-state">Açık • %80</div></div></div>
+                                <div class="toggle-switch on"></div>
+                            </div>
+                            <div class="device-item focusable" data-device="living_ambient_light">
+                                <div class="device-info"><span class="device-icon">🌈</span><div><div class="device-name">TV Ambilight</div><div class="device-state">Açık • Mavi</div></div></div>
+                                <div class="toggle-switch on"></div>
+                            </div>
+                            <div class="device-item focusable" data-device="living_ac">
+                                <div class="device-info"><span class="device-icon">❄️</span><div><div class="device-name">Klima</div><div class="device-state">Kapalı • 22°C</div></div></div>
+                                <div class="toggle-switch off"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title-group"><span class="card-icon">🛏️</span><h3>Yatak Odası</h3></div>
+                            <span class="badge badge-temp">21.8°C</span>
+                        </div>
+                        <div class="device-list">
+                            <div class="device-item focusable" data-device="bed_main_light">
+                                <div class="device-info"><span class="device-icon">💡</span><div><div class="device-name">Yatak Başı Lambası</div><div class="device-state">Kapalı</div></div></div>
+                                <div class="toggle-switch off"></div>
+                            </div>
+                            <div class="device-item focusable" data-device="bed_curtain">
+                                <div class="device-info"><span class="device-icon">🪟</span><div><div class="device-name">Akıllı Perde</div><div class="device-state">Açık (%100)</div></div></div>
+                                <div class="toggle-switch on"></div>
+                            </div>
+                            <div class="device-item focusable" data-device="bed_air">
+                                <div class="device-info"><span class="device-icon">🍃</span><div><div class="device-name">Hava Temizleyici</div><div class="device-state">Otomatik • İyi</div></div></div>
+                                <div class="toggle-switch on"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title-group"><span class="card-icon">🍳</span><h3>Mutfak & Diğer</h3></div>
+                            <span class="badge badge-temp">23.1°C</span>
+                        </div>
+                        <div class="device-list">
+                            <div class="device-item focusable" data-device="kitchen_spot">
+                                <div class="device-info"><span class="device-icon">💡</span><div><div class="device-name">Tezgah Spotları</div><div class="device-state">Açık</div></div></div>
+                                <div class="toggle-switch on"></div>
+                            </div>
+                            <div class="device-item focusable" data-device="coffee_plug">
+                                <div class="device-info"><span class="device-icon">☕</span><div><div class="device-name">Kahve Makinesi</div><div class="device-state">Beklemede</div></div></div>
+                                <div class="toggle-switch off"></div>
+                            </div>
+                            <div class="device-item focusable" data-device="hall_motion">
+                                <div class="device-info"><span class="device-icon">🚶</span><div><div class="device-name">Koridor Sensörü</div><div class="device-state">Hareketsiz</div></div></div>
+                                <span class="badge badge-green">Aktif</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title-group"><span class="card-icon">⚡</span><h3>Enerji & Güvenlik</h3></div>
+                            <span class="badge badge-green">Normal</span>
+                        </div>
+                        <div class="stat-summary">
+                            <div class="stat-big">
+                                <span class="stat-num">1.28</span>
+                                <span class="stat-unit">kW Anlık Tüketim</span>
+                            </div>
+                            <div class="stat-rows">
+                                <div class="stat-row"><span>Günün Toplamı</span><strong>9.4 kWh</strong></div>
+                                <div class="stat-row"><span>Şebeke Voltajı</span><strong>228 V</strong></div>
+                                <div class="stat-row"><span>Kapı Sensörleri</span><strong class="text-green">Tümü Kilitli</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. MODÜL: FİNANS, DÖVİZ & BORSA (CANLI VE GÜNCEL) -->
+            <section id="tab-finance-hub" class="tab-module">
+                <div class="finance-status-header">
+                    <span class="badge badge-green" id="financeLiveBadge">● CANLI PİYASA BAĞLANTISI</span>
+                    <span class="finance-sync-time" id="financeSyncTime">Yükleniyor...</span>
+                </div>
+                <div class="module-grid grid-4">
+                    <div class="card market-card focusable">
+                        <div class="market-top">
+                            <span class="market-flag">💵</span>
+                            <span class="market-symbol">USD / TRY</span>
+                        </div>
+                        <div class="market-price" id="card-usd-price">-- ₺</div>
+                        <div class="market-change" id="card-usd-change">--</div>
+                        <div class="mini-chart chart-up"></div>
+                    </div>
+
+                    <div class="card market-card focusable">
+                        <div class="market-top">
+                            <span class="market-flag">💶</span>
+                            <span class="market-symbol">EUR / TRY</span>
+                        </div>
+                        <div class="market-price" id="card-eur-price">-- ₺</div>
+                        <div class="market-change" id="card-eur-change">--</div>
+                        <div class="mini-chart chart-down"></div>
+                    </div>
+
+                    <div class="card market-card focusable">
+                        <div class="market-top">
+                            <span class="market-flag">🪙</span>
+                            <span class="market-symbol">Gram Altın (TL)</span>
+                        </div>
+                        <div class="market-price" id="card-gold-price">-- ₺</div>
+                        <div class="market-change" id="card-gold-change">--</div>
+                        <div class="mini-chart chart-up"></div>
+                    </div>
+
+                    <div class="card market-card focusable">
+                        <div class="market-top">
+                            <span class="market-flag">📈</span>
+                            <span class="market-symbol">BIST 100</span>
+                        </div>
+                        <div class="market-price" id="card-bist-price">--</div>
+                        <div class="market-change" id="card-bist-change">--</div>
+                        <div class="mini-chart chart-up"></div>
+                    </div>
+
+                    <div class="card market-card focusable">
+                        <div class="market-top">
+                            <span class="market-flag">₿</span>
+                            <span class="market-symbol">Bitcoin (BTC/USDT)</span>
+                        </div>
+                        <div class="market-price" id="card-btc-price">$--</div>
+                        <div class="market-change" id="card-btc-change">--</div>
+                        <div class="mini-chart chart-up"></div>
+                    </div>
+
+                    <div class="card market-card focusable">
+                        <div class="market-top">
+                            <span class="market-flag">Ξ</span>
+                            <span class="market-symbol">Ethereum (ETH/USDT)</span>
+                        </div>
+                        <div class="market-price" id="card-eth-price">$--</div>
+                        <div class="market-change" id="card-eth-change">--</div>
+                        <div class="mini-chart chart-up"></div>
+                    </div>
+
+                    <div class="card market-card focusable">
+                        <div class="market-top">
+                            <span class="market-flag">⛽</span>
+                            <span class="market-symbol">Brent Petrol</span>
+                        </div>
+                        <div class="market-price" id="card-brent-price">$--</div>
+                        <div class="market-change" id="card-brent-change">--</div>
+                        <div class="mini-chart chart-down"></div>
+                    </div>
+
+                    <div class="card market-card focusable">
+                        <div class="market-top">
+                            <span class="market-flag">🥈</span>
+                            <span class="market-symbol">Gümüş (Ons)</span>
+                        </div>
+                        <div class="market-price" id="card-silver-price">$--</div>
+                        <div class="market-change" id="card-silver-change">--</div>
+                        <div class="mini-chart chart-up"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. MODÜL: CANLI FUTBOL & SKOR (CANLI SÜPER LİG VERİSİ) -->
+            <section id="tab-sports-hub" class="tab-module">
+                <div class="sports-status-header">
+                    <span class="badge badge-green" id="sportsLiveBadge">● CANLI TRENDYOL SÜPER LİG</span>
+                    <span class="sports-sync-time" id="sportsSyncTime">Yükleniyor...</span>
+                </div>
+                <div class="module-grid grid-2 sports-grid">
+                    <div class="card sports-card">
+                        <div class="card-header">
+                            <div class="card-title-group"><span class="card-icon">⚽</span><h3>Süper Lig Maçları</h3></div>
+                            <span class="badge badge-live" id="liveMatchBadge">CANLI / YAKLAŞAN</span>
+                        </div>
+                        <div class="matches-scroll-container">
+                            <div class="match-list" id="realMatchesList">
+                                <div class="match-card focusable"><div class="match-league">Yükleniyor...</div></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card sports-card">
+                        <div class="card-header">
+                            <div class="card-title-group"><span class="card-icon">📊</span><h3>Süper Lig Puan Durumu</h3></div>
+                            <span class="badge badge-blue">Resmi Sıralama (2026 Sezonu)</span>
+                        </div>
+                        <div class="standings-dual-container">
+                            <table class="standings-table standings-table-col">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 28px;">#</th>
+                                        <th>Takım</th>
+                                        <th style="width: 32px; text-align: center;">O</th>
+                                        <th style="width: 36px; text-align: center;">Av</th>
+                                        <th style="width: 38px; text-align: right;">P</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="realStandingsCol1">
+                                    <tr><td colspan="5" style="text-align: center; color: #64748b; padding: 12px;">Yükleniyor...</td></tr>
+                                </tbody>
+                            </table>
+                            <table class="standings-table standings-table-col">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 28px;">#</th>
+                                        <th>Takım</th>
+                                        <th style="width: 32px; text-align: center;">O</th>
+                                        <th style="width: 36px; text-align: center;">Av</th>
+                                        <th style="width: 38px; text-align: right;">P</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="realStandingsCol2">
+                                    <tr><td colspan="5" style="text-align: center; color: #64748b; padding: 12px;">Yükleniyor...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. MODÜL: CANLI RADYO (ANINDA BAŞLAYAN POWER GRUBU) -->
+            <section id="tab-radio-player" class="tab-module">
+                <div class="radio-layout">
+                    <div class="radio-stations-list">
+                        <div class="station-item focusable active" data-stream="powerturk" data-name="PowerTürk FM">
+                            <span class="station-icon">📻</span>
+                            <div class="station-meta">
+                                <strong>PowerTürk FM</strong>
+                                <span>En Sevilen Türkçe Pop • Hızlı Akış</span>
+                            </div>
+                            <span class="station-playing-badge">ÇALIYOR</span>
+                        </div>
+                        <div class="station-item focusable" data-stream="powerpop" data-name="Power Pop">
+                            <span class="station-icon">🎵</span>
+                            <div class="station-meta">
+                                <strong>Power Pop</strong>
+                                <span>En Popüler Yabancı Hit Şarkılar</span>
+                            </div>
+                        </div>
+                        <div class="station-item focusable" data-stream="powerlove" data-name="Power Love">
+                            <span class="station-icon">❤️</span>
+                            <div class="station-meta">
+                                <strong>Power Love</strong>
+                                <span>Duygusal & Romantik Aşk Klasikleri</span>
+                            </div>
+                        </div>
+                        <div class="station-item focusable" data-stream="powerturkakustik" data-name="PowerTürk Akustik">
+                            <span class="station-icon">🎸</span>
+                            <div class="station-meta">
+                                <strong>PowerTürk Akustik</strong>
+                                <span>Sakin & Akustik Türkçe Şarkılar</span>
+                            </div>
+                        </div>
+                        <div class="station-item focusable" data-stream="powerturkslow" data-name="PowerTürk Slow">
+                            <span class="station-icon">☕</span>
+                            <div class="station-meta">
+                                <strong>PowerTürk Slow</strong>
+                                <span>Dinlendirici Türkçe Slow</span>
+                            </div>
+                        </div>
+                        <div class="station-item focusable" data-stream="powerdeep" data-name="Power Deep Beats">
+                            <span class="station-icon">🎧</span>
+                            <div class="station-meta">
+                                <strong>Power Deep</strong>
+                                <span>Lofi, Deep House & Chill Beats</span>
+                            </div>
+                        </div>
+                        <div class="station-item focusable" data-stream="powergold" data-name="Power Gold Nostalji">
+                            <span class="station-icon">👑</span>
+                            <div class="station-meta">
+                                <strong>Power Gold</strong>
+                                <span>70'ler, 80'ler, 90'lar Retro Klasikler</span>
+                            </div>
+                        </div>
+                        <div class="station-item focusable" data-stream="powerdance" data-name="Power Dance Club">
+                            <span class="station-icon">⚡</span>
+                            <div class="station-meta">
+                                <strong>Power Dance</strong>
+                                <span>Kulüp & Elektronik Dans Müzikleri</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="radio-now-playing">
+                        <div class="vinyl-record" id="vinylRecord">
+                            <div class="vinyl-center">🎶</div>
+                        </div>
+                        <div class="track-info">
+                            <h2 id="nowPlayingTitle">PowerTürk FM</h2>
+                            <p id="nowPlayingDesc">Canlı Kesintisiz Yayın</p>
+                        </div>
+                        <div class="audio-visualizer" id="visualizer">
+                            <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+                            <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+                            <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+                        </div>
+                        <div class="radio-controls">
+                            <button id="playPauseBtn" class="radio-btn focusable">⏸ Duraklat</button>
+                            <button id="ambientSoundBtn" class="radio-btn focusable">🔥 Gerçek Şömine Sesi</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 5. MODÜL: AMBİYANS & SANAT (GERÇEKÇİ CANLI VİDEO ŞÖMİNE, AKVARYUM & 4K SANAT) -->
+            <section id="tab-ambient-frame" class="tab-module">
+                <div class="ambient-fullscreen-view" id="ambientFullscreenView">
+                    <!-- 1. CANLI ULTRA GERÇEKÇİ ŞÖMİNE VİDEOSU (SAMSUNG TV H.264 MP4) -->
+                    <div class="ambient-slide active" id="slideFireplace" data-index="0">
+                        <video id="fireplaceVideo" class="ambient-video" src="fireplace.mp4" loop muted playsinline preload="auto"></video>
+                        <div class="ambient-vignette"></div>
+                    </div>
+
+                    <!-- 2. CANLI ULTRA GERÇEKÇİ AKVARYUM VİDEOSU (SAMSUNG TV H.264 MP4) -->
+                    <div class="ambient-slide" id="slideAquarium" data-index="1">
+                        <video id="aquariumVideo" class="ambient-video" src="aquarium.mp4" loop muted playsinline preload="auto"></video>
+                        <div class="ambient-vignette"></div>
+                    </div>
+
+                    <!-- 3-7. YEREL YÜKSEK ÇÖZÜNÜRLÜKLÜ SANAT & DOĞA ESERLERİ (SİYAH EKRAN YOK, %100 YEREL) -->
+                    <div class="ambient-slide slide-art" data-index="2" style="background-image: url('art/starry_night.jpg');">
+                        <div class="art-meta-tag">Vincent van Gogh • Yıldızlı Gece</div>
+                    </div>
+                    <div class="ambient-slide slide-art" data-index="3" style="background-image: url('art/water_lilies.jpg');">
+                        <div class="art-meta-tag">Claude Monet • Nilüferler</div>
+                    </div>
+                    <div class="ambient-slide slide-art" data-index="4" style="background-image: url('art/great_wave.jpg');">
+                        <div class="art-meta-tag">Katsushika Hokusai • Büyük Dalga</div>
+                    </div>
+                    <div class="ambient-slide slide-art" data-index="5" style="background-image: url('art/matterhorn.jpg');">
+                        <div class="art-meta-tag">İsviçre Alpleri • Matterhorn</div>
+                    </div>
+                    <div class="ambient-slide slide-art" data-index="6" style="background-image: url('art/mount_fuji.jpg');">
+                        <div class="art-meta-tag">Fuji Dağı • Kiraz Çiçekleri (Sakura)</div>
+                    </div>
+
+                    <!-- PROFESYONEL OTOMATİK GİZLENEN KONTROL ÇUBUĞU (Hareketsizken 3.5 sn sonra kaybolur) -->
+                    <div class="ambient-bottom-controls" id="ambientBottomControls">
+                        <div class="ambient-controls-pill">
+                            <button class="ambient-ctrl-btn focusable active" data-slide="0">
+                                <span class="btn-icon">🔥</span> Canlı Şömine
+                            </button>
+                            <button class="ambient-ctrl-btn focusable" data-slide="1">
+                                <span class="btn-icon">🐠</span> Tropikal Akvaryum
+                            </button>
+                            <button class="ambient-ctrl-btn focusable" data-slide="2">
+                                <span class="btn-icon">🌌</span> Yıldızlı Gece
+                            </button>
+                            <button class="ambient-ctrl-btn focusable" data-slide="3">
+                                <span class="btn-icon">🪷</span> Nilüferler
+                            </button>
+                            <button class="ambient-ctrl-btn focusable" data-slide="4">
+                                <span class="btn-icon">🌊</span> Büyük Dalga
+                            </button>
+                            <button class="ambient-ctrl-btn focusable" data-slide="5">
+                                <span class="btn-icon">🏔️</span> Alp Dağları
+                            </button>
+                            <button class="ambient-ctrl-btn focusable" data-slide="6">
+                                <span class="btn-icon">🌸</span> Fuji Dağı
+                            </button>
+                            <div class="ambient-divider"></div>
+                            <button class="ambient-ctrl-btn exit-btn focusable" id="ambientExitBtn">
+                                <span class="btn-icon">✕</span> Çıkış (GERİ)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- ALT BİLGİ & KUMANDA REHBERİ -->
+        <footer class="footer">
+            <div class="remote-hints">
+                <div class="hint-item"><span class="key-badge">▲ ▼ ◄ ►</span> Gezin</div>
+                <div class="hint-item"><span class="key-badge">OK / SEÇ</span> Çalıştır / Değiştir</div>
+                <div class="hint-item"><span class="key-badge">GERİ</span> Sekmelere / Geri Dön</div>
+            </div>
+            <div class="app-version">Samsung Smart TV Portal • Tizen 6.0 • Canlı Veri Aktif</div>
+        </footer>
+    </div>
+
+    <!-- SES ÇALICILAR -->
+    <audio id="audioPlayer" preload="none"></audio>
+    <audio id="fireplaceAudio" src="fireplace.ogg" loop preload="auto"></audio>
+
+    <script src="app.js"></script>
+</body>
+</html>

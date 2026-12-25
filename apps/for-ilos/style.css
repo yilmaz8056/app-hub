@@ -1,0 +1,446 @@
+/* Modern ve Estetik CSS */
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap');
+
+:root {
+  /* Renk Paleti */
+  --bg-color: #faf5f7;
+  --primary-color: #ffb6c1; /* Pastel Pink */
+  --secondary-color: #e6e6fa; /* Lavender */
+  --accent-color: #ff6b81; /* Soft Red */
+  --text-dark: #4a4a4a;
+  --text-light: #7a7a7a;
+  --glass-bg: rgba(255, 255, 255, 0.6);
+  --glass-border: rgba(255, 255, 255, 0.4);
+  --glass-shadow: 0 8px 32px 0 rgba(255, 182, 193, 0.15);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Outfit', sans-serif;
+  background: linear-gradient(135deg, var(--bg-color) 0%, #fff0f5 100%);
+  color: var(--text-dark);
+  min-height: 100vh;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* Glassmorphism Genel Sınıfı */
+.glass-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border);
+  border-radius: 24px;
+  box-shadow: var(--glass-shadow);
+  padding: 2rem;
+  margin-bottom: 2rem;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.glass-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 40px 0 rgba(255, 182, 193, 0.25);
+}
+
+/* Container */
+.container {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+}
+
+/* Tipografi */
+h1, h2, h3 {
+  font-weight: 700;
+  margin-bottom: 1rem;
+  color: var(--accent-color);
+}
+
+h1 {
+  font-size: 2.5rem;
+  text-align: center;
+  margin-bottom: 0.5rem;
+}
+
+.subtitle {
+  text-align: center;
+  font-size: 1.1rem;
+  color: var(--text-light);
+  margin-bottom: 2rem;
+}
+
+/* Butonlar */
+.btn {
+  background: linear-gradient(135deg, var(--primary-color) 0%, var(--accent-color) 100%);
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 30px;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(255, 107, 129, 0.3);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 6px 20px rgba(255, 107, 129, 0.4);
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn-secondary {
+  background: white;
+  color: var(--accent-color);
+  border: 2px solid var(--primary-color);
+  box-shadow: none;
+}
+
+/* Özel Bölümler */
+/* 1. Karşılama */
+.welcome-section {
+  text-align: center;
+  margin-bottom: 3rem;
+  animation: fadeInDown 1s ease;
+}
+
+.random-message {
+  font-size: 1.2rem;
+  font-weight: 300;
+  color: var(--text-dark);
+  min-height: 3rem;
+  margin: 1rem 0;
+  font-style: italic;
+  transition: opacity 0.5s;
+}
+
+/* 2. İhtiyaçlar */
+.needs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.need-item {
+  background: white;
+  border-radius: 16px;
+  padding: 1rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: 1px solid var(--secondary-color);
+}
+
+.need-item:hover {
+  background: var(--primary-color);
+  color: white;
+  transform: scale(1.05);
+}
+
+.need-icon {
+  font-size: 2rem;
+  margin-bottom: 0.5rem;
+}
+
+#need-response {
+  margin-top: 1.5rem;
+  padding: 1rem;
+  background: var(--secondary-color);
+  border-radius: 12px;
+  display: none;
+  font-weight: 600;
+}
+
+/* 3. Quiz */
+.quiz-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 1rem;
+}
+
+.quiz-option {
+  padding: 12px 20px;
+  border: 2px solid var(--secondary-color);
+  border-radius: 12px;
+  background: white;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: left;
+  font-family: inherit;
+  font-size: 1rem;
+  color: var(--text-dark);
+}
+
+.quiz-option:hover {
+  background: var(--secondary-color);
+}
+
+.quiz-option.selected {
+  background: var(--primary-color);
+  color: white;
+  border-color: var(--primary-color);
+}
+
+/* 4. Bugünün Görevi */
+.task-box {
+  text-align: center;
+  padding: 2rem;
+  background: white;
+  border-radius: 20px;
+  border: 2px dashed var(--primary-color);
+  margin-top: 1rem;
+}
+
+.task-text {
+  font-size: 1.3rem;
+  font-weight: 600;
+  margin-bottom: 1.5rem;
+}
+
+/* 5. Mutluluk Kutusu */
+.box-container {
+  text-align: center;
+  padding: 2rem 0;
+}
+
+.surprise-box {
+  font-size: 5rem;
+  cursor: pointer;
+  transition: transform 0.3s;
+  display: inline-block;
+}
+
+.surprise-box:hover {
+  transform: scale(1.1) rotate(5deg);
+}
+
+.surprise-box.opened {
+  transform: scale(1.2);
+  animation: wobble 0.5s;
+}
+
+#box-message {
+  margin-top: 1.5rem;
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--accent-color);
+  min-height: 3rem;
+}
+
+/* 6. Anılar Timeline */
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.memory-card {
+  display: flex;
+  flex-direction: column;
+  background: white;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+}
+
+@media (min-width: 600px) {
+  .memory-card {
+    flex-direction: row;
+  }
+  .memory-img-container {
+    width: 200px;
+    flex-shrink: 0;
+  }
+}
+
+.memory-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  min-height: 150px;
+}
+
+.memory-content {
+  padding: 1.5rem;
+  flex-grow: 1;
+}
+
+.memory-date {
+  font-size: 0.85rem;
+  color: var(--text-light);
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+}
+
+/* 7. Bucket List */
+.bucket-list {
+  list-style: none;
+  margin-top: 1rem;
+}
+
+.bucket-item {
+  display: flex;
+  align-items: center;
+  padding: 12px 16px;
+  background: white;
+  border-radius: 12px;
+  margin-bottom: 10px;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: 1px solid transparent;
+}
+
+.bucket-item:hover {
+  border-color: var(--secondary-color);
+}
+
+.bucket-item.completed {
+  background: #f0f0f0;
+  opacity: 0.7;
+}
+
+.bucket-item.completed span {
+  text-decoration: line-through;
+  color: var(--text-light);
+}
+
+.bucket-checkbox {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--primary-color);
+  margin-right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  transition: all 0.2s;
+}
+
+.bucket-item.completed .bucket-checkbox {
+  background: var(--primary-color);
+  border-color: var(--primary-color);
+}
+
+.progress-bar {
+  width: 100%;
+  height: 8px;
+  background: var(--secondary-color);
+  border-radius: 4px;
+  margin-top: 1.5rem;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--accent-color);
+  width: 0%;
+  transition: width 0.5s ease;
+}
+
+/* 8. Gizli Sürpriz & Footer */
+.footer {
+  text-align: center;
+  padding: 3rem 1rem;
+  margin-top: 2rem;
+  color: var(--text-light);
+  position: relative;
+}
+
+.easter-egg-trigger {
+  display: inline-block;
+  cursor: pointer;
+  user-select: none;
+}
+
+.easter-egg-message {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(255, 255, 255, 0.95);
+  padding: 3rem;
+  border-radius: 24px;
+  box-shadow: 0 10px 50px rgba(255, 107, 129, 0.4);
+  z-index: 1000;
+  text-align: center;
+  display: none;
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: var(--accent-color);
+}
+
+/* Animasyonlar */
+@keyframes fadeInDown {
+  from { opacity: 0; transform: translateY(-20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes wobble {
+  0% { transform: scale(1) rotate(0deg); }
+  25% { transform: scale(1.2) rotate(-10deg); }
+  50% { transform: scale(1.2) rotate(10deg); }
+  75% { transform: scale(1.2) rotate(-10deg); }
+  100% { transform: scale(1.2) rotate(0deg); }
+}
+
+.fade-in {
+  animation: fadeIn 0.5s ease;
+}
+
+/* Canvas Confetti */
+#confetti-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* Mobil Uyum (Responsive) Düzeltmeleri */
+@media (max-width: 600px) {
+  .container {
+    padding: 1rem 0.5rem;
+  }
+  .glass-card {
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+  }
+  h1 {
+    font-size: 1.8rem;
+  }
+  .easter-egg-message {
+    width: 90%;
+    padding: 1.5rem;
+    font-size: 1.1rem;
+  }
+  .surprise-box {
+    font-size: 4rem;
+  }
+  .btn {
+    padding: 10px 20px;
+    font-size: 0.9rem;
+  }
+}

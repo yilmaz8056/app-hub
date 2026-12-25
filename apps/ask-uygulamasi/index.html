@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ethereal | Bizim Dünyamız</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#f8f9ff">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css?v=35.5">
+</head>
+<body data-aura="default">
+    
+    <div class="app-viewport">
+        
+        <!-- Ethereal Dashboard -->
+        <header class="love-dashboard" id="dashboard">
+            <div style="position:absolute; top:15px; right:15px; display:flex; gap:10px;">
+                <span class="aura-btn" data-a="paris" title="Paris Yağmuru" style="cursor:pointer; opacity:0.5;">🌧️</span>
+                <span class="aura-btn" data-a="stars" title="Yıldızlı Gece" style="cursor:pointer; opacity:0.5;">✨</span>
+                <span class="aura-btn" data-a="beach" title="Huzurlu Sahil" style="cursor:pointer; opacity:0.5;">🏖️</span>
+                <span class="aura-btn" data-a="default" title="Varsayılan" style="cursor:pointer; opacity:0.5;">🌸</span>
+            </div>
+            <h1 class="dashboard-title">İyi ki varsın...</h1>
+            <p class="dashboard-subtitle" id="dashboard-date-msg">Bugün bizim 0. günümüz. 💕</p>
+            <div style="text-align:center; margin-top:5px;"><span style="background:var(--c-primary); color:#fff; padding:2px 10px; border-radius:10px; font-size:9px; font-weight:700; letter-spacing:1px;">SÜRÜM v36.0 - MILESTONES</span></div>
+        </header>
+
+        <!-- İltifat Şelalesi -->
+        <section class="glass-card text-center" style="border-left: 4px solid var(--c-primary); position:relative; z-index:10;">
+            <div class="card-label"><i class="fa-solid fa-wand-magic-sparkles"></i> Günün Notu</div>
+            <p id="daily-affirmation-text" class="daily-note-text" style="color: #333; font-weight: 500;">Yükleniyor...</p>
+        </section>
+
+        <!-- Dynamic Counter Card -->
+        <section class="glass-card" id="main-countdown">
+            <div class="card-label"><i class="fa-solid fa-clock-rotate-left"></i> Beklenen An</div>
+            <div class="cd-display" id="countdown-display">
+                <div class="cd-unit"><span class="cd-val" id="cd-days">0</span><small class="cd-lbl">Gün</small></div>
+                <div class="cd-unit"><span class="cd-val" id="cd-hours">00</span><small class="cd-lbl">Saat</small></div>
+                <div class="cd-unit"><span class="cd-val" id="cd-mins">00</span><small class="cd-lbl">Dak</small></div>
+                <div class="cd-unit"><span class="cd-val" id="cd-secs">00</span><small class="cd-lbl">Sn</small></div>
+            </div>
+            <button id="edit-countdown-trigger" style="position:absolute; top:24px; right:24px; border:none; background:none; opacity:0.3; cursor:pointer;"><i class="fa-solid fa-gear"></i></button>
+        </section>
+
+        <!-- Önemli Günler (Milestones) -->
+        <section class="glass-card">
+            <div class="card-label"><i class="fa-solid fa-flag-checkered"></i> Önemli Günler Sayacı</div>
+            <div id="milestones-list" class="milestone-scroller" style="margin-top: 15px; display: flex; flex-direction: column; gap: 12px;">
+                <!-- JS Inject -->
+            </div>
+        </section>
+
+        <!-- Romantik Müzik (Plak UI) -->
+        <section class="glass-card text-center" style="position:relative;">
+            <div class="card-label"><i class="fa-solid fa-radio"></i> Romantik Müziğimiz</div>
+            <div class="vinyl-container" id="vinyl-trigger">
+                <div class="vinyl-disk" id="vinyl-disk">
+                    <div class="vinyl-label"></div>
+                    <div class="vinyl-center"></div>
+                </div>
+            </div>
+            <p id="song-name" style="font-size: 14px; font-weight: 700; color: #444; margin-bottom: 5px;">Müzik Paneli</p>
+            <p style="font-size: 11px; opacity: 0.5;">Seçmek & Dinlemek için dokun 🎵</p>
+        </section>
+
+        <!-- Aşk Nabzı -->
+        <section class="text-center" style="margin: 10px 0;">
+            <i class="fa-solid fa-heart pulse-heart" id="haptic-heart" style="font-size: 60px;"></i>
+            <p style="font-size: 11px; opacity: 0.4; margin-top: 8px;">Kalbimi hissetmek için dokun...</p>
+        </section>
+
+        <!-- Quick Interaction Grid -->
+        <div class="feature-grid">
+            <button class="liquid-btn" id="btn-quote" style="z-index: 50;">
+                <i class="fa-solid fa-sparkles"></i> Sevgi Notu
+            </button>
+            <button class="liquid-btn" id="btn-date" style="z-index: 50; background: var(--c-bg); color: var(--c-primary); border: 1px solid var(--c-primary); box-shadow: none;">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Plan Yap
+            </button>
+        </div>
+
+        <!-- REVEAL AREA -->
+        <div id="reveal-area" class="glass-card hidden" style="position:relative; z-index: 100; transform: translateY(-5px);">
+            <p id="reveal-text" class="text-center" style="font-size: 16px; font-weight: 600; color: var(--c-primary); line-height: 1.6;"></p>
+        </div>
+
+        <!-- Hayal Kumbarası -->
+        <section class="glass-card">
+            <div class="card-label" style="justify-content: space-between;">
+                <span><i class="fa-solid fa-box-archive"></i> Hayal Kumbaramız</span>
+                <button id="add-wish-trigger" style="background:none; border:none; color:var(--c-primary); cursor:pointer;"><i class="fa-solid fa-plus-circle"></i></button>
+            </div>
+            <div id="wish-list" style="margin-top: 10px;"></div>
+        </section>
+
+        <!-- Ruh Halin & Anılar -->
+        <div class="feature-grid">
+             <section class="glass-card" style="padding: 15px;">
+                <div class="card-label"><i class="fa-solid fa-heart-pulse"></i> Ruhun</div>
+                <div id="mood-selector" style="display:flex; justify-content:space-between; font-size: 20px;">
+                    <span class="mood-opt" data-mood="mutlu">🥰</span>
+                    <span class="mood-opt" data-mood="huzurlu">😊</span>
+                    <span class="mood-opt" data-mood="normal">😐</span>
+                </div>
+                <p id="mood-feedback" style="font-size:10px; margin-top:10px; font-weight:700; color:var(--c-primary); min-height:15px;"></p>
+            </section>
+            <section class="glass-card" style="padding: 15px;">
+                 <div class="card-label"><i class="fa-solid fa-images"></i> Anılar</div>
+                 <div style="display:flex; gap:10px; align-items:center;">
+                    <label for="upload-mem" style="font-size:24px; color:var(--c-primary); cursor:pointer;"><i class="fa-solid fa-circle-plus"></i></label>
+                    <input type="file" id="upload-mem" accept="image/*" class="hidden">
+                    <span style="font-size:10px; opacity:0.5;">Yeni ekle</span>
+                 </div>
+            </section>
+        </div>
+
+        <!-- Koleksiyonumuz -->
+        <section class="glass-card">
+             <div class="card-label"><i class="fa-solid fa-photo-film"></i> Koleksiyonumuz</div>
+             <div class="memory-scroller" id="memory-list" style="display: flex; gap: 15px; overflow-x: auto; padding-bottom: 10px; min-height: 100px;">
+                <!-- Anılar -->
+             </div>
+        </section>
+
+        <!-- Secret Garden -->
+        <section class="glass-card" id="garden-lock">
+            <div class="card-label"><i class="fa-solid fa-key"></i> Gizli Bahçe</div>
+            <div style="display:flex; gap:10px;">
+                <input type="password" id="garden-pass" placeholder="Özel Kelime..." style="flex:1; padding:12px; border-radius:15px; border:1px solid var(--c-primary); background:rgba(255,255,255,0.2);">
+                <button id="unlock-garden-btn" style="background:var(--c-primary); color:#fff; border:none; padding:10px 20px; border-radius:15px;">Aç</button>
+            </div>
+        </section>
+
+        <div id="secret-content" class="glass-card hidden" style="border: 2px solid var(--c-gold);">
+            <p class="text-center" style="font-family:'Dancing Script'; font-size:24px; color:var(--c-gold);">Sen benim sonsuzluğumsun... ✨</p>
+            <p id="secret-msg-dynamic" class="text-center" style="font-size: 14px; margin-top: 10px;"></p>
+        </div>
+
+        <!-- Mektuplar -->
+        <section class="glass-card">
+            <div class="card-label" style="justify-content: space-between;">
+                <span><i class="fa-solid fa-feather"></i> Zaman Mektupları</span>
+                <button id="add-letter-trigger" style="background:none; border:none; color:var(--c-primary); cursor:pointer;"><i class="fa-solid fa-pen-nib"></i></button>
+            </div>
+            <div id="vault-list" style="display: flex; flex-direction: column; gap: 8px;"></div>
+        </section>
+
+        <!-- Award Shelf (Added for JS Stability) -->
+        <div id="award-shelf" class="hidden"></div>
+    </div>
+
+    <!-- Elite Native Music Drawer (v35.5 - UNSTOPPABLE) -->
+    <div id="drawer-haze" class="drawer-haze"></div>
+    <div id="music-drawer" class="music-drawer v35">
+        <div class="drawer-handle"></div>
+        <h3 class="text-center" style="font-size: 16px; color: var(--c-primary); margin-bottom: 15px;">Aşk Kanallarımız 💕</h3>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px;">
+            <button class="station-btn" data-url="https://radyo.duhnet.tv/slowturk"><i class="fa-solid fa-tower-broadcast"></i> Slow Türk</button>
+            <button class="station-btn" data-url="https://radyo.duhnet.tv/radyod"><i class="fa-solid fa-heart"></i> Radyo D (Kuşak)</button>
+            <button class="station-btn" data-url="https://radyo.duhnet.tv/dreamturk_test"><i class="fa-solid fa-star"></i> Dream Türk</button>
+            <button class="station-btn" id="stop-btn" style="background: rgba(0,0,0,0.05); color: #999; border:none;"><i class="fa-solid fa-circle-stop"></i> Kapat</button>
+        </div>
+        <div id="visualizer-container" class="visualizer-container">
+            <div class="heartbeat-monitor">
+                <div class="heart-icon-main" id="visualizer-heart">❤️</div>
+                <div class="beat-wave"></div>
+                <div class="beat-wave second"></div>
+            </div>
+        </div>
+        <p id="yt-status" style="font-size: 11px; opacity:0.6; text-align:center; margin-top:10px; font-weight:700; color: var(--c-primary);">Elite Unstoppable Audio Aktif ✨</p>
+        <audio id="main-audio-engine" preload="none" crossorigin="anonymous"></audio>
+        <button id="close-drawer-btn" class="liquid-btn" style="width:100%; margin-top:15px; height: 45px; font-size: 13px;">Paneli Kapat</button>
+    </div>
+
+    <div id="modal-base" class="ethereal-modal">
+        <div class="modal-surface" id="modal-surface"></div>
+    </div>
+
+    <!-- Ambient Audios -->
+    <audio id="audio-rain" loop src="https://www.soundjay.com/nature/rain-01.mp3"></audio>
+    <audio id="audio-stars" loop src="https://www.soundjay.com/misc/sounds/wind-chime-1.mp3"></audio>
+    <audio id="audio-waves" loop src="https://www.soundjay.com/nature/ocean-waves-1.mp3"></audio>
+
+    <script src="app.js?v=35.5"></script>
+</body>
+</html>

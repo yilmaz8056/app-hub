@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ÖNEMLİ MESAJ! 🚨</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-color: #000;
+            color: #fff;
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            text-align: center;
+            overflow: hidden;
+        }
+        
+        .container {
+            max-width: 600px;
+            padding: 2rem;
+            background: rgba(255, 0, 0, 0.1);
+            border: 2px solid #ff0000;
+            border-radius: 20px;
+            box-shadow: 0 0 50px rgba(255, 0, 0, 0.5);
+            animation: pulse-bg 2s infinite alternate;
+        }
+        
+        @keyframes pulse-bg {
+            from { box-shadow: 0 0 20px rgba(255, 0, 0, 0.2); }
+            to { box-shadow: 0 0 60px rgba(255, 0, 0, 0.6); }
+        }
+        
+        h1 {
+            color: #ff3333;
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+        }
+        
+        p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            color: #ddd;
+        }
+        
+        .user-name {
+            color: #fff;
+            font-weight: 900;
+            font-size: 1.5rem;
+            text-transform: uppercase;
+            text-decoration: underline;
+            text-decoration-color: #ff3333;
+        }
+
+        .timer {
+            font-size: 5rem;
+            font-weight: 900;
+            color: #ff0000;
+            font-family: monospace;
+            margin: 2rem 0;
+            text-shadow: 0 0 20px rgba(255, 0, 0, 0.8);
+            animation: tick 1s infinite;
+        }
+        
+        @keyframes tick {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .warning-text {
+            color: #ffcc00;
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .action-btn {
+            background-color: #25D366;
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: transform 0.2s;
+        }
+        
+        .action-btn:hover {
+            transform: scale(1.1);
+        }
+        
+        #timesUp {
+            display: none;
+            color: #ff0000;
+            font-size: 3rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            animation: shake 0.5s infinite;
+        }
+        
+        @keyframes shake {
+            0% { transform: translate(1px, 1px) rotate(0deg); }
+            10% { transform: translate(-1px, -2px) rotate(-1deg); }
+            20% { transform: translate(-3px, 0px) rotate(1deg); }
+            30% { transform: translate(3px, 2px) rotate(0deg); }
+            40% { transform: translate(1px, -1px) rotate(1deg); }
+            50% { transform: translate(-1px, 2px) rotate(-1deg); }
+            60% { transform: translate(-3px, 1px) rotate(0deg); }
+            70% { transform: translate(3px, 1px) rotate(-1deg); }
+            80% { transform: translate(-1px, -1px) rotate(1deg); }
+            90% { transform: translate(1px, 2px) rotate(0deg); }
+            100% { transform: translate(1px, -2px) rotate(-1deg); }
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 600px) {
+            .container {
+                width: 90%;
+                padding: 1.5rem;
+            }
+            h1 {
+                font-size: 1.8rem;
+            }
+            p {
+                font-size: 1rem;
+            }
+            .timer {
+                font-size: 3.5rem;
+                margin: 1.5rem 0;
+            }
+            .action-btn {
+                font-size: 1rem;
+                padding: 0.8rem 1.5rem;
+            }
+            #timesUp {
+                font-size: 2rem;
+            }
+            #timesUp span {
+                font-size: 1.2rem !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="mainContainer">
+        <h1>🚨 SON UYARI 🚨</h1>
+        <p>Sevgili <span class="user-name" id="nameDisplay">Arkadaşım</span>,</p>
+        <p>Mesajlarıma cevap vermeyeli çok uzun zaman oldu. Eğer aşağıdaki süre dolmadan cevap vermezsen, polise kayıp ilanı verecem.</p>
+        
+        <div class="timer" id="countdown">10:00</div>
+        
+        <div class="warning-text">SÜREN BAŞLADI. TİK TAK... ⏱️</div>
+        
+        <a href="https://wa.me/" id="replyBtn" class="action-btn">HEMEN CEVAP VER</a>
+    </div>
+
+    <div id="timesUp">
+        SÜRE DOLDU! 💥<br>
+        <span style="font-size: 1.5rem; color: #fff;">(Şaka şaka, ama cidden artık bir cevap yaz)</span>
+    </div>
+
+    <script>
+        // Get user name from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const user = urlParams.get('user') || 'Arkadaşım';
+        document.getElementById('nameDisplay').innerText = user;
+
+        // Set 10 minutes countdown
+        let timeInSeconds = 10 * 60;
+        const timerElement = document.getElementById('countdown');
+        const timesUpElement = document.getElementById('timesUp');
+        const mainContainer = document.getElementById('mainContainer');
+
+        const interval = setInterval(() => {
+            const minutes = Math.floor(timeInSeconds / 60);
+            const seconds = timeInSeconds % 60;
+            
+            timerElement.innerText = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            if (timeInSeconds <= 0) {
+                clearInterval(interval);
+                mainContainer.style.display = 'none';
+                timesUpElement.style.display = 'block';
+                document.body.style.backgroundColor = '#220000';
+            }
+            timeInSeconds--;
+        }, 1000);
+    </script>
+</body>
+</html>

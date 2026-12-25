@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Kampüs Patileri (Boğaziçi • BUHAY) ile tam uyumlu, yüksek etkileşimli profesyonel 2D kedi besleme ve bakım oyunu.">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Pati Şef">
+  <meta name="theme-color" content="#faf7f2">
+
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="./icon-logo.png">
+  <link rel="icon" type="image/png" href="./icon-logo.png">
+
+  <title>Kampüs Patileri • Pati Şef (Pro Besleme Oyunu)</title>
+
+  <script src="theme-init.js"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous">
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Kampüs Patileri Uyumlu Üst Bar -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="logo">
+          <span class="logo-badge">
+            <img src="./icon-logo.png" alt="Kampüs Patileri • BUHAY" class="logo-img">
+          </span>
+          <div class="logo-text">
+            <h1>Pati Şef</h1>
+            <small>Kampüs Patileri • BUHAY Besleme</small>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <div class="score-chip" id="hud-coins-chip" title="Pati Puanı (Pati Dükkanında harcanır)">
+            <i class="fa-solid fa-paw" aria-hidden="true"></i>
+            <span id="hud-coins">120</span>
+          </div>
+          <div class="buhay-chip" id="hud-buhay-chip" title="Kampüs Patileri İyilik Puanı ile senkronize">
+            <i class="fa-solid fa-heart" aria-hidden="true"></i>
+            <span id="hud-buhay">BUHAY: 0</span>
+          </div>
+          <button id="btn-shop" class="icon-btn accent-soft" type="button" title="Pati Dükkanı" aria-label="Pati Dükkanı">
+            <i class="fa-solid fa-store" aria-hidden="true"></i>
+          </button>
+          <button id="btn-cats" class="icon-btn" type="button" title="Kampüs Kedileri Rehberi" aria-label="Kampüs Kedileri">
+            <i class="fa-solid fa-cat" aria-hidden="true"></i>
+          </button>
+          <button id="btn-bgm" class="icon-btn" type="button" title="Kampüs Lofi Müziği" aria-label="Müziği aç veya kapat">
+            <i class="fa-solid fa-music" aria-hidden="true"></i>
+          </button>
+          <button id="btn-mute" class="icon-btn" type="button" title="Ses Efektleri" aria-label="Sesleri aç veya kapat">
+            <i class="fa-solid fa-volume-high" aria-hidden="true"></i>
+          </button>
+          <button id="btn-theme" class="icon-btn" type="button" title="Açık / Koyu Tema (Kampüs Patileri senkronize)" aria-label="Temayı değiştir">
+            <i class="fa-solid fa-moon" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mekan Sekmeleri & Mod Kontrolleri -->
+      <div class="header-controls">
+        <nav class="location-tabs" id="location-tabs" role="tablist" aria-label="Boğaziçi Besleme Rotaları"></nav>
+
+        <div class="env-pills">
+          <button id="btn-mode" class="env-pill mode-pill" type="button" title="Oyun modunu değiştir">
+            <i class="fa-solid fa-stopwatch" aria-hidden="true"></i>
+            <span id="mode-label">Besleme Turu</span>
+          </button>
+          <button id="btn-time" class="env-pill" type="button" title="Günün saatini değiştir">
+            <i class="fa-solid fa-sun" aria-hidden="true"></i>
+            <span id="time-label">Gündüz</span>
+          </button>
+          <button id="btn-weather" class="env-pill" type="button" title="Hava durumunu değiştir">
+            <i class="fa-solid fa-cloud-sun" aria-hidden="true"></i>
+            <span id="weather-label">Açık</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Ana İnteraktif Oyun Alanı -->
+  <main class="game-shell">
+    <section class="stage-wrap" aria-label="İnteraktif Kedi Besleme Sahnesi">
+      <!-- Üst Yüzen HUD -->
+      <div class="stage-hud-top">
+        <div class="hud-group">
+          <div class="hud-badge timer-badge" id="hud-timer-wrap">
+            <i class="fa-solid fa-clock" aria-hidden="true"></i>
+            <span id="hud-timer">02:30</span>
+          </div>
+          <div class="hud-badge fed-badge">
+            <i class="fa-solid fa-bowl-food" aria-hidden="true"></i>
+            <span>Doyan: <strong id="hud-fed">0</strong></span>
+          </div>
+          <div class="hud-badge combo-badge" id="hud-combo-wrap">
+            <i class="fa-solid fa-fire" aria-hidden="true"></i>
+            <span id="hud-combo">x1</span>
+          </div>
+        </div>
+
+        <!-- BUHAY Kırmızı Fincan Süper Karışım Çubuğu -->
+        <button id="btn-super-mix" class="super-mix-btn" type="button" disabled title="Kuru ve yaş mama vererek doldur! Hazır olunca tıkla (E)">
+          <span class="super-mix-fill" id="super-mix-fill"></span>
+          <span class="super-mix-content">
+            <i class="fa-solid fa-mug-hot" aria-hidden="true"></i>
+            <span id="super-mix-text">Kırmızı Fincan %0</span>
+          </span>
+        </button>
+      </div>
+
+      <!-- 60 FPS Pro 2D Canvas -->
+      <canvas id="game-canvas" aria-label="Kampüs Patileri Besleme Sahnesi"></canvas>
+
+      <!-- Canlı BUHAY İpucu & Durum Şeridi -->
+      <div class="stage-tip-bar" id="stage-tip-bar">
+        <i class="fa-solid fa-paw" aria-hidden="true"></i>
+        <span id="stage-tip-text">Sahneye dokun veya basılı tutarak mama dök! Kedileri okşa, lazerle oynat!</span>
+      </div>
+
+      <!-- Hızlı "Pisi Pisi" Çağrı Düğmesi (Sağ Alt Yüzen) -->
+      <button id="btn-pisi" class="pisi-fab" type="button" title="Kedileri çağır (Boşluk Tuşu)">
+        <i class="fa-solid fa-bullhorn" aria-hidden="true"></i>
+        <span>Pisi Pisi!</span>
+      </button>
+    </section>
+
+    <!-- Alt Dokunmatik Araç & Mama Paneli -->
+    <section class="tool-dock" aria-label="Besleme ve Etkileşim Araçları">
+      <div class="tool-dock-inner" id="tool-dock-list"></div>
+    </section>
+  </main>
+
+  <!-- Modal: Pati Dükkanı -->
+  <div id="modal-shop" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="shop-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="shop-title"><i class="fa-solid fa-store icon-accent" aria-hidden="true"></i> Pati Dükkanı</h2>
+          <p class="modal-sub">BUHAY besleme ekipmanlarını ve gurme mamaları geliştir</p>
+        </div>
+        <button class="modal-close" type="button" data-close-modal="modal-shop" aria-label="Kapat">
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div class="modal-body" id="shop-list"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Kampüs Kedileri Rehberi -->
+  <div id="modal-cats" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="cats-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="cats-title"><i class="fa-solid fa-cat icon-accent" aria-hidden="true"></i> Kampüs Kedileri</h2>
+          <p class="modal-sub">Boğaziçi &amp; BUHAY kayıtlı kampüs patileri ve özellikleri</p>
+        </div>
+        <button class="modal-close" type="button" data-close-modal="modal-cats" aria-label="Kapat">
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div class="modal-body cats-grid" id="cats-guide-list"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Besleme Turu Özeti -->
+  <div id="modal-summary" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="summary-title">
+    <div class="modal-card summary-card">
+      <div class="summary-stars" id="summary-stars" aria-hidden="true"></div>
+      <h2 id="summary-title">Besleme Turu Tamamlandı!</h2>
+      <p class="modal-sub" id="summary-sub">Harika bir BUHAY gönüllüsü performansı!</p>
+
+      <div class="summary-stats">
+        <div class="stat-box">
+          <span>Doyurulan Kedi</span>
+          <strong id="sum-fed">0</strong>
+        </div>
+        <div class="stat-box">
+          <span>En Yüksek Kombo</span>
+          <strong id="sum-combo">x1</strong>
+        </div>
+        <div class="stat-box">
+          <span>Kazanılan Puan</span>
+          <strong id="sum-score">+0</strong>
+        </div>
+      </div>
+
+      <div class="summary-actions">
+        <button id="btn-replay-shift" class="btn-primary" type="button">
+          <i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Yeni Besleme Turu
+        </button>
+        <button id="btn-switch-cozy" class="btn-secondary" type="button">
+          <i class="fa-solid fa-mug-hot" aria-hidden="true"></i> Huzurlu Moda Geç
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="audio.js"></script>
+  <script src="renderer.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

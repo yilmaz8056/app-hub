@@ -1,0 +1,16 @@
+{
+  "name": "Cevap Vermedin \ud83d\ude36",
+  "short_name": "Ghost Tracker",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#8b5cf6",
+  "description": "Mesajlarına cevap vermeyenleri takip et ve hatırlat!",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/3249/3249935.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

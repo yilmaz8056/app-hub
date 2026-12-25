@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sana Özel ❤️</title>
+  <meta name="description" content="Senin için özel hazırlanmış küçük bir sürpriz.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Konfeti için Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="container">
+    
+    <!-- Karşılama Bölümü -->
+    <header class="welcome-section">
+      <h1>Selam <span id="gf-name">güzelim</span> ❤️</h1>
+      <p class="subtitle">Bugün senin için küçük bir internet köşesi hazırladım.</p>
+      <div class="glass-card">
+        <p id="random-msg" class="random-message">Yükleniyor...</p>
+        <button id="btn-new-msg" class="btn">Başka bir şey söyle 🔄</button>
+      </div>
+    </header>
+
+    <!-- 1. Bugün Neye İhtiyacın Var? -->
+    <section class="glass-card">
+      <h2>1. Bugün Neye İhtiyacın Var?</h2>
+      <p>Aşağıdan şu an sana en iyi gelecek şeyi seç:</p>
+      <div class="needs-grid" id="needs-container">
+        <!-- JS ile doldurulacak -->
+      </div>
+      <div id="need-response"></div>
+    </section>
+
+    <!-- 9. Ruh Halim Widget'ı -->
+    <section class="glass-card">
+      <h2>Şu An Nasıl Hissediyorsun?</h2>
+      <div class="needs-grid" id="moods-container">
+        <!-- JS ile doldurulacak -->
+      </div>
+      <div id="mood-response" style="margin-top: 1.5rem; padding: 1rem; background: var(--secondary-color); border-radius: 12px; display: none; font-weight: 600;"></div>
+    </section>
+
+    <!-- 2. Beni Ne Kadar Tanıyorsun? Quiz -->
+    <section class="glass-card">
+      <h2>2. Beni Ne Kadar Tanıyorsun?</h2>
+      <div id="quiz-container">
+        <p id="quiz-question" style="font-weight: 600; font-size: 1.1rem;"></p>
+        <div id="quiz-options" class="quiz-options"></div>
+        <div style="margin-top: 1.5rem; display: flex; justify-content: space-between; align-items: center;">
+          <span id="quiz-progress">Soru 1/5</span>
+          <button id="btn-next-quiz" class="btn" style="display: none;">Sonraki Soru</button>
+        </div>
+      </div>
+      <div id="quiz-result" style="display: none; text-align: center;">
+        <h3 id="quiz-score-text"></h3>
+        <p id="quiz-feedback" style="font-size: 1.2rem; margin-bottom: 1rem;"></p>
+        <button id="btn-restart-quiz" class="btn btn-secondary">Tekrar Çöz</button>
+      </div>
+    </section>
+
+    <!-- 3. Bugünün Görevi -->
+    <section class="glass-card">
+      <h2>3. Bugünün Görevi</h2>
+      <div class="task-box">
+        <p id="daily-task" class="task-text">Yükleniyor...</p>
+        <button id="btn-new-task" class="btn btn-secondary">Yeni Görev İste 🎲</button>
+      </div>
+    </section>
+
+    <!-- 4. Mutluluk Kutusu -->
+    <section class="glass-card box-container">
+      <h2>4. Mutluluk Kutusu</h2>
+      <p style="margin-bottom: 1rem;">Bu kutuyu açmak için tıkla!</p>
+      <div id="surprise-box" class="surprise-box">🎁</div>
+      <p id="box-message"></p>
+    </section>
+
+    <!-- 5. Bizim Anılarımız -->
+    <section class="glass-card">
+      <h2>5. Bizim Anılarımız</h2>
+      <div class="timeline" id="timeline-container">
+        <!-- JS ile doldurulacak -->
+      </div>
+    </section>
+
+    <!-- 6. Birlikte Yapılacaklar Listesi -->
+    <section class="glass-card">
+      <h2>6. Birlikte Yapılacaklar (Bucket List)</h2>
+      <p>Gerçekleştirdiğimiz hayallerimizi işaretle!</p>
+      <ul class="bucket-list" id="bucket-list">
+        <!-- JS ile doldurulacak -->
+      </ul>
+      <div class="progress-bar">
+        <div class="progress-fill" id="bucket-progress"></div>
+      </div>
+      <p id="bucket-progress-text" style="text-align: right; font-size: 0.9rem; margin-top: 0.5rem;"></p>
+    </section>
+
+    <!-- 7. Beni Aramak İçin Bahaneler -->
+    <section class="glass-card" style="text-align: center;">
+      <h2>7. Aramak İçin Bahane mi Lazım?</h2>
+      <button id="btn-excuse" class="btn" style="margin-top: 1rem;">Bana Bir Bahane Bul 📱</button>
+      <p id="excuse-text" style="margin-top: 1.5rem; font-size: 1.2rem; font-style: italic; min-height: 2rem;"></p>
+    </section>
+
+    <!-- Footer ve Gizli Sürpriz -->
+    <footer class="footer">
+      <p id="footer-message" style="white-space: pre-line; margin-bottom: 1rem;"></p>
+      <p id="footer-closing" style="font-weight: bold; font-size: 1.2rem;"></p>
+      
+      <!-- Easter Egg Trigger -->
+      <div id="easter-egg" class="easter-egg-trigger" style="margin-top: 2rem; font-size: 1.5rem;">❤️</div>
+    </footer>
+
+    <!-- Gizli Sürpriz Mesajı -->
+    <div id="easter-egg-modal" class="easter-egg-message">
+      🎉 GİZLİ BÖLÜMÜ BULDUN! 🎉<br><br>
+      Sen bu kadar dikkatli birisin işte.<br>
+      Seni her şeyden çok seviyorum! 🥹❤️<br><br>
+      <button id="btn-close-easter" class="btn btn-secondary">Kapat</button>
+    </div>
+
+  </div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

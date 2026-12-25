@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ADA | Akıllı Ders Arkadaşım</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0f0c29">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script>
+        // Force Clear Cache for local development protocols
+        if (window.caches) {
+            caches.keys().then(function(names) {
+                for (let name of names) caches.delete(name);
+            });
+        }
+    </script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- V18 Mobile Navigation (Bottom Bar) -->
+        <aside>
+            <div class="logo-section" onclick="showSection('dashboard')" style="cursor:pointer">
+                <h1>Ders Arkadaşım</h1>
+            </div>
+
+            <nav>
+                <ul>
+                    <li class="active" onclick="showSection('dashboard')" id="nav-dashboard">
+                        <i class="fas fa-home"></i>
+                        <span>Panel</span>
+                    </li>
+                    <li onclick="showSection('lessons')" id="nav-lessons">
+                        <i class="fas fa-book-open"></i>
+                        <span>Derslerim</span>
+                    </li>
+                    <li onclick="showSection('timetable')" id="nav-timetable">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>Program</span>
+                    </li>
+                    <li onclick="showSection('timer')" id="nav-timer">
+                        <i class="fas fa-clock"></i>
+                        <span>Odaklan</span>
+                    </li>
+                    <li onclick="showSection('tasks')" id="nav-tasks">
+                        <i class="fas fa-check-double"></i>
+                        <span>Görevler</span>
+                    </li>
+                    <li onclick="showSection('flashcards')" id="nav-flashcards">
+                        <i class="fas fa-layer-group"></i>
+                        <span>Kartlarım</span>
+                    </li>
+                    <li onclick="showSection('library')" id="nav-library">
+                        <i class="fas fa-book"></i>
+                        <span>Kitaplığım</span>
+                    </li>
+                    <li onclick="showSection('profile')" id="nav-profile">
+                        <i class="fas fa-user-astronaut"></i>
+                        <span>Profil</span>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="profile-card" onclick="showSection('profile')" style="cursor:pointer">
+                <div class="avatar" id="sidebar-avatar">👤</div>
+                <div class="user-info">
+                    <h3 id="username-display">Genç Kahraman</h3>
+                    <p id="user-level-sidebar" style="font-size:0.75rem; opacity:0.7;">Seviye 1</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main>
+            <!-- Mobile Top Bar Info -->
+            <div class="mobile-top-bar">
+                <div class="logo-text">A.D.A.</div>
+                <div style="display:flex; align-items:center; gap:12px;">
+                    <div id="streak-badge-mobile" style="color:#ff8c00; font-weight:800; font-size:0.95rem; background:rgba(255,140,0,0.1); padding:4px 8px; border-radius:8px;">🔥 <span id="streak-count-mobile">0</span></div>
+                    <div id="coin-display-top" style="color:#ffd700; font-weight:800; font-size:0.95rem; background:rgba(255,215,0,0.1); padding:4px 8px; border-radius:8px;" onclick="showSection('market')">🪙 <span id="coin-count-top">0</span></div>
+                </div>
+            </div>
+
+            <!-- Focus Shield (V12) -->
+            <div id="focus-shield" class="focus-shield-overlay">
+                <div class="shield-content">
+                    <h2 id="shield-timer">25:00</h2>
+                    <p>Odaklanma Kalkanı Aktif. 🛡️</p>
+                    <button class="btn btn-outline" onclick="toggleFocusShield()">Kalkanı Kaldır</button>
+                </div>
+            </div>
+
+            <!-- V18 Optimized Mobile Dashboard -->
+            <section id="dashboard" class="section active">
+                <div class="header-row">
+                    <h1>Sana Özel, <span id="user-name-title">Genç Kahraman</span>!</h1>
+                </div>
+
+                <div class="mini-stats-bar">
+                    <div style="flex:1; text-align:center;">
+                        <div class="stat-label">Toplam XP</div>
+                        <div class="stat-value" id="stats-xp">0</div>
+                    </div>
+                    <div style="flex:1; text-align:center;">
+                        <div class="stat-label">Süre</div>
+                        <div class="stat-value" id="stats-time">0 dk</div>
+                    </div>
+                    <div style="flex:1; text-align:center;">
+                        <div class="stat-label">Para</div>
+                        <div class="stat-value" id="stats-coins">0</div>
+                    </div>
+                    <div style="flex:1; text-align:center;">
+                        <div class="stat-label">Görev</div>
+                        <div class="stat-value" id="stats-tasks">0</div>
+                    </div>
+                </div>
+
+                <!-- XP Circle Progress -->
+                <div class="stat-card" style="text-align:center; margin-bottom:1.5rem;">
+                    <div style="position:relative; width:160px; height:160px; margin:0 auto;">
+                        <svg viewBox="0 0 36 36" style="width:100%; height:100%; transform: rotate(-90deg);">
+                            <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="2.5" />
+                            <path id="daily-progress-path" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="var(--accent-blue)" stroke-width="2.5" stroke-dasharray="0, 100" />
+                        </svg>
+                        <div id="daily-goal-text" style="position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); font-size:2.2rem; font-weight:900;">0%</div>
+                    </div>
+                    <p style="margin-top:10px; font-weight:800; font-size:0.75rem; opacity:0.6; letter-spacing:1px;">GÜNLÜK XP HEDEFİ</p>
+                </div>
+
+                <!-- Daily Tip & Buddy -->
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:1rem; margin-bottom:1.5rem;">
+                    <div class="stat-card" style="background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple)); color:white;">
+                        <h4 style="margin-bottom:8px;">💡 Günün Tavsiyesi</h4>
+                        <p id="daily-tip-text" style="font-size:0.85rem; opacity:0.9;">Ders çalışırken her 25 dakikada bir 5 dakika mola ver!</p>
+                    </div>
+                    <div class="stat-card" style="display:flex; align-items:center; gap:10px;">
+                        <div style="font-size:2.5rem; animation: buddyFloat 3s infinite ease-in-out;">🐱</div>
+                        <div style="flex:1;">
+                            <h4 id="buddy-msg" style="font-size:0.85rem; font-style:italic;">"Miyav! Bugün harika gidiyorsun!"</h4>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Battle Pass & Weekly -->
+                <div style="display:flex; flex-direction:column; gap:1rem;">
+                    <!-- Riddle Card Restored -->
+                    <div class="stat-card" style="border: 1px solid var(--accent-gold); background: rgba(255,215,0,0.05);">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <h3>🧠 Günün Bilmecesi</h3>
+                            <span id="riddle-status" style="font-size:0.7rem; background:#444; padding:3px 8px; border-radius:6px;">AKTİF</span>
+                        </div>
+                        <p id="riddle-q" style="margin:12px 0; font-size:1rem; font-style:italic;">Yükleniyor...</p>
+                        <div style="display:flex; gap:10px;">
+                            <input type="text" id="riddle-ans" class="input-glass" placeholder="Cevabınız..." style="margin:0; flex:1;">
+                            <button class="btn btn-primary" onclick="checkRiddle()">Cevapla</button>
+                        </div>
+                    </div>
+
+                    <div class="stat-card" style="background: linear-gradient(135deg, rgba(157, 80, 187, 0.1), rgba(0, 210, 255, 0.1));">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <h3>Günün Ödülü</h3>
+                            <span style="font-size: 2rem;">🎁</span>
+                        </div>
+                        <div class="progress-bar-bg" style="height:12px; background:rgba(0,0,0,0.3); border-radius:10px; margin-top:12px; overflow:hidden;">
+                            <div id="battle-pass-fill" style="width:0%; height:100%; background:linear-gradient(to right, var(--accent-blue), var(--accent-purple)); transition: 1s ease;"></div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <h3 style="margin-bottom:10px;">Haftalık Gelişim</h3>
+                        <div id="weekly-chart" style="display:flex; align-items:flex-end; gap:8px; height:80px;"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- V19 Restored Sections -->
+            <section id="lessons" class="section">
+                <div class="header-row">
+                    <h2>Branşlar</h2>
+                    <p style="opacity:0.7;">Bir ders seç ve odaklanmaya başla!</p>
+                </div>
+                <div id="subject-cards-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 1rem; margin-top:20px;">
+                    <!-- Injected by renderSubjectCards() -->
+                </div>
+            </section>
+
+            <section id="flashcards" class="section">
+                <div class="header-row">
+                    <h2>Kartlarım</h2>
+                    <button class="btn btn-primary" onclick="showSection('flashcard-add')">+ Yeni Kart</button>
+                </div>
+                <div id="flashcards-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1rem; margin-top:20px;"></div>
+            </section>
+
+            <section id="flashcard-add" class="section">
+                <div class="header-row"><h2>Yeni Kart Oluştur</h2></div>
+                <div class="stat-card">
+                    <input type="text" id="card-front" class="input-glass" placeholder="Ön Yüz (Soru)">
+                    <textarea id="card-back" class="input-glass" placeholder="Arka Yüz (Cevap)" style="height:100px;"></textarea>
+                    <button class="btn btn-primary" style="width:100%; margin-top:1rem;" onclick="addFlashcard()">Kartı Kaydet 💾</button>
+                    <button class="btn btn-outline" style="width:100%; margin-top:10px;" onclick="showSection('flashcards')">Vazgeç</button>
+                </div>
+            </section>
+
+            <section id="library" class="section">
+                <div class="header-row"><h2>Kitaplığım</h2></div>
+                <div class="stat-card">
+                    <div style="display:flex; gap:10px;">
+                        <input type="text" id="library-title" class="input-glass" placeholder="Not Başlığı..." style="flex:1;">
+                        <button class="btn btn-primary" onclick="saveLibraryNote()">Kaydet</button>
+                    </div>
+                    <textarea id="library-content" class="input-glass" placeholder="Notunu buraya yazabilirsin..." style="height:150px; margin-top:10px;"></textarea>
+                </div>
+                <div id="library-list" style="margin-top:20px; display:grid; grid-template-columns: 1fr; gap:10px;"></div>
+            </section>
+
+            <!-- V18: Haftalık Ders Programı (Mobil Tablı) -->
+            <section id="timetable" class="section">
+                <div class="header-row">
+                    <h2>Ders Programım</h2>
+                    <p style="opacity:0.7;">Günün derslerini gir ve takip et!</p>
+                </div>
+                
+                <div class="timetable-day-selector">
+                    <div class="day-tab active" onclick="switchTimetableDay('Pazartesi')">Pzt</div>
+                    <div class="day-tab" onclick="switchTimetableDay('Salı')">Sal</div>
+                    <div class="day-tab" onclick="switchTimetableDay('Çarşamba')">Çar</div>
+                    <div class="day-tab" onclick="switchTimetableDay('Perşembe')">Per</div>
+                    <div class="day-tab" onclick="switchTimetableDay('Cuma')">Cum</div>
+                </div>
+
+                <div class="timetable-grid" id="timetable-grid"></div>
+            </section>
+
+            <!-- Timer Section -->
+            <section id="timer" class="section">
+                <div class="header-row" style="text-align:center">
+                    <h2 id="timer-label">Odaklanma Zamanı</h2>
+                </div>
+                <div class="timer-display" id="time-display">25:00</div>
+                <div class="breathing-aura"></div>
+
+                <div class="sound-controls" style="margin-top:1rem; background:rgba(0,0,0,0.2); padding:1.5rem; border-radius:24px; border:1px solid var(--glass-border);">
+                    <h4 style="margin-bottom:15px; font-size:1rem; opacity:0.8; text-align:center;">🎧 Odaklanma Atmosferi</h4>
+                    <div style="display:flex; gap:15px; justify-content:center;">
+                        <div class="audio-btn-circle" onclick="toggleSound('rain')" id="sound-rain">🌧️</div>
+                        <div class="audio-btn-circle" onclick="toggleSound('forest')" id="sound-forest">🌲</div>
+                        <div class="audio-btn-circle" onclick="toggleSound('lofi')" id="sound-lofi">🎹</div>
+                    </div>
+                    <audio id="audio-rain" loop preload="none"><source src="https://upload.wikimedia.org/wikipedia/commons/2/23/Rain_on_the_roof_original.ogg" type="audio/ogg"></audio>
+                    <audio id="audio-forest" loop preload="none"><source src="https://upload.wikimedia.org/wikipedia/commons/b/b0/Nature_Ambience.ogg" type="audio/ogg"></audio>
+                    <audio id="audio-lofi" loop preload="none"><source src="https://upload.wikimedia.org/wikipedia/commons/b/b3/Mozart_-_Moonlight_Sonata.ogg" type="audio/ogg"></audio>
+                </div>
+
+                <div class="timer-controls" style="margin:2rem 0; display:flex; gap:10px;">
+                    <button class="btn btn-outline" style="flex:1;" onclick="resetTimer()">Sıfırla</button>
+                    <button class="btn btn-primary" style="flex:2; font-size:1.2rem; height:60px;" onclick="toggleTimer()" id="timer-btn">Başlat</button>
+                </div>
+            </section>
+
+            <!-- Tasks Section -->
+            <section id="tasks" class="section">
+                <div class="header-row"><h2>Görevlerin</h2></div>
+                <div class="task-input-row" style="display:flex; gap:10px;">
+                    <input type="text" id="task-input" class="input-glass" style="margin:0" placeholder="Yeni bir hedef...">
+                    <button class="btn btn-primary" onclick="addTask()">Ekle</button>
+                </div>
+                <div id="task-list" class="task-list" style="margin-top:1.5rem;"></div>
+            </section>
+
+            <!-- Profile & Market Section -->
+            <section id="profile" class="section">
+                <div class="stat-card" style="text-align:center; padding:2rem 1rem;">
+                    <div class="avatar-large" id="profile-avatar" style="width:120px; height:120px; margin:0 auto 15px auto;">👤</div>
+                    <h2 id="username-display-main">Genç Kahraman</h2>
+                    <p id="profile-streak-display" style="color:var(--accent-gold); font-weight:800;">0 Gün Serisi 🔥</p>
+                </div>
+
+                <div style="display:flex; flex-direction:column; gap:1rem; margin-top:1.5rem;">
+                    <div class="stat-card" onclick="showSection('market')" style="cursor:pointer; display:flex; justify-content:space-between; align-items:center; border:1px solid var(--accent-gold);">
+                        <div>
+                            <h3 style="color:var(--accent-gold);">Market Yerine Git</h3>
+                            <p style="font-size:0.75rem; opacity:0.7;">Avatarlarını ve eşyalarını seç!</p>
+                        </div>
+                        <div class="coin-display" style="font-size:1.2rem;">🪙 <span id="market-coin-display">0</span></div>
+                    </div>
+
+                    <div class="stat-card">
+                        <h3>Veri Yönetimi</h3>
+                        <div style="display:flex; gap:10px; margin-top:10px;">
+                            <button class="btn btn-outline" style="flex:1;" onclick="exportData()">Yedekle</button>
+                            <label class="btn btn-primary" style="flex:1; text-align:center; cursor:pointer;">Yükle <input type="file" id="import-file" hidden onchange="importData(this)"></label>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Market Section -->
+            <section id="market" class="section">
+                <div class="header-row"><h2>Market</h2><p>Yeni bir görünüm seç!</p></div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="stat-card market-item-card" onclick="buyItem('👤', 0, this)" style="text-align:center;">
+                        <div style="font-size:3rem; margin-bottom:10px;">👤</div>
+                        <h4 style="font-size:0.9rem;">Klasik</h4>
+                        <div style="background:var(--accent-blue); padding:4px; border-radius:8px; font-size:0.75rem;">Sahipsin</div>
+                    </div>
+                    <div class="stat-card market-item-card" onclick="buyItem('🐱', 50, this)" style="text-align:center;">
+                        <div style="font-size:3rem; margin-bottom:10px;">🐱</div>
+                        <h4 style="font-size:0.9rem;">Bilge Kedi</h4>
+                        <div style="background:rgba(255,215,0,0.1); color:var(--accent-gold); padding:4px; border-radius:8px; font-size:0.75rem;">🪙 50</div>
+                    </div>
+                    <div class="stat-card market-item-card" onclick="buyItem('🐲', 150, this)" style="text-align:center;">
+                        <div style="font-size:3rem; margin-bottom:10px;">🐲</div>
+                        <h4 style="font-size:0.9rem;">Ejder</h4>
+                        <div style="background:rgba(255,215,0,0.1); color:var(--accent-gold); padding:4px; border-radius:8px; font-size:0.75rem;">🪙 150</div>
+                    </div>
+                    <div class="stat-card market-item-card" onclick="buyItem('👑', 500, this)" style="text-align:center;">
+                        <div style="font-size:3rem; margin-bottom:10px;">👑</div>
+                        <h4 style="font-size:0.9rem;">Kral</h4>
+                        <div style="background:rgba(255,215,0,0.1); color:var(--accent-gold); padding:4px; border-radius:8px; font-size:0.75rem;">🪙 500</div>
+                    </div>
+                </div>
+                <button class="btn btn-outline" style="width:100%; margin-top:1.5rem;" onclick="showSection('profile')">Geri Dön</button>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div id="subject-modal" class="modal">
+        <div class="modal-content" style="text-align:center;">
+            <span class="close" onclick="closeSubjectModal()">&times;</span>
+            <div id="modal-subject-icon" style="font-size:4rem; margin-bottom:1rem;">🔢</div>
+            <h2 id="modal-subject-name">Matematik</h2>
+            <p style="opacity:0.7; margin-bottom:1.5rem;">Bugün bu ders için ne yapmak istersin?</p>
+            <div style="display:flex; flex-direction:column; gap:12px;">
+                <button class="btn btn-primary" id="modal-btn-study" style="height:60px; font-size:1.1rem;">✍️ Odaklanma Başlat (25dk)</button>
+                <button class="btn btn-outline" id="modal-btn-test" style="height:60px; font-size:1.1rem; border-color:var(--accent-blue); color:var(--accent-blue);">🧠 Test Çöz (10 Soru)</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="quiz-modal" class="modal"><div class="modal-content"><span class="close" onclick="closeQuiz()">&times;</span><div id="quiz-body"></div></div></div>
+    <div id="level-up-modal" class="modal"><div class="modal-content" style="text-align:center;"><div style="font-size:4rem;">🔥</div><h2>SEVİYE ATLADIN!</h2><p id="new-level-text" style="font-size:1.5rem; font-weight:800; margin:10px 0;">Seviye 2</p><button class="btn btn-primary" style="width:100%; margin-top:20px;" onclick="document.getElementById('level-up-modal').classList.remove('show')">TAMAM!</button></div></div>
+    <div id="daily-reward-modal" class="modal">
+        <div class="modal-content" style="text-align:center;">
+            <h2>🎁 Günlük Hediye!</h2>
+            <div class="wheel-container" id="roulette-wheel">
+                <span>🎁</span>
+            </div>
+            <button class="btn btn-primary" style="width:100%;" onclick="spinRoulette()">Çarkı Çevir!</button>
+        </div>
+    </div>
+
+    <script src="app.js?v=26.1"></script>
+</body>
+</html>

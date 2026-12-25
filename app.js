@@ -22,6 +22,24 @@
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed && Array.isArray(parsed.apps)) {
+          const defaultById = new Map(defaults.apps.map((a) => [a.id, a]));
+          const existingIds = new Set(parsed.apps.map((a) => a.id));
+
+          // Migrate old ../ local paths to bundled ./apps/... paths
+          parsed.apps.forEach((app) => {
+            const def = defaultById.get(app.id);
+            if (def && def.localPath && (!app.localPath || app.localPath.startsWith('../'))) {
+              app.localPath = def.localPath;
+            }
+          });
+
+          // Add any newly bundled default apps (e.g. kampus-patileri-3d)
+          defaults.apps.forEach((def) => {
+            if (!existingIds.has(def.id)) {
+              parsed.apps.unshift(structuredClone(def));
+            }
+          });
+
           return {
             profile: parsed.profile || defaults.profile,
             apps: parsed.apps,
@@ -208,8 +226,6 @@
   }
 
   // Render Apps
-  const isLocalEnv = location.protocol === 'file:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
-
   function renderApps() {
     const container = document.getElementById('appsContainer');
     container.className = `apps-grid ${ui.view === 'list' ? 'list-view' : ''}`;
@@ -229,7 +245,7 @@
       const cat = getCategory(app.category);
       const st = getStatus(app.status);
       const progress = getProgress(app);
-      const launchHref = app.liveUrl || (isLocalEnv ? app.localPath : '');
+      const launchHref = app.liveUrl || app.localPath;
       const launchLabel = app.liveUrl ? '🌐 Canlı Aç' : (launchHref ? '▶ Aç' : '');
 
       return `
@@ -440,8 +456,8 @@
     if (app.liveUrl) {
       launchBtns.push(`<a class="btn btn-primary" href="${esc(app.liveUrl)}" target="_blank" rel="noopener">🌐 Canlı Uygulamayı Aç</a>`);
     }
-    if (app.localPath && isLocalEnv) {
-      launchBtns.push(`<a class="btn btn-secondary" href="${esc(app.localPath)}" target="_blank" rel="noopener">📁 Yerel Sürümü Aç</a>`);
+    if (app.localPath) {
+      launchBtns.push(`<a class="btn btn-primary" href="${esc(app.localPath)}" target="_blank" rel="noopener">▶ Uygulamayı Aç</a>`);
     }
     if (app.repoUrl) {
       launchBtns.push(`<a class="btn btn-ghost" href="${esc(app.repoUrl)}" target="_blank" rel="noopener">💻 Repo</a>`);

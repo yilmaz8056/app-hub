@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cevap Vermedin 😶</title>
+    <meta name="description" content="Kimler hâlâ cevap vermedi? Mesajlarına cevap vermeyenleri takip et ve hatırlat!">
+    <!-- PWA Manifest & Meta -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#8b5cf6">
+    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/3249/3249935.png">
+    
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Feather Icons for lightweight icons -->
+    <script src="https://unpkg.com/feather-icons"></script>
+    <!-- HTML2Canvas for Invoice & Wrapped features -->
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <!-- Chart.js for Advanced Statistics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Firebase SDK (Compat) -->
+    <script src="https://www.gstatic.com/firebasejs/10.4.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.4.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.4.0/firebase-firestore-compat.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Navigation / Header -->
+        <header class="app-header glass">
+            <div class="logo">
+                <h1>Cevap Vermedin 😶</h1>
+                <p>Kimler hâlâ cevap vermedi?</p>
+            </div>
+            
+            <div class="header-actions">
+                <nav class="nav-tabs">
+                    <button class="tab-btn active" data-target="dashboard">Dashboard</button>
+                    <button class="tab-btn" data-target="statistics">İstatistikler</button>
+                </nav>
+                <button id="cloudBtn" class="icon-btn" title="Buluta Kaydet (Giriş)">
+                    <i data-feather="cloud"></i>
+                </button>
+                <button id="themeToggle" class="icon-btn" title="Temayı Değiştir">
+                    <i data-feather="sun"></i>
+                </button>
+                <button id="addFriendBtn" class="primary-btn">
+                    <i data-feather="plus"></i> Arkadaş Ekle
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard View -->
+            <section id="dashboard" class="view-section active">
+                <!-- Filters -->
+                <div class="controls-bar glass">
+                    <div class="search-box">
+                        <i data-feather="search"></i>
+                        <input type="text" id="searchInput" placeholder="Arkadaş ara...">
+                    </div>
+                    <div class="filter-box">
+                        <select id="filterSelect">
+                            <option value="all">Tümünü Göster</option>
+                            <option value="longest">En Uzun Bekleyen</option>
+                            <option value="newest">En Yeni</option>
+                            <option value="level">Ghosting Seviyesi</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Friend Cards Grid -->
+                <div id="friendsGrid" class="friends-grid">
+                    <!-- Cards will be injected here via JS -->
+                </div>
+
+                <!-- Empty State -->
+                <div id="emptyState" class="empty-state hidden">
+                    <div class="empty-icon">👻</div>
+                    <h2>Burada kimse seni ghostlamıyor. Şimdilik… 👀</h2>
+                    <p>Hemen sağ üstten bir arkadaş ekle ve süreci başlat.</p>
+                </div>
+            </section>
+
+            <!-- Statistics View -->
+            <section id="statistics" class="view-section">
+                <div class="stats-grid">
+                    <div class="stat-card glass">
+                        <div class="stat-icon"><i data-feather="users"></i></div>
+                        <div class="stat-info">
+                            <h3>Toplam Arkadaş</h3>
+                            <p id="statTotalFriends">0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card glass">
+                        <div class="stat-icon"><i data-feather="message-square"></i></div>
+                        <div class="stat-info">
+                            <h3>Cevap Beklenen</h3>
+                            <p id="statWaitingCount">0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card glass">
+                        <div class="stat-icon"><i data-feather="clock"></i></div>
+                        <div class="stat-info">
+                            <h3>Ortalama Süre</h3>
+                            <p id="statAvgTime">0s</p>
+                        </div>
+                    </div>
+                    <div class="stat-card glass">
+                        <div class="stat-icon"><i data-feather="trending-up"></i></div>
+                        <div class="stat-info">
+                            <h3>Toplam Beklenen</h3>
+                            <p id="statTotalTime">0s</p>
+                        </div>
+                    </div>
+                    <div class="stat-card glass highlight">
+                        <div class="stat-icon"><i data-feather="alert-circle"></i></div>
+                        <div class="stat-info">
+                            <h3>En Uzun Bekleyen</h3>
+                            <p id="statLongestWait">-</p>
+                        </div>
+                    </div>
+                    <div class="stat-card glass highlight">
+                        <div class="stat-icon"><i data-feather="award"></i></div>
+                        <div class="stat-info">
+                            <h3>Ghosting Wrapped</h3>
+                            <button id="openWrappedBtn" class="primary-btn" style="margin-top: 10px; padding: 5px 10px; font-size: 0.9rem;">Oluştur ✨</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Area -->
+                <div class="charts-container" style="margin-top: 2rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
+                    <div class="chart-card glass" style="padding: 1.5rem; border-radius: 20px;">
+                        <h3 style="margin-bottom: 1rem; text-align: center; color: var(--text-primary);">Ghosting Seviye Dağılımı</h3>
+                        <canvas id="levelChart"></canvas>
+                    </div>
+                    <div class="chart-card glass" style="padding: 1.5rem; border-radius: 20px;">
+                        <h3 style="margin-bottom: 1rem; text-align: center; color: var(--text-primary);">Bekleme Süreleri (Saat)</h3>
+                        <canvas id="timeChart"></canvas>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modals -->
+
+    <!-- Add Friend Modal -->
+    <div id="addModal" class="modal-overlay">
+        <div class="modal glass-modal">
+            <div class="modal-header">
+                <h2>Yeni Arkadaş Ekle</h2>
+                <button class="close-btn" data-modal="addModal"><i data-feather="x"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="addFriendForm">
+                    <input type="hidden" id="editFriendId">
+                    <div class="form-group">
+                        <label for="friendName">Arkadaş Adı</label>
+                        <input type="text" id="friendName" required placeholder="Örn: Ahmet">
+                    </div>
+                    <div class="form-group">
+                        <label for="friendAvatar">Profil Fotoğrafı URL (İsteğe Bağlı)</label>
+                        <input type="url" id="friendAvatar" placeholder="https://...">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="lastMessageDate">Son Mesaj Tarihi</label>
+                            <input type="date" id="lastMessageDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="lastMessageTime">Saat</label>
+                            <input type="time" id="lastMessageTime" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="friendNote">Not (İsteğe Bağlı)</label>
+                        <textarea id="friendNote" rows="2" placeholder="Örn: Dünkü maçı sordum..."></textarea>
+                    </div>
+                    <button type="submit" class="primary-btn full-width">Kaydet</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reminder Modal -->
+    <div id="reminderModal" class="modal-overlay">
+        <div class="modal glass-modal reminder-modal-large">
+            <div class="modal-header">
+                <h2>Hatırlat! 🔔</h2>
+                <button class="close-btn" data-modal="reminderModal"><i data-feather="x"></i></button>
+            </div>
+            <div class="modal-body">
+                <!-- Reminder Tabs -->
+                <nav class="nav-tabs reminder-tabs">
+                    <button class="tab-btn active" data-target="tab-classic">Klasik</button>
+                    <button class="tab-btn" data-target="tab-drama">Drama</button>
+                    <button class="tab-btn" data-target="tab-panic">🚨 Panik</button>
+                    <button class="tab-btn" data-target="tab-invoice">🧾 Fatura</button>
+                    <button class="tab-btn" data-target="tab-ultimatum">⏳ Ultimatom</button>
+                </nav>
+
+                <!-- Classic & Drama Tabs (Shared structure, populated by JS or just HTML) -->
+                <div id="tab-classic" class="reminder-tab active">
+                    <p class="reminder-subtitle">Göndereceğin mesajı seç:</p>
+                    <div class="canned-messages">
+                        <button class="msg-btn">Mesajımı gördün mü yoksa evren mi yuttu? 👀</button>
+                        <button class="msg-btn">Müsait olduğunda cevap verebilirsin, ben burada yaşlanıyorum.</button>
+                        <button class="msg-btn">Sadece iyi misin diye soruyorum 😄</button>
+                        <button class="msg-btn">Cevap vermeme challenge’ını kazandın.</button>
+                    </div>
+                </div>
+
+                <div id="tab-drama" class="reminder-tab">
+                    <p class="reminder-subtitle">Biraz duygu sömürüsü yapalım:</p>
+                    <div class="canned-messages">
+                        <button class="msg-btn">Yıllar geçti, mevsimler değişti, imparatorluklar çöktü... Ama senin mesajın hâlâ gelmedi.</button>
+                        <button class="msg-btn">Beni ghostlaman sorun değil, ama bari hayalet olarak rüyalarıma gir de ne olduğunu bileyim.</button>
+                        <button class="msg-btn">Telefonun bozuldu sanmıştım, meğer bozulan dostluğumuzmuş... 🥀</button>
+                    </div>
+                </div>
+
+                <div id="tab-panic" class="reminder-tab">
+                    <div class="panic-container">
+                        <button id="generatePanicBtn" class="panic-btn">ACİL DURUM MESAJI OLUŞTUR 🚨</button>
+                    </div>
+                </div>
+
+                <div id="tab-invoice" class="reminder-tab">
+                    <div id="invoiceContainer" class="invoice-wrapper">
+                        <!-- Invoice UI to be captured -->
+                        <div class="invoice-box" id="fakeInvoice">
+                            <div class="inv-header">
+                                <h2>FATURA</h2>
+                                <span>No: #<span id="invNo">12345</span></span>
+                            </div>
+                            <div class="inv-details">
+                                <p><strong>Sayın:</strong> <span id="invName">İsim</span></p>
+                                <p><strong>Hizmet:</strong> Zamanımı Çalma ve Bekletme Bedeli</p>
+                                <p><strong>Geçen Süre:</strong> <span id="invTime">0 saat</span></p>
+                            </div>
+                            <div class="inv-total">
+                                <h3>Toplam Borç: <span id="invAmount">0</span> TL</h3>
+                            </div>
+                            <p class="inv-note">* Ödemeyi 3 iş günü içinde mesaja cevap vererek yapabilirsiniz.</p>
+                        </div>
+                    </div>
+                    <button id="downloadInvoiceBtn" class="primary-btn full-width"><i data-feather="download"></i> Görsel Olarak İndir</button>
+                </div>
+
+                <div id="tab-ultimatum" class="reminder-tab">
+                    <p class="reminder-subtitle">Bu linki gönderdiğinizde, ekranda devasa bir geri sayım başlayacak!</p>
+                    <div class="link-box">
+                        <input type="text" id="ultimatumLink" readonly>
+                        <button id="copyUltimatumBtn" class="icon-btn"><i data-feather="copy"></i></button>
+                    </div>
+                    <p style="font-size: 0.8rem; margin-top: 10px; color: var(--text-secondary);">Not: Sadece bu linki kopyalayıp gönderin.</p>
+                </div>
+
+                <!-- Common Actions Area (For Classic, Drama, Panic) -->
+                <div id="commonActionsArea">
+                    <div class="custom-message">
+                        <label>Önizleme / Kendi mesajını yaz:</label>
+                        <textarea id="customMsgText" rows="3" placeholder="Mesajınız burada görünecek..."></textarea>
+                    </div>
+                    
+                    <div class="share-actions">
+                        <button id="copyMsgBtn" class="action-btn"><i data-feather="copy"></i> Kopyala</button>
+                        <button id="waMsgBtn" class="action-btn wa"><i data-feather="message-circle"></i> WhatsApp</button>
+                        <button id="xMsgBtn" class="action-btn x"><i data-feather="twitter"></i> X'te İfşa Et!</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+        
+    <!-- Wrapped Modal -->
+    <div id="wrappedModal" class="modal-overlay">
+            <div class="modal glass-modal" style="background: transparent; border: none; box-shadow: none;">
+                <div class="modal-body" style="display: flex; flex-direction: column; align-items: center;">
+                    <button class="close-btn" data-modal="wrappedModal" style="align-self: flex-end; background: white; color: black; border-radius: 50%; padding: 5px;"><i data-feather="x"></i></button>
+                    
+                    <div id="wrappedCard" class="wrapped-card">
+                        <div class="wrapped-header">
+                            <h2>Cevap Vermedin 😶</h2>
+                            <p>Benim Ghosting Hikayem 2026</p>
+                        </div>
+                        <div class="wrapped-content">
+                            <h1 id="wrapTotalHours">0 Saat</h1>
+                            <p>Toplam cevap beklediğim süre.</p>
+                            
+                            <div class="wrapped-stat">
+                                <span class="wrap-icon">👻</span>
+                                <div>
+                                    <h4>Baş Ghoster'ım:</h4>
+                                    <p id="wrapTopGhoster">Kimse</p>
+                                </div>
+                            </div>
+                            
+                            <div class="wrapped-stat">
+                                <span class="wrap-icon">📊</span>
+                                <div>
+                                    <h4>En çok bekletenlerin sayısı:</h4>
+                                    <p id="wrapVictims">0 Arkadaş</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="wrapped-footer">
+                            <p>@cevapvermedin</p>
+                        </div>
+                    </div>
+                    
+                    <button id="downloadWrappedBtn" class="primary-btn" style="margin-top: 20px; font-size: 1.1rem; padding: 1rem 2rem;">
+                        <i data-feather="instagram"></i> Hikaye Olarak İndir
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>

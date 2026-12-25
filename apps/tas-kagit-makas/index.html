@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Taş Kağıt Makas</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#1a0b2e">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Arka Plan Animasyonu -->
+        <div class="bg-shape shape-1"></div>
+        <div class="bg-shape shape-2"></div>
+        <div class="bg-shape shape-3"></div>
+
+        <header class="header">
+            <h1>Taş Kağıt Makas</h1>
+            <div class="scoreboard gap-2">
+                <div class="score-card player-score-card">
+                    <span class="label">Sen</span>
+                    <span class="score" id="player-score">0</span>
+                </div>
+                <div class="score-card cpu-score-card">
+                    <span class="label">Oyun</span>
+                    <span class="score" id="cpu-score">0</span>
+                </div>
+            </div>
+        </header>
+
+        <main class="battle-arena">
+            <div class="combatants">
+                <div class="fighter" id="player-fighter">
+                    <div class="fighter-icon">
+                        <i class="fa-solid fa-question"></i>
+                    </div>
+                </div>
+                <div class="vs-badge">VS</div>
+                <div class="fighter" id="cpu-fighter">
+                    <div class="fighter-icon">
+                        <i class="fa-solid fa-question"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="result-display">
+                <h2 id="result-text">Seçimini Yap!</h2>
+            </div>
+        </main>
+
+        <footer class="controls">
+            <button class="choice-btn" data-choice="rock" aria-label="Taş">
+                <i class="fa-solid fa-hand-back-fist"></i>
+            </button>
+            <button class="choice-btn" data-choice="paper" aria-label="Kağıt">
+                <i class="fa-solid fa-hand"></i>
+            </button>
+            <button class="choice-btn" data-choice="scissors" aria-label="Makas">
+                <i class="fa-solid fa-hand-scissors"></i>
+            </button>
+        </footer>
+    </div>
+    
+    <script src="app.js"></script>
+</body>
+</html>
