@@ -205,19 +205,57 @@
     let cardStyle = 'rose';
     let lightboxIndex = -1;
     let holdTimer = null;
+    let chargeRaf = null;
+    let chargeStartTs = 0;
+    let volSaveTimer = null;
 
-    // ---- Toast Notifications ----
-    function toast(msg) {
+    // v5.0 feature state
+    let lastReasonText = '';
+    let starMapDateMode = 'meet';
+    let starMapCustomDate = null;
+    let starMapShowLines = true;
+    let starMapRotDeg = 0;
+    let starMapDragX = null;
+
+    let storyTimer = null;
+    let storyIdx = 0;
+    let storyProgress = 0;
+    let storyPaused = false;
+    let storySlides = [];
+
+    let quizState = { phase: 'intro', questions: [], p1: [], p2: [], idx: 0 };
+
+    // ---- Toast Notifications (supports interactive Undo action) ----
+    function toast(msg, opts) {
         const container = $('toast-container');
         if (!container) return;
         const el = document.createElement('div');
         el.className = 'toast';
-        el.textContent = msg;
+        const span = document.createElement('span');
+        span.textContent = msg;
+        el.appendChild(span);
+
+        const duration = (opts && opts.duration) || (opts && opts.onUndo ? 4500 : 2800);
+        let undone = false;
+        if (opts && typeof opts.onUndo === 'function') {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'toast-undo-btn';
+            btn.textContent = opts.undoLabel || 'Geri Al';
+            btn.onclick = () => {
+                if (undone) return;
+                undone = true;
+                opts.onUndo();
+                el.remove();
+            };
+            el.appendChild(btn);
+        }
         container.appendChild(el);
         setTimeout(() => {
+            if (undone) return;
             el.classList.add('out');
             setTimeout(() => el.remove(), 260);
-        }, 2800);
+        }, duration);
     }
 
     function save() {
@@ -303,6 +341,8 @@
                 mountActiveCouponScratch();
                 refreshShareCard();
             }, 60);
+        } else if (tabId === 'timeline') {
+            setTimeout(() => renderStarMap(), 60);
         }
     }
 
@@ -350,11 +390,26 @@
 
     // ---- Home Renders ----
     function renderHeaderAndHero() {
-        const p1 = esc()(state.profile.partner1 || 'Sen');
-        const p2 = esc()(state.profile.partner2 || 'Ben');
+        const p1Raw = (state.profile.partner1 || 'Sen').trim();
+        const p2Raw = (state.profile.partner2 || 'Ben').trim();
+        const p1 = esc()(p1Raw);
+        const p2 = esc()(p2Raw);
         $('brand-monogram').textContent = initialsLabel();
         $('topbar-couple-names').textContent = coupleLabel();
         $('hero-couple-names').innerHTML = `${p1} <span class="amp">&amp;</span> ${p2}`;
+
+        const av1 = $('hero-avatar-1');
+        const av2 = $('hero-avatar-2');
+        if (av1) {
+            av1.innerHTML = state.profile.avatar1
+                ? `<img src="${esc()(state.profile.avatar1)}" alt="${p1}">`
+                : esc()((p1Raw[0] || 'S').toUpperCase());
+        }
+        if (av2) {
+            av2.innerHTML = state.profile.avatar2
+                ? `<img src="${esc()(state.profile.avatar2)}" alt="${p2}">`
+                : esc()((p2Raw[0] || 'B').toUpperCase());
+        }
 
         const hr = new Date().getHours();
         let greet = 'İyi ki varsın...';
@@ -431,10 +486,107 @@
         const favBtn = $('daily-fav-btn');
         favBtn.classList.toggle('active', isFav);
         favBtn.innerHTML = isFav ? '<i class="fa-solid fa-heart"></i>' : '<i class="fa-regular fa-heart"></i>';
+        const favCountEl = $('vault-favs-count');
+        if (favCountEl) favCountEl.textContent = `${state.favoriteQuotes.length} kayıtlı sevgi notu`;
+    }
+
+    function openFavoritesModal() {
+        const renderList = () => {
+            if (!state.favoriteQuotes.length) {
+                openModal(`<h3>Favori Sözlerimiz</h3><div class="empty-state"><span class="es-emoji">🔖</span>Henüz kayıtlı not yok. Günün Notu veya Sevgi Notu’ndan kalp simgesine dokun!</div>`);
+                return;
+            }
+            openModal(`
+                <h3>Favori Sözlerimiz (${state.favoriteQuotes.length})</h3>
+                <div class="fav-list">
+                    ${state.favoriteQuotes.map((q, idx) => `
+                        <div class="fav-item">
+                            <p>${esc()(q)}</p>
+                            <div class="fav-item-actions">
+                                <button type="button" class="chip-btn" data-fav-copy="${idx}"><i class="fa-regular fa-copy"></i> Kopyala</button>
+                                <button type="button" class="chip-btn accent" data-fav-card="${idx}"><i class="fa-solid fa-palette"></i> Kart Yap</button>
+                                <button type="button" class="chip-btn" data-fav-del="${idx}"><i class="fa-regular fa-trash-can"></i></button>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `);
+            $('modal-surface').querySelectorAll('[data-fav-copy]').forEach(btn => {
+                btn.onclick = () => {
+                    const txt = state.favoriteQuotes[Number(btn.getAttribute('data-fav-copy'))];
+                    if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
+                    toast('📋 Kopyalandı');
+                };
+            });
+            $('modal-surface').querySelectorAll('[data-fav-card]').forEach(btn => {
+                btn.onclick = () => {
+                    const txt = state.favoriteQuotes[Number(btn.getAttribute('data-fav-card'))];
+                    closeModal();
+                    $('card-custom-text').value = txt;
+                    switchTab('play');
+                    setTimeout(() => {
+                        refreshShareCard();
+                        $('share-card-canvas').scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }, 120);
+                };
+            });
+            $('modal-surface').querySelectorAll('[data-fav-del]').forEach(btn => {
+                btn.onclick = () => {
+                    const idx = Number(btn.getAttribute('data-fav-del'));
+                    const removed = state.favoriteQuotes.splice(idx, 1)[0];
+                    save(); renderDailyNote(); renderList();
+                    toast('Favorilerden çıkarıldı', {
+                        onUndo: () => {
+                            state.favoriteQuotes.splice(idx, 0, removed);
+                            save(); renderDailyNote();
+                        }
+                    });
+                };
+            });
+        };
+        renderList();
+    }
+
+    function openAddReasonModal() {
+        openModal(`
+            <h3>Kendi Sebebini Ekle</h3>
+            <div class="field-group">
+                <label>Onu Sevmenin Bir Sebebi</label>
+                <textarea id="rsn-in-text" class="ethereal-textarea" rows="3" maxlength="140" placeholder="Örn: Sabahları uykulu sesinle günaydın demen..."></textarea>
+            </div>
+            <button type="button" class="liquid-btn full" id="rsn-save-btn">Kavanoza Bırak</button>
+        `);
+        $('rsn-save-btn').onclick = () => {
+            const text = $('rsn-in-text').value.trim();
+            if (!text) return toast('Lütfen bir sebep yaz.');
+            state.customReasons.unshift(text);
+            save(); closeModal();
+            toast('🫙 Sebebin kavanoza eklendi!');
+        };
+    }
+
+    function drawReasonFromJar() {
+        const pool = (state.customReasons || []).concat(Ethereal.CONTENT.loveReasons || []);
+        if (!pool.length) return;
+        const idx = Math.floor(Math.random() * pool.length);
+        const pick = pool[idx];
+        lastReasonText = pick;
+        const box = $('reason-slip-box');
+        box.classList.remove('hidden');
+        $('reason-num-lbl').textContent = idx < (state.customReasons || []).length
+            ? `Senin Notun #${idx + 1}`
+            : `Sebep #${idx + 1}`;
+        $('reason-slip-text').textContent = pick;
+        Ethereal.Audio.playChime();
+        Ethereal.FX.spawnFloatingHearts(4);
+        vibrate(25);
     }
 
     function renderHeartbeatStats() {
-        $('heartbeat-count-badge').textContent = `${state.stats.heartbeats || 0} atış`;
+        const sup = state.stats.supernovas || 0;
+        $('heartbeat-count-badge').textContent = sup > 0
+            ? `${state.stats.heartbeats || 0} atış • ${sup} ✨`
+            : `${state.stats.heartbeats || 0} atış`;
     }
 
     function renderMoods() {
@@ -514,10 +666,19 @@
             return;
         }
         const now = new Date();
-        list.innerHTML = state.milestones.map(m => {
-            const st = computeMilestoneStatus(m, now);
+        // Sort upcoming soonest first, then past milestones
+        const enriched = state.milestones.map(m => ({ m, st: computeMilestoneStatus(m, now) }));
+        enriched.sort((a, b) => {
+            if (a.st.isPast !== b.st.isPast) return a.st.isPast ? 1 : -1;
+            return a.st.days - b.st.days;
+        });
+
+        const monthsShort = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+        list.innerHTML = enriched.map(({ m, st }) => {
+            const base = parseLocalDate(m.date);
+            const dayMonth = !isNaN(base.getTime()) ? `${base.getDate()} ${monthsShort[base.getMonth()]}` : m.date;
             const subtitle = m.recurring
-                ? `${formatTurkishDate(m.date)} <span class="ms-tag">Her yıl${st.count ? ` • ${st.count}.` : ''}</span>`
+                ? `${dayMonth} <span class="ms-tag">Her yıl${st.count ? ` • ${st.count}.` : ''}</span>`
                 : formatTurkishDate(m.date);
             return `
                 <div class="milestone-row">
@@ -613,17 +774,27 @@
         }
         const now = Date.now();
         const sorted = state.letters.slice().sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+        const formatLockRemain = (ms) => {
+            const diffMin = Math.max(1, Math.ceil(ms / 60000));
+            if (diffMin < 60) return `${diffMin} dk sonra açılacak`;
+            const diffHrs = Math.floor(diffMin / 60);
+            if (diffHrs < 24) {
+                const remM = diffMin % 60;
+                return remM > 0 ? `${diffHrs} sa ${remM} dk sonra açılacak` : `${diffHrs} saat sonra açılacak`;
+            }
+            return `${Math.ceil(ms / 86400000)} gün sonra açılacak`;
+        };
         list.innerHTML = sorted.map(l => {
             const targetMs = parseLocalDate(l.date).getTime();
             const locked = !isNaN(targetMs) && now < targetMs;
-            const remainDays = locked ? Math.ceil((targetMs - now) / 86400000) : 0;
+            const remainText = locked ? formatLockRemain(targetMs - now) : '';
             const sealObj = Ethereal.CONTENT.waxSeals.find(s => s.id === l.seal) || Ethereal.CONTENT.waxSeals[0];
             return `
                 <div class="letter-row" data-letter-id="${l.id}">
                     <div class="wax-seal ${locked ? '' : 'open'}">${locked ? '🔒' : sealObj.emoji}</div>
                     <div class="letter-meta">
                         <strong>${esc()(l.title)}</strong>
-                        <small>${locked ? `${remainDays} gün sonra açılacak • ${formatTurkishDate(l.date)}` : (l.opened ? 'Okundu • ' : 'Açılmaya hazır! • ') + formatTurkishDate(l.date)}</small>
+                        <small>${locked ? `${remainText} • ${formatTurkishDate(l.date)}` : (l.opened ? 'Okundu • ' : 'Açılmaya hazır! • ') + formatTurkishDate(l.date)}</small>
                     </div>
                     <button type="button" class="micro-icon-btn danger" data-del-letter="${l.id}" aria-label="Sil" title="Sil">
                         <i class="fa-regular fa-trash-can"></i>
@@ -639,12 +810,11 @@
                 if (!l) return;
                 const targetMs = parseLocalDate(l.date).getTime();
                 if (!isNaN(targetMs) && Date.now() < targetMs) {
-                    const daysLeft = Math.ceil((targetMs - Date.now()) / 86400000);
                     row.classList.remove('shake');
                     void row.offsetWidth;
                     row.classList.add('shake');
                     vibrate([40, 30, 40]);
-                    toast(`🔒 Bu mektup ${daysLeft} gün sonra açılacak...`);
+                    toast(`🔒 ${formatLockRemain(targetMs - Date.now())}`);
                     return;
                 }
                 if (!l.opened) {
@@ -928,8 +1098,16 @@
         list.querySelectorAll('[data-del-wish]').forEach(btn => {
             btn.onclick = () => {
                 const id = btn.getAttribute('data-del-wish');
-                state.wishes = state.wishes.filter(x => x.id !== id);
-                save(); renderWishes(); toast('Hayal kaldırıldı');
+                const idx = state.wishes.findIndex(x => x.id === id);
+                if (idx < 0) return;
+                const removed = state.wishes.splice(idx, 1)[0];
+                save(); renderWishes();
+                toast('Hayal kaldırıldı', {
+                    onUndo: () => {
+                        state.wishes.splice(idx, 0, removed);
+                        save(); renderWishes();
+                    }
+                });
             };
         });
     }
@@ -1139,8 +1317,17 @@
         });
         pList.querySelectorAll('[data-pr-del]').forEach(btn => {
             btn.onclick = () => {
-                state.promises = state.promises.filter(x => x.id !== btn.getAttribute('data-pr-del'));
+                const id = btn.getAttribute('data-pr-del');
+                const idx = state.promises.findIndex(x => x.id === id);
+                if (idx < 0) return;
+                const removed = state.promises.splice(idx, 1)[0];
                 save(); renderGarden();
+                toast('Söz silindi', {
+                    onUndo: () => {
+                        state.promises.splice(idx, 0, removed);
+                        save(); renderGarden();
+                    }
+                });
             };
         });
     }
@@ -1157,20 +1344,331 @@
         $('rank-title').textContent = rank.title;
 
         $('award-shelf').innerHTML = all.map(a => {
-            const unlocked = Boolean(state.awards[a.id]);
+            const iso = state.awards[a.id];
+            const unlocked = Boolean(iso);
+            const dateNote = unlocked ? `<small style="opacity:0.7; margin-top:3px;">${esc()(formatTurkishDate(String(iso).slice(0, 10)))}</small>` : '';
             return `
                 <div class="award-card ${unlocked ? 'unlocked' : 'locked'}" title="${esc()(a.desc)}">
                     <span class="aw-icon">${a.icon}</span>
                     <strong>${esc()(a.name)}</strong>
                     <small>${esc()(unlocked ? a.desc : a.hint)}</small>
+                    ${dateNote}
                 </div>
             `;
         }).join('');
     }
 
+    // ---- Astronomical Star Map ----
+    function getStarMapDate() {
+        if (starMapDateMode === 'custom' && starMapCustomDate) return parseLocalDate(starMapCustomDate + 'T22:00');
+        if (starMapDateMode === 'today') {
+            const d = new Date(); d.setHours(22, 0, 0, 0); return d;
+        }
+        if (starMapDateMode === 'anniv') {
+            const base = parseLocalDate(state.profile.startDate);
+            if (!isNaN(base.getTime())) {
+                const now = new Date();
+                const d = makeSafeAnnualDate(now.getFullYear(), base.getMonth(), base.getDate());
+                d.setHours(22, 0, 0, 0);
+                return d;
+            }
+        }
+        const meet = parseLocalDate((state.profile.startDate || '2023-10-15') + 'T22:00');
+        return isNaN(meet.getTime()) ? new Date() : meet;
+    }
+
+    function renderStarMap() {
+        const canvas = $('starmap-canvas');
+        if (!canvas || !Ethereal.Astronomy) return;
+        const dt = getStarMapDate();
+        const moon = Ethereal.Astronomy.computeMoonPhase(dt);
+        const inp = $('starmap-custom-date');
+        if (inp) inp.value = formatDateKey(dt);
+        $('starmap-moon-info').textContent = `O gece gökyüzünde: ${moon.emoji} ${moon.phaseName} • %${moon.illuminationPct} aydınlık`;
+        Ethereal.Astronomy.renderInteractive(canvas, {
+            date: dt,
+            extraRotDeg: starMapRotDeg,
+            showLines: starMapShowLines,
+            showLabels: true
+        });
+    }
+
+    // ---- Two-Player Couple Quiz ----
+    function startCoupleQuiz() {
+        const pool = Ethereal.CONTENT.coupleQuiz.slice();
+        for (let i = pool.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [pool[i], pool[j]] = [pool[j], pool[i]];
+        }
+        quizState = { phase: 'p1', questions: pool.slice(0, 5), p1: [], p2: [], idx: 0 };
+        renderCoupleQuiz();
+    }
+
+    function renderCoupleQuiz() {
+        const box = $('quiz-container');
+        if (!box) return;
+        const best = state.stats.bestQuizScore || 0;
+        $('quiz-best-badge').textContent = `En İyi: %${best}`;
+        const p1Name = esc()(state.profile.partner1 || 'Sen');
+        const p2Name = esc()(state.profile.partner2 || 'Ben');
+
+        if (quizState.phase === 'intro') {
+            box.innerHTML = `
+                <p style="font-size:13px; color:var(--c-muted); margin-bottom:12px;">
+                    Telefonu sırayla paylaşarak 5 soruyu cevaplayın ve birbirinizi ne kadar tanıdığınızı görün!
+                </p>
+                <button type="button" class="liquid-btn full" id="quiz-start-btn">
+                    <i class="fa-solid fa-play"></i> Oyunu Başlat
+                </button>
+            `;
+            $('quiz-start-btn').onclick = startCoupleQuiz;
+            return;
+        }
+
+        if (quizState.phase === 'handoff') {
+            box.innerHTML = `
+                <div class="quiz-handoff">
+                    <span class="qh-emoji">🤫</span>
+                    <h3 style="font-family:var(--font-serif); font-size:26px;">Şimdi telefonu ${p2Name}'ye ver!</h3>
+                    <p style="font-size:13px; color:var(--c-muted); margin:8px 0 16px;">${p1Name} cevaplarını gizledi. Bakalım ${p2Name} kaç tanesini doğru tahmin edecek?</p>
+                    <button type="button" class="liquid-btn full" id="quiz-p2-go-btn">Hazırım, Başla!</button>
+                </div>
+            `;
+            $('quiz-p2-go-btn').onclick = () => {
+                quizState.phase = 'p2';
+                quizState.idx = 0;
+                renderCoupleQuiz();
+            };
+            return;
+        }
+
+        if (quizState.phase === 'p1' || quizState.phase === 'p2') {
+            const q = quizState.questions[quizState.idx];
+            const actor = quizState.phase === 'p1' ? p1Name : p2Name;
+            const roleNote = quizState.phase === 'p1'
+                ? `${actor} cevaplıyor • Soru ${quizState.idx + 1}/5`
+                : `${actor} tahmin ediyor • Soru ${quizState.idx + 1}/5`;
+            box.innerHTML = `
+                <div class="quiz-q-meta">${roleNote}</div>
+                <div class="quiz-q-title">${esc()(q.q)}</div>
+                <div class="quiz-options">
+                    ${q.opts.map((opt, oi) => `<button type="button" class="quiz-opt-btn" data-qopt="${oi}">${esc()(opt)}</button>`).join('')}
+                </div>
+            `;
+            box.querySelectorAll('[data-qopt]').forEach(btn => {
+                btn.onclick = () => {
+                    const pick = Number(btn.getAttribute('data-qopt'));
+                    vibrate(20);
+                    if (quizState.phase === 'p1') {
+                        quizState.p1.push(pick);
+                        if (quizState.idx < 4) { quizState.idx++; renderCoupleQuiz(); }
+                        else { quizState.phase = 'handoff'; renderCoupleQuiz(); }
+                    } else {
+                        quizState.p2.push(pick);
+                        if (quizState.idx < 4) { quizState.idx++; renderCoupleQuiz(); }
+                        else {
+                            quizState.phase = 'result';
+                            const matches = quizState.questions.filter((_, i) => quizState.p1[i] === quizState.p2[i]).length;
+                            const pct = matches * 20;
+                            state.stats.quizzesPlayed = (state.stats.quizzesPlayed || 0) + 1;
+                            if (pct > (state.stats.bestQuizScore || 0)) state.stats.bestQuizScore = pct;
+                            save();
+                            if (pct >= 60) { Ethereal.FX.burstConfetti(); Ethereal.Audio.playSupernova(); }
+                            else Ethereal.Audio.playChime();
+                            unlockAward('q_1');
+                            renderCoupleQuiz();
+                        }
+                    }
+                };
+            });
+            return;
+        }
+
+        // Result screen
+        const matches = quizState.questions.filter((_, i) => quizState.p1[i] === quizState.p2[i]).length;
+        const pct = matches * 20;
+        const rankMsg = pct === 100 ? 'Telepati Seviyesi 🔮' : pct >= 80 ? 'Ruh İkizleri 💞' : pct >= 60 ? 'Harika Uyum ✨' : 'Keşfedecek Çok Şey Var 🌸';
+        const circ = 150.8;
+        box.innerHTML = `
+            <div class="quiz-score-head">
+                <div class="mini-ring-wrap">
+                    <svg class="ring-svg sm" viewBox="0 0 60 60"><circle class="ring-bg" cx="30" cy="30" r="24"></circle><circle class="ring-fg" cx="30" cy="30" r="24" stroke-dasharray="150.8" stroke-dashoffset="${(circ - (circ * pct) / 100).toFixed(2)}"></circle></svg>
+                    <span class="mini-ring-pct tabular">%${pct}</span>
+                </div>
+                <div>
+                    <strong style="font-family:var(--font-serif); font-size:24px; display:block;">${rankMsg}</strong>
+                    <small style="color:var(--c-muted);">5 sorudan ${matches} tanesi birebir aynı!</small>
+                </div>
+            </div>
+            <div class="quiz-comp-list">
+                ${quizState.questions.map((q, i) => {
+                    const ok = quizState.p1[i] === quizState.p2[i];
+                    return `
+                        <div class="quiz-comp-row ${ok ? 'match' : ''}">
+                            <strong>${ok ? '✅' : '💫'} ${esc()(q.q)}</strong>
+                            <small>${p1Name}: ${esc()(q.opts[quizState.p1[i]])} • ${p2Name}: ${esc()(q.opts[quizState.p2[i]])}</small>
+                        </div>
+                    `;
+                }).join('')}
+            </div>
+            <button type="button" class="liquid-btn full" id="quiz-replay-btn"><i class="fa-solid fa-rotate"></i> Yeniden Oyna</button>
+        `;
+        $('quiz-replay-btn').onclick = startCoupleQuiz;
+    }
+
+    // ---- Ambient Sound Mixer UI ----
+    function renderMixerUI() {
+        const list = $('mixer-channel-list');
+        if (!list) return;
+        const channels = Ethereal.CONTENT.mixerChannels || [];
+        list.innerHTML = channels.map(ch => {
+            const val = typeof state.mixer[ch.id] === 'number' ? state.mixer[ch.id] : ch.defaultLevel;
+            return `
+                <div class="mixer-row">
+                    <span class="mr-lbl">${ch.icon} ${esc()(ch.name)}</span>
+                    <input type="range" min="0" max="1" step="0.02" value="${val}" data-mix-ch="${ch.id}" aria-label="${esc()(ch.name)}">
+                    <span class="mr-pct tabular" id="mix-pct-${ch.id}">${Math.round(val * 100)}%</span>
+                </div>
+            `;
+        }).join('');
+        list.querySelectorAll('[data-mix-ch]').forEach(inp => {
+            inp.oninput = () => {
+                const ch = inp.getAttribute('data-mix-ch');
+                const v = Number(inp.value);
+                state.mixer[ch] = v;
+                $('mix-pct-' + ch).textContent = `${Math.round(v * 100)}%`;
+                Ethereal.Audio.setMixerChannel(ch, v);
+                clearTimeout(volSaveTimer);
+                volSaveTimer = setTimeout(save, 300);
+            };
+        });
+    }
+
+    // ---- Fullscreen Love Story Cinema Slideshow ----
+    function buildStorySlides() {
+        const dur = computeTogetherDuration(state.profile.startDate, new Date());
+        const dt = getStarMapDate();
+        const moon = Ethereal.Astronomy.computeMoonPhase(dt);
+        const doneWishes = state.wishes.filter(w => w.done).length;
+        const slides = [];
+
+        slides.push({
+            html: `
+                <span class="story-kicker">Bizim Hikâyemiz</span>
+                <h2 class="story-title">${esc()(coupleLabel())}</h2>
+                <div class="story-big-num tabular">${dur.totalDays}</div>
+                <p class="story-sub">${dur.years} yıl, ${dur.months} ay, ${dur.days} gündür aynı gökyüzünün altındayız.</p>
+            `
+        });
+
+        slides.push({
+            html: `
+                <span class="story-kicker">O Gecenin Gökyüzü</span>
+                <div class="story-starmap-wrap"><canvas id="story-star-canvas" width="260" height="260"></canvas></div>
+                <p class="story-sub">${moon.emoji} ${moon.phaseName} (%${moon.illuminationPct})<br>${esc()(formatTurkishDate(state.profile.startDate))}</p>
+            `,
+            onMount: () => {
+                const sc = $('story-star-canvas');
+                if (sc) Ethereal.Astronomy.renderInteractive(sc, { date: parseLocalDate((state.profile.startDate || '2023-10-15') + 'T22:00'), showLines: true, showLabels: false });
+            }
+        });
+
+        if (state.milestones.length) {
+            const topMs = state.milestones.slice(0, 4).map(m => {
+                const st = computeMilestoneStatus(m, new Date());
+                return `<div class="story-ms-pill"><span>${esc()(m.icon || '✨')} ${esc()(m.name)}</span><span class="tabular">${st.isToday ? 'BUGÜN' : `${st.days} gün`}</span></div>`;
+            }).join('');
+            slides.push({
+                html: `
+                    <span class="story-kicker">Unutulmaz Dönüm Noktaları</span>
+                    <h2 class="story-title" style="font-size:34px;">Zaman İzlerimiz</h2>
+                    <div class="story-ms-list">${topMs}</div>
+                `
+            });
+        }
+
+        memories.slice(0, 4).forEach(m => {
+            slides.push({
+                html: `
+                    <span class="story-kicker">${esc()(formatTurkishDate(m.date))}</span>
+                    <div class="story-photo-frame">
+                        <img src="${esc()(m.img)}" alt="${esc()(m.note || 'Anı')}">
+                        <p>${esc()(m.note || 'Güzel bir anımız 💕')}</p>
+                    </div>
+                `
+            });
+        });
+
+        const favQuote = state.favoriteQuotes[0] || getCurrentAffirmation();
+        slides.push({
+            html: `
+                <span class="story-kicker">Ve Hikâyemiz Devam Ediyor</span>
+                <p class="story-title" style="font-style:italic; font-size:30px;">“${esc()(favQuote)}”</p>
+                <p class="story-sub">✨ ${doneWishes} hayal gerçekleşti • ${memories.length} anı birikti<br><br>İyi ki varsın, sonsuza dek...</p>
+            `
+        });
+
+        return slides;
+    }
+
+    function openStoryCinema() {
+        storySlides = buildStorySlides();
+        storyIdx = 0;
+        storyProgress = 0;
+        storyPaused = false;
+        $('story-overlay').classList.remove('hidden');
+        $('story-progress-bars').innerHTML = storySlides.map((_, i) => `<div class="story-bar"><div class="story-bar-fill" id="sb-fill-${i}"></div></div>`).join('');
+        renderStorySlide();
+        clearInterval(storyTimer);
+        storyTimer = setInterval(() => {
+            if (storyPaused) return;
+            storyProgress += 2;
+            const fill = $('sb-fill-' + storyIdx);
+            if (fill) fill.style.width = Math.min(100, storyProgress) + '%';
+            if (storyProgress >= 100) {
+                if (storyIdx < storySlides.length - 1) {
+                    storyIdx++; storyProgress = 0; renderStorySlide();
+                } else {
+                    closeStoryCinema();
+                }
+            }
+        }, 110);
+    }
+
+    function renderStorySlide() {
+        storySlides.forEach((_, i) => {
+            const f = $('sb-fill-' + i);
+            if (f) f.style.width = i < storyIdx ? '100%' : '0%';
+        });
+        const s = storySlides[storyIdx];
+        $('story-stage').innerHTML = s.html;
+        if (typeof s.onMount === 'function') s.onMount();
+        Ethereal.Audio.playSlideSoft();
+    }
+
+    function closeStoryCinema() {
+        clearInterval(storyTimer); storyTimer = null;
+        $('story-overlay').classList.add('hidden');
+    }
+
     function openProfileSettingsModal() {
+        let nextAv1 = state.profile.avatar1 || null;
+        let nextAv2 = state.profile.avatar2 || null;
+
         openModal(`
             <h3>Profil &amp; Tarihler</h3>
+            <div class="avatar-upload-grid">
+                <div class="avatar-upload-box">
+                    <div class="avatar-ring" id="set-av1-prev">${nextAv1 ? `<img src="${esc()(nextAv1)}">` : esc()((state.profile.partner1 || 'S')[0].toUpperCase())}</div>
+                    <label for="set-av1-file" class="chip-btn">Partner 1 Foto</label>
+                    <input type="file" id="set-av1-file" accept="image/*" class="hidden">
+                </div>
+                <div class="avatar-upload-box">
+                    <div class="avatar-ring" id="set-av2-prev">${nextAv2 ? `<img src="${esc()(nextAv2)}">` : esc()((state.profile.partner2 || 'B')[0].toUpperCase())}</div>
+                    <label for="set-av2-file" class="chip-btn">Partner 2 Foto</label>
+                    <input type="file" id="set-av2-file" accept="image/*" class="hidden">
+                </div>
+            </div>
             <div class="feature-grid">
                 <div class="field-group">
                     <label>Partner 1</label>
@@ -1185,7 +1683,11 @@
                 <label>Başlangıç Tarihiniz</label>
                 <input type="date" id="set-start" class="ethereal-input" value="${esc()(state.profile.startDate)}">
             </div>
-            <div class="field-group">
+            <label class="toggle-line">
+                <input type="checkbox" id="set-sync-ms" checked>
+                <span>Tanışmamız ve Yıl Dönümü tarihlerini de güncelle</span>
+            </label>
+            <div class="field-group" style="margin-top:8px;">
                 <label>Gizli Bahçe Kelimesi</label>
                 <input type="text" id="set-sw" class="ethereal-input" maxlength="32" value="${esc()(state.profile.secretWord)}">
             </div>
@@ -1195,16 +1697,41 @@
             </div>
             <button type="button" class="liquid-btn full" id="set-save-btn">Kaydet</button>
         `);
+
+        const bindAv = (inputId, prevId, setFn) => {
+            $(inputId).onchange = async (e) => {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+                try {
+                    const small = await Ethereal.Storage.compressImage(file, 220, 0.82);
+                    setFn(small);
+                    $(prevId).innerHTML = `<img src="${esc()(small)}" alt="Avatar">`;
+                } catch (err) { toast('Fotoğraf işlenemedi.'); }
+            };
+        };
+        bindAv('set-av1-file', 'set-av1-prev', (v) => { nextAv1 = v; });
+        bindAv('set-av2-file', 'set-av2-prev', (v) => { nextAv2 = v; });
+
         $('set-save-btn').onclick = () => {
+            const newStart = $('set-start').value || state.profile.startDate;
             state.profile.partner1 = $('set-p1').value.trim() || 'Sen';
             state.profile.partner2 = $('set-p2').value.trim() || 'Ben';
-            state.profile.startDate = $('set-start').value || state.profile.startDate;
+            state.profile.avatar1 = nextAv1;
+            state.profile.avatar2 = nextAv2;
+            state.profile.startDate = newStart;
             state.profile.secretWord = $('set-sw').value.trim() || 'Sonsuzluk';
             state.profile.secretHint = $('set-sh').value.trim() || 'Özel bir kelime...';
+            if ($('set-sync-ms').checked) {
+                state.milestones.forEach(m => {
+                    if (m.id === 'ms_meet' || m.id === 'ms_anniv') m.date = newStart;
+                });
+            }
             save(); closeModal();
             renderHeaderAndHero();
             renderMilestones();
+            renderStarMap();
             renderGarden();
+            renderCoupleQuiz();
             refreshShareCard();
             toast('Ayarlar kaydedildi 💕');
         };
@@ -1272,7 +1799,7 @@
         mini.classList.toggle('hidden', !playing);
         if (playing) {
             $('mini-track-name').textContent = snap.label || 'Atmosfer';
-            $('mini-track-sub').textContent = snap.mode === 'radio' ? 'Canlı Radyo' : 'Yerleşik Atmosfer';
+            $('mini-track-sub').textContent = snap.mode === 'radio' ? 'Canlı Radyo' : (snap.mode === 'mixer' ? 'Atmosfer Mikseri' : 'Yerleşik Atmosfer');
         }
 
         const remain = snap.sleepRemainingSec || 0;
@@ -1282,9 +1809,15 @@
             $('sleep-remain-label').textContent = `Kapanmasına: ${mm}:${ss}`;
         } else {
             $('sleep-remain-label').textContent = '';
+            // Sync sleep pills back to "Kapalı" when timer ends or stops
+            document.querySelectorAll('#sleep-timer-pills .sleep-pill').forEach(p => {
+                p.classList.toggle('active', p.getAttribute('data-min') === '0');
+            });
         }
 
-        renderAudioLists();
+        if (snap.listDirty) {
+            renderAudioLists();
+        }
     }
 
     // ---- Event Wiring ----
@@ -1312,27 +1845,42 @@
         $('stop-audio-btn').onclick = () => Ethereal.Audio.stop();
         $('topbar-settings-btn').onclick = openProfileSettingsModal;
 
-        // Drawer tabs
+        // Drawer tabs (3-tab: Atmosfer / Mikser / Radyo)
         document.querySelectorAll('.drawer-tab').forEach(tab => {
             tab.onclick = () => {
                 const target = tab.getAttribute('data-at');
                 document.querySelectorAll('.drawer-tab').forEach(t => t.classList.toggle('active', t === tab));
                 $('panel-soundscapes').classList.toggle('active', target === 'soundscapes');
+                $('panel-mixer').classList.toggle('active', target === 'mixer');
                 $('panel-radio').classList.toggle('active', target === 'radio');
             };
         });
+        $('mixer-start-btn').onclick = () => {
+            Ethereal.Audio.startMixer(state.mixer);
+            unlockAward('a_1');
+        };
+        $('mixer-reset-btn').onclick = () => {
+            (Ethereal.CONTENT.mixerChannels || []).forEach(ch => {
+                state.mixer[ch.id] = ch.defaultLevel;
+                Ethereal.Audio.setMixerChannel(ch.id, ch.defaultLevel);
+            });
+            save();
+            renderMixerUI();
+            toast('Mikser varsayılanlara döndü');
+        };
         $('radio-fallback-btn').onclick = () => {
             document.querySelector('.drawer-tab[data-at="soundscapes"]').click();
             Ethereal.Audio.playSoundscape('rain-piano');
         };
 
-        // Audio volume & sleep timer
+        // Audio volume (debounced save) & sleep timer
         $('volume-slider').value = state.audioPrefs.volume;
         $('volume-slider').oninput = (e) => {
             const v = Number(e.target.value);
             state.audioPrefs.volume = v;
             Ethereal.Audio.setVolume(v);
-            save();
+            clearTimeout(volSaveTimer);
+            volSaveTimer = setTimeout(save, 300);
         };
         $('auto-aura-audio-toggle').checked = Boolean(state.audioPrefs.autoAuraAudio);
         $('auto-aura-audio-toggle').onchange = (e) => {
@@ -1347,6 +1895,30 @@
                 toast(mins > 0 ? `🌙 Uyku zamanlayıcısı: ${mins} dk` : 'Uyku zamanlayıcısı kapatıldı');
             };
         });
+
+        // Story Cinema, Favorites & Reason Jar
+        $('open-story-btn').onclick = openStoryCinema;
+        $('story-close-btn').onclick = closeStoryCinema;
+        $('story-prev-zone').onclick = () => {
+            if (storyIdx > 0) { storyIdx--; storyProgress = 0; renderStorySlide(); }
+        };
+        $('story-next-zone').onclick = () => {
+            if (storyIdx < storySlides.length - 1) { storyIdx++; storyProgress = 0; renderStorySlide(); }
+            else closeStoryCinema();
+        };
+        $('open-favs-btn').onclick = openFavoritesModal;
+        $('vault-open-favs-btn').onclick = openFavoritesModal;
+        $('draw-reason-btn').onclick = drawReasonFromJar;
+        $('add-reason-btn').onclick = openAddReasonModal;
+        $('reason-card-btn').onclick = () => {
+            if (!lastReasonText) return;
+            $('card-custom-text').value = lastReasonText;
+            switchTab('play');
+            setTimeout(() => {
+                refreshShareCard();
+                $('share-card-canvas').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 120);
+        };
 
         // Daily Note actions
         $('daily-shuffle-btn').onclick = () => { dailyOffset += 1; renderDailyNote(); vibrate(20); };
@@ -1390,38 +1962,143 @@
             };
         };
 
-        // Interactive Heartbeat Pad (tap + press & hold)
+        // Hold-to-Charge Supernova Heartbeat (unified Pointer Events, zero double-fire)
         const hbCard = document.querySelector('.heartbeat-card');
         const hbBtn = $('haptic-heart');
-        const fireBeat = () => {
-            hbCard.classList.add('pulsing');
-            setTimeout(() => hbCard.classList.remove('pulsing'), 1150);
-            Ethereal.Audio.playHeartbeat();
-            vibrate([70, 50, 55]);
-            Ethereal.FX.spawnFloatingHearts(6);
-            state.stats.heartbeats = (state.stats.heartbeats || 0) + 1;
-            save();
-            renderHeartbeatStats();
-            if (state.stats.heartbeats >= 10) unlockAward('h_1');
-        };
-        hbBtn.onclick = fireBeat;
-        const startHold = () => {
-            hbCard.classList.add('holding', 'pulsing');
-            clearInterval(holdTimer);
-            holdTimer = setInterval(() => {
-                Ethereal.Audio.playHeartbeat();
-                vibrate([45, 45, 40]);
-                Ethereal.FX.spawnFloatingHearts(3);
-            }, 950);
-        };
-        const endHold = () => {
+        const hbRing = $('hb-charge-circle');
+        const hbCircumference = 314.16;
+        let holdFiredSupernova = false;
+        let pointerActive = false;
+
+        const stopHoldCharge = () => {
+            pointerActive = false;
             hbCard.classList.remove('holding');
             clearInterval(holdTimer); holdTimer = null;
+            if (chargeRaf) { cancelAnimationFrame(chargeRaf); chargeRaf = null; }
+            if (hbRing) hbRing.setAttribute('stroke-dashoffset', hbCircumference.toFixed(2));
         };
-        hbBtn.addEventListener('pointerdown', startHold);
-        hbBtn.addEventListener('pointerup', endHold);
-        hbBtn.addEventListener('pointerleave', endHold);
-        hbBtn.addEventListener('pointercancel', endHold);
+
+        const tickCharge = (now) => {
+            if (!pointerActive || holdFiredSupernova) return;
+            const prog = Math.min(1, (now - chargeStartTs) / 2200);
+            if (hbRing) hbRing.setAttribute('stroke-dashoffset', (hbCircumference * (1 - prog)).toFixed(2));
+            if (prog >= 1) {
+                holdFiredSupernova = true;
+                stopHoldCharge();
+                const rect = hbBtn.getBoundingClientRect();
+                Ethereal.FX.burstConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2, 52);
+                Ethereal.FX.spawnFloatingHearts(18);
+                Ethereal.Audio.playSupernova();
+                vibrate([100, 40, 120, 40, 160]);
+                state.stats.supernovas = (state.stats.supernovas || 0) + 1;
+                state.stats.heartbeats = (state.stats.heartbeats || 0) + 5;
+                save(); renderHeartbeatStats();
+                toast('💥 Süpernova Aşk Patlaması! Seni sonsuz seviyorum!');
+                if (state.stats.heartbeats >= 10) unlockAward('h_1');
+                return;
+            }
+            chargeRaf = requestAnimationFrame(tickCharge);
+        };
+
+        hbBtn.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            if (pointerActive) return;
+            pointerActive = true;
+            holdFiredSupernova = false;
+            chargeStartTs = performance.now();
+            try { hbBtn.setPointerCapture(e.pointerId); } catch (err) { /* noop */ }
+
+            hbCard.classList.add('holding', 'pulsing');
+            setTimeout(() => hbCard.classList.remove('pulsing'), 1150);
+            Ethereal.Audio.playHeartbeat(0.15);
+            vibrate([65, 45, 50]);
+            Ethereal.FX.spawnFloatingHearts(6);
+            state.stats.heartbeats = (state.stats.heartbeats || 0) + 1;
+            save(); renderHeartbeatStats();
+            if (state.stats.heartbeats >= 10) unlockAward('h_1');
+
+            clearInterval(holdTimer);
+            holdTimer = setInterval(() => {
+                if (!pointerActive) return;
+                Ethereal.Audio.playHeartbeat(0.5);
+                vibrate([45, 35, 45]);
+                Ethereal.FX.spawnFloatingHearts(3);
+            }, 680);
+            chargeRaf = requestAnimationFrame(tickCharge);
+        });
+        hbBtn.addEventListener('pointerup', stopHoldCharge);
+        hbBtn.addEventListener('pointercancel', stopHoldCharge);
+        hbBtn.addEventListener('lostpointercapture', stopHoldCharge);
+
+        // Star Map controls & drag spin
+        document.querySelectorAll('#starmap-date-bar .filter-pill').forEach(pill => {
+            pill.onclick = () => {
+                starMapDateMode = pill.getAttribute('data-sd');
+                document.querySelectorAll('#starmap-date-bar .filter-pill').forEach(p => p.classList.toggle('active', p === pill));
+                renderStarMap();
+            };
+        });
+        $('starmap-custom-date').onchange = (e) => {
+            if (!e.target.value) return;
+            starMapDateMode = 'custom';
+            starMapCustomDate = e.target.value;
+            document.querySelectorAll('#starmap-date-bar .filter-pill').forEach(p => p.classList.remove('active'));
+            renderStarMap();
+        };
+        $('starmap-lines-btn').onclick = () => {
+            starMapShowLines = !starMapShowLines;
+            $('starmap-lines-btn').classList.toggle('active', starMapShowLines);
+            renderStarMap();
+        };
+        const smCanvas = $('starmap-canvas');
+        smCanvas.addEventListener('pointerdown', (e) => { starMapDragX = e.clientX; });
+        smCanvas.addEventListener('pointermove', (e) => {
+            if (starMapDragX === null) return;
+            starMapRotDeg += (e.clientX - starMapDragX) * 0.45;
+            starMapDragX = e.clientX;
+            renderStarMap();
+        });
+        const endSmDrag = () => { starMapDragX = null; };
+        smCanvas.addEventListener('pointerup', endSmDrag);
+        smCanvas.addEventListener('pointercancel', endSmDrag);
+        smCanvas.addEventListener('pointerleave', endSmDrag);
+        $('starmap-export-btn').onclick = async () => {
+            try {
+                const dt = getStarMapDate();
+                await Ethereal.Astronomy.exportPoster({
+                    date: dt,
+                    extraRotDeg: starMapRotDeg,
+                    showLines: starMapShowLines,
+                    names: coupleLabel(),
+                    dateLabel: formatTurkishDate(formatDateKey(dt))
+                });
+                unlockAward('s_1');
+                toast('🌌 Yıldız Haritası posteri indirildi!');
+            } catch (err) { toast('Poster oluşturulamadı.'); }
+        };
+
+        // Specular pointer sheen on hero/spotlight cards
+        document.querySelectorAll('.specular-card').forEach(card => {
+            card.addEventListener('pointermove', (e) => {
+                const r = card.getBoundingClientRect();
+                card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+                card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+            });
+        });
+
+        // Debounced resize redraw for hidden/visible canvases
+        let resizeDeb = null;
+        root.addEventListener('resize', () => {
+            clearTimeout(resizeDeb);
+            resizeDeb = setTimeout(() => {
+                if (activeTab === 'play') {
+                    Ethereal.FX.DateWheel.redraw();
+                    mountActiveCouponScratch();
+                } else if (activeTab === 'timeline') {
+                    renderStarMap();
+                }
+            }, 180);
+        });
 
         // Quick Love Note & Wheel jump
         $('btn-quote').onclick = () => {
@@ -1727,6 +2404,7 @@
             if (e.key === 'Escape') {
                 closeModal();
                 closeLightbox();
+                closeStoryCinema();
                 toggleMusicDrawer(false);
                 $('aura-popover').classList.add('hidden');
             }
@@ -1739,17 +2417,20 @@
         renderHeartbeatStats();
         renderMoods();
         renderMilestones();
+        renderStarMap();
         renderLetters();
         renderMemories();
         renderWishes();
         setupWheel();
         renderCoupons();
+        renderCoupleQuiz();
         renderQuestionDeck();
         renderFortuneCount();
         refreshShareCard();
         renderGarden();
         renderAwards();
         renderAudioLists();
+        renderMixerUI();
     }
 
     function registerServiceWorker() {
@@ -1783,7 +2464,14 @@
             registerServiceWorker();
 
             if (loaded.migrated) {
-                toast('✨ Eski verilerin Ethereal v4.0’a güvenle taşındı!');
+                toast('✨ Eski verilerin Ethereal v5.0’a güvenle taşındı!');
+            }
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(() => {
+                    refreshShareCard();
+                    Ethereal.FX.DateWheel.redraw();
+                    renderStarMap();
+                }).catch(() => {});
             }
         } catch (err) {
             console.error('Ethereal Boot Error:', err);

@@ -369,7 +369,7 @@ window.APPHUB_DEFAULTS = {
       id: 'ask-uygulamasi',
       name: 'Ethereal | Bizim Dünyamız',
       folder: 'ask-uygulamasi',
-      localPath: './apps/ask-uygulamasi/index.html?v=4.0',
+      localPath: './apps/ask-uygulamasi/index.html?v=5.0',
       liveUrl: '',
       repoUrl: '',
       icon: '💞',
@@ -380,16 +380,16 @@ window.APPHUB_DEFAULTS = {
       favorite: true,
       createdAt: '2026-04-15',
       updatedAt: '2026-12-25',
-      version: 'v4.0',
-      description: '5 canlı aura temalı, çevrimdışı Web Audio atmosfer motorlu, IndexedDB Polaroid albümlü, zaman kapsülü mektuplu, kazı-kazan kuponlu ve aşk kartı stüdyolu pro çift PWA uygulaması.',
-      tags: ['PWA', 'Çift', 'Web Audio', 'Canvas', 'IndexedDB'],
+      version: 'v5.0',
+      description: '5 canlı aura, gerçek astronomik yıldız haritası, sinematik hikâye sunumu, süpernova kalp atışı, 2 kişilik çift quizi, 5 kanallı ses mikseri, kazı-kazan kupon ve Polaroid albümlü Ethereal v5.0 Pro.',
+      tags: ['PWA', 'Çift', 'Yıldız Haritası', 'Web Audio', 'Canvas'],
       tasks: [
         { id: 't1', text: 'v4.0 5-Aura cam tasarım sistemi ve 5 sekmeli mimari tamamlandı', done: true },
-        { id: 't2', text: 'Web Audio atmosfer motoru, Çark, Kazı-Kazan Kupon ve Kart Stüdyosu eklendi', done: true },
-        { id: 't3', text: 'IndexedDB sıkıştırılmış Polaroid albüm ve JSON yedekleme eklendi', done: true }
+        { id: 't2', text: 'Gerçek astronomik yıldız haritası, hikâye sineması ve çift quizi eklendi', done: true },
+        { id: 't3', text: '5 kanallı ses mikseri, sebep kavanozu ve süpernova kalp atışı eklendi', done: true }
       ],
       notes: [
-        { date: '2026-12-25', text: 'Ethereal v4.0 olarak sıfırdan yenilendi, tüm hatalar giderildi ve AppHub içine senkronize edildi.' }
+        { date: '2026-12-25', text: 'Ethereal v5.0 Ultra yükseltmesi tamamlandı, 13 hata düzeltildi ve her iki Vercel reposuna yayınlandı.' }
       ]
     },
     {

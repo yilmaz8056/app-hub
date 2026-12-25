@@ -1,7 +1,7 @@
 /* ============================================================
-   ETHEREAL v4.0 — Service Worker (Offline Resilient)
+   ETHEREAL v5.0 — Service Worker (Offline Resilient)
    ============================================================ */
-const CACHE_NAME = 'ethereal-love-v40';
+const CACHE_NAME = 'ethereal-love-v50';
 const CORE_ASSETS = [
     './',
     './index.html',

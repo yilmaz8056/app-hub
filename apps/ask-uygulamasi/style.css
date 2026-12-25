@@ -18,6 +18,7 @@
 
 /* ---- 1. Gül Şafağı (Default Light Silk Rose) ---- */
 body[data-aura="rose"] {
+    color-scheme: light;
     --bg-base: #fdf2f6;
     --bg-grad: radial-gradient(circle at 12% 8%, #ffe1ec 0%, transparent 45%),
                radial-gradient(circle at 90% 18%, #f3e8ff 0%, transparent 42%),
@@ -45,6 +46,7 @@ body[data-aura="rose"] {
 
 /* ---- 2. Yıldızlı Gece (True Dark Cosmos) ---- */
 body[data-aura="stars"] {
+    color-scheme: dark;
     --bg-base: #0c0f24;
     --bg-grad: radial-gradient(circle at 18% 12%, #2b1d56 0%, transparent 48%),
                radial-gradient(circle at 86% 24%, #3d1d4a 0%, transparent 44%),
@@ -72,6 +74,7 @@ body[data-aura="stars"] {
 
 /* ---- 3. Paris Yağmuru (Moody Twilight Slate-Amber) ---- */
 body[data-aura="paris"] {
+    color-scheme: dark;
     --bg-base: #1f2533;
     --bg-grad: radial-gradient(circle at 20% 10%, #374151 0%, transparent 50%),
                radial-gradient(circle at 82% 20%, #4c3348 0%, transparent 46%),
@@ -99,6 +102,7 @@ body[data-aura="paris"] {
 
 /* ---- 4. Altın Sahil (Warm Sunlit Peach-Gold) ---- */
 body[data-aura="beach"] {
+    color-scheme: light;
     --bg-base: #fff5ec;
     --bg-grad: radial-gradient(circle at 86% 6%, #fde68a 0%, transparent 45%),
                radial-gradient(circle at 12% 18%, #fed7aa 0%, transparent 45%),
@@ -126,6 +130,7 @@ body[data-aura="beach"] {
 
 /* ---- 5. Kuzey Işıkları (Deep Arctic Emerald-Violet) ---- */
 body[data-aura="aurora"] {
+    color-scheme: dark;
     --bg-base: #0a1622;
     --bg-grad: radial-gradient(circle at 16% 10%, rgba(16, 185, 129, 0.30) 0%, transparent 48%),
                radial-gradient(circle at 86% 20%, rgba(139, 92, 246, 0.28) 0%, transparent 46%),
@@ -1585,6 +1590,9 @@ button {
     gap: 8px;
     margin-bottom: 12px;
 }
+.drawer-tabs.triple {
+    grid-template-columns: repeat(3, 1fr);
+}
 .drawer-tab {
     padding: 9px 12px;
     border-radius: 14px;
@@ -1802,6 +1810,9 @@ button {
     pointer-events: none;
 }
 .toast {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
     padding: 10px 16px;
     border-radius: 999px;
     background: var(--surface-strong);
@@ -1812,8 +1823,418 @@ button {
     font-weight: 700;
     animation: toastIn 0.26s var(--ease);
     text-align: center;
+    pointer-events: auto;
+}
+.toast-undo-btn {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--c-primary);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
 }
 .toast.out { opacity: 0; transform: translateY(-8px); transition: all 0.25s; }
+
+/* ---- v5.0 Couple Avatars & Specular Card Sheen ---- */
+.couple-avatars {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 12px;
+}
+.avatar-ring {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    border: 2.5px solid var(--c-primary);
+    background: linear-gradient(135deg, var(--c-primary), var(--c-accent));
+    color: #fff;
+    font-family: var(--font-serif);
+    font-size: 20px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.16);
+}
+.avatar-ring img { width: 100%; height: 100%; object-fit: cover; }
+.avatar-heart {
+    font-size: 15px;
+    margin: 0 -6px;
+    z-index: 2;
+    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.25));
+}
+.hero-bottom-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 14px;
+    flex-wrap: wrap;
+}
+.hero-bottom-bar .hero-live-clock { margin-top: 0; }
+.story-launch-btn {
+    padding: 6px 14px;
+    font-size: 11.5px;
+    background: linear-gradient(135deg, var(--c-primary), var(--c-accent));
+}
+.specular-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, 0.14), transparent 70%);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+.specular-card:hover::after { opacity: 1; }
+
+/* ---- v5.0 Heartbeat Supernova Charge Ring ---- */
+.hb-charge-svg {
+    position: absolute;
+    width: 116px;
+    height: 116px;
+    transform: rotate(-90deg);
+    pointer-events: none;
+    z-index: 1;
+}
+.hb-charge-bg {
+    fill: none;
+    stroke: var(--surface-soft);
+    stroke-width: 5;
+}
+.hb-charge-fg {
+    fill: none;
+    stroke: var(--c-accent);
+    stroke-width: 5;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.08s linear;
+}
+.heartbeat-pad { touch-action: none; }
+
+/* ---- v5.0 Reason Jar ---- */
+.reason-slip {
+    padding: 18px 16px;
+    border-radius: 18px;
+    background: var(--paper-bg);
+    color: var(--paper-text);
+    border: 1px solid rgba(184, 137, 42, 0.28);
+    text-align: center;
+    margin-bottom: 12px;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
+    animation: fadePop 0.32s var(--ease);
+}
+.reason-slip .editorial-quote { color: var(--paper-text); }
+.reason-num {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: #b83263;
+    margin-bottom: 6px;
+}
+
+/* ---- v5.0 Astronomical Star Map ---- */
+.starmap-controls-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 12px;
+}
+.starmap-stage {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 8px 0;
+}
+#starmap-canvas {
+    border-radius: 50%;
+    cursor: grab;
+    touch-action: pan-y;
+    filter: drop-shadow(0 12px 26px rgba(6, 9, 24, 0.45));
+}
+#starmap-canvas:active { cursor: grabbing; }
+.starmap-moon-line {
+    text-align: center;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--c-primary);
+    margin-top: 6px;
+}
+
+/* ---- v5.0 Couple Quiz ---- */
+.quiz-q-meta {
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--c-muted);
+    margin-bottom: 6px;
+}
+.quiz-q-title {
+    font-family: var(--font-serif);
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.3;
+    margin-bottom: 12px;
+}
+.quiz-options {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+}
+.quiz-opt-btn {
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: var(--surface-soft);
+    border: 1px solid var(--border-subtle);
+    font-size: 13.5px;
+    font-weight: 600;
+    text-align: left;
+    transition: transform 0.16s, background 0.18s, border-color 0.18s;
+}
+.quiz-opt-btn:hover { border-color: var(--c-primary); }
+.quiz-opt-btn:active { transform: scale(0.98); }
+.quiz-handoff {
+    text-align: center;
+    padding: 18px 8px;
+}
+.quiz-handoff .qh-emoji { font-size: 42px; display: block; margin-bottom: 8px; }
+.quiz-score-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 14px;
+}
+.quiz-comp-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+.quiz-comp-row {
+    padding: 10px 12px;
+    border-radius: 13px;
+    background: var(--surface-soft);
+    font-size: 12px;
+    border-left: 3px solid var(--c-danger);
+}
+.quiz-comp-row.match { border-left-color: #10b981; }
+.quiz-comp-row strong { display: block; margin-bottom: 3px; }
+.quiz-comp-row small { color: var(--c-muted); }
+
+/* ---- v5.0 Ambient Sound Mixer ---- */
+.mixer-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.mixer-row {
+    display: grid;
+    grid-template-columns: 108px 1fr 38px;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 14px;
+    background: var(--surface-soft);
+}
+.mixer-row .mr-lbl { font-size: 12.5px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+.mixer-row input[type="range"] { width: 100%; accent-color: var(--c-primary); }
+.mixer-row .mr-pct { font-size: 11px; font-weight: 700; color: var(--c-muted); text-align: right; }
+
+/* ---- v5.0 Favorites List Modal ---- */
+.fav-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 55vh;
+    overflow-y: auto;
+}
+.fav-item {
+    padding: 12px 14px;
+    border-radius: 16px;
+    background: var(--surface-soft);
+    border: 1px solid var(--border-subtle);
+}
+.fav-item p { font-family: var(--font-serif); font-style: italic; font-size: 18px; line-height: 1.4; }
+.fav-item-actions { display: flex; gap: 6px; margin-top: 8px; }
+
+/* ---- v5.0 Avatar Upload in Profile Settings ---- */
+.avatar-upload-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 12px;
+}
+.avatar-upload-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 10px;
+    border-radius: 16px;
+    background: var(--surface-soft);
+}
+
+/* ---- v5.0 Fullscreen Love Story Cinema Overlay ---- */
+.story-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 3500;
+    background: radial-gradient(circle at 50% 20%, #2b1846, #0b0d1f 70%);
+    color: #fffaf5;
+    display: flex;
+    flex-direction: column;
+    padding: calc(16px + var(--safe-top)) 18px calc(24px + var(--safe-bottom));
+    user-select: none;
+}
+.story-progress-bars {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    gap: 5px;
+    margin-bottom: 14px;
+}
+.story-bar {
+    flex: 1;
+    height: 3.5px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.24);
+    overflow: hidden;
+}
+.story-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: #fff6ed;
+    transition: width 0.1s linear;
+}
+.story-close-btn {
+    position: absolute;
+    top: calc(30px + var(--safe-top));
+    right: 18px;
+    z-index: 20;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.story-tap-zone {
+    position: absolute;
+    top: 84px;
+    bottom: 20px;
+    width: 35%;
+    z-index: 12;
+}
+.story-tap-zone.left { left: 0; }
+.story-tap-zone.right { right: 0; width: 65%; }
+.story-stage {
+    position: relative;
+    z-index: 5;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 16px;
+    max-width: 480px;
+    width: 100%;
+    margin: 0 auto;
+    animation: viewIn 0.4s var(--ease);
+}
+.story-kicker {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #f9a8d4;
+    margin-bottom: 10px;
+}
+.story-title {
+    font-family: var(--font-serif);
+    font-size: 40px;
+    font-weight: 700;
+    line-height: 1.12;
+    margin-bottom: 14px;
+}
+.story-big-num {
+    font-family: var(--font-serif);
+    font-size: 86px;
+    font-weight: 700;
+    line-height: 0.9;
+    background: linear-gradient(135deg, #fff1f2, #f9a8d4, #fde68a);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+.story-sub {
+    font-size: 15px;
+    color: rgba(255, 250, 245, 0.80);
+    max-width: 340px;
+    line-height: 1.5;
+    margin-top: 10px;
+}
+.story-photo-frame {
+    width: 100%;
+    max-width: 320px;
+    background: #fffdf9;
+    color: #2c1b29;
+    padding: 10px 10px 18px;
+    border-radius: 12px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    transform: rotate(-1.2deg);
+}
+.story-photo-frame img {
+    width: 100%;
+    max-height: 360px;
+    object-fit: cover;
+    border-radius: 8px;
+    animation: kenBurns 6s ease-out forwards;
+}
+.story-photo-frame p {
+    font-family: var(--font-hand);
+    font-size: 26px;
+    font-weight: 700;
+    margin-top: 10px;
+}
+.story-starmap-wrap canvas {
+    border-radius: 50%;
+    box-shadow: 0 0 40px rgba(167, 139, 250, 0.35);
+}
+.story-ms-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    max-width: 340px;
+    margin-top: 14px;
+}
+.story-ms-pill {
+    padding: 12px 16px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.10);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13.5px;
+    font-weight: 600;
+}
+@keyframes kenBurns {
+    from { transform: scale(1); }
+    to { transform: scale(1.07); }
+}
+
+@media (min-width: 720px) {
+    .app-shell { padding-top: 22px; }
+}
 
 /* ---- Floating Hearts & Confetti ---- */
 .floating-heart {

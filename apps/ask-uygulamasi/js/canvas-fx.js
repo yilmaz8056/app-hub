@@ -459,13 +459,20 @@
     })();
 
     // ---------------------------------------------------------
-    // 4. Interactive Scratch-Off Love Coupon Foil
+    // 4. Interactive Scratch-Off Love Coupon Foil (Pointer Events, leak-free)
     // ---------------------------------------------------------
     function mountScratchCard(canvas, alreadyScratched, onReveal) {
         if (!canvas) return;
+
+        // Clean up any previous listeners cleanly
+        if (typeof canvas._scratchCleanup === 'function') {
+            canvas._scratchCleanup();
+            canvas._scratchCleanup = null;
+        }
+
         const parent = canvas.parentElement;
         const w = Math.max(220, parent ? parent.clientWidth : 300);
-        const h = Math.max(150, parent ? parent.clientHeight : 168);
+        const h = Math.max(150, parent ? parent.clientHeight : 170);
         const res = fitCanvas(canvas, w, h);
         const ctx = res.ctx;
 
@@ -487,7 +494,7 @@
         ctx.fillRect(0, 0, w, h);
 
         // Diagonal sparkle sheen stripes
-        ctx.fillStyle = 'rgba(255,255,255,0.16)';
+        ctx.fillStyle = 'rgba(255,255,255,0.18)';
         for (let x = -h; x < w + h; x += 28) {
             ctx.beginPath();
             ctx.moveTo(x, 0);
@@ -498,8 +505,7 @@
             ctx.fill();
         }
 
-        // Subtle label hint
-        ctx.fillStyle = 'rgba(42, 16, 36, 0.78)';
+        ctx.fillStyle = 'rgba(42, 16, 36, 0.80)';
         ctx.font = '700 13px "Plus Jakarta Sans", sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
@@ -507,20 +513,24 @@
 
         let drawing = false;
         let revealed = false;
+        let lastPt = null;
         let strokes = 0;
 
         function getPos(ev) {
             const rect = canvas.getBoundingClientRect();
-            const pt = ev.touches ? ev.touches[0] : ev;
-            return { x: pt.clientX - rect.left, y: pt.clientY - rect.top };
+            return { x: ev.clientX - rect.left, y: ev.clientY - rect.top };
         }
 
-        function scratchAt(x, y) {
+        function scratchSegment(a, b) {
             ctx.save();
             ctx.globalCompositeOperation = 'destination-out';
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.lineWidth = 46;
             ctx.beginPath();
-            ctx.arc(x, y, 22, 0, Math.PI * 2);
-            ctx.fill();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x + 0.01, b.y + 0.01);
+            ctx.stroke();
             ctx.restore();
         }
 
@@ -534,7 +544,7 @@
                     total++;
                     if (img[i] < 40) transparent++;
                 }
-                if (total > 0 && transparent / total >= 0.44) {
+                if (total > 0 && transparent / total >= 0.42) {
                     revealed = true;
                     ctx.clearRect(0, 0, w, h);
                     canvas.style.pointerEvents = 'none';
@@ -543,33 +553,42 @@
             } catch (e) { /* noop */ }
         }
 
-        const start = (ev) => {
+        const onDown = (ev) => {
             if (revealed) return;
             drawing = true;
-            const p = getPos(ev);
-            scratchAt(p.x, p.y);
+            lastPt = getPos(ev);
+            try { canvas.setPointerCapture(ev.pointerId); } catch (e) { /* noop */ }
+            scratchSegment(lastPt, lastPt);
             ev.preventDefault();
         };
-        const move = (ev) => {
+        const onMove = (ev) => {
             if (!drawing || revealed) return;
             const p = getPos(ev);
-            scratchAt(p.x, p.y);
+            scratchSegment(lastPt || p, p);
+            lastPt = p;
             strokes++;
-            if (strokes % 10 === 0) checkCoverage();
+            if (strokes % 8 === 0) checkCoverage();
             ev.preventDefault();
         };
-        const end = () => {
+        const onUp = (ev) => {
             if (!drawing) return;
             drawing = false;
+            lastPt = null;
+            try { canvas.releasePointerCapture(ev.pointerId); } catch (e) { /* noop */ }
             checkCoverage();
         };
 
-        canvas.onmousedown = start;
-        canvas.onmousemove = move;
-        window.addEventListener('mouseup', end);
-        canvas.ontouchstart = start;
-        canvas.ontouchmove = move;
-        canvas.ontouchend = end;
+        canvas.addEventListener('pointerdown', onDown);
+        canvas.addEventListener('pointermove', onMove);
+        canvas.addEventListener('pointerup', onUp);
+        canvas.addEventListener('pointercancel', onUp);
+
+        canvas._scratchCleanup = () => {
+            canvas.removeEventListener('pointerdown', onDown);
+            canvas.removeEventListener('pointermove', onMove);
+            canvas.removeEventListener('pointerup', onUp);
+            canvas.removeEventListener('pointercancel', onUp);
+        };
     }
 
     // ---------------------------------------------------------
@@ -756,7 +775,291 @@
     }
 
     // ---------------------------------------------------------
-    // 6. Celebration Confetti & Floating Hearts
+    // 6. Real Astronomical Star Map & Moon Phase Engine
+    // ---------------------------------------------------------
+    const Astronomy = (function () {
+        const SYNODIC = 29.530588853;
+        const REF_NEW_MOON_MS = Date.UTC(2000, 0, 6, 18, 14, 0);
+
+        function computeMoonPhase(date) {
+            const d = date instanceof Date ? date : new Date(date);
+            const ms = isNaN(d.getTime()) ? Date.now() : d.getTime();
+            const daysSince = (ms - REF_NEW_MOON_MS) / 86400000;
+            const age = ((daysSince % SYNODIC) + SYNODIC) % SYNODIC;
+            const phase = age / SYNODIC; // 0..1
+            const illum = Math.round(((1 - Math.cos(phase * Math.PI * 2)) / 2) * 100);
+
+            let name = 'Yeni Ay', emoji = '🌑';
+            if (age < 1.85 || age >= 27.68) { name = 'Yeni Ay'; emoji = '🌑'; }
+            else if (age < 5.54) { name = 'Büyüyen Hilal'; emoji = '🌒'; }
+            else if (age < 9.23) { name = 'İlk Dördün'; emoji = '🌓'; }
+            else if (age < 12.92) { name = 'Şişkin Ay (Büyüyen)'; emoji = '🌔'; }
+            else if (age < 16.61) { name = 'Dolunay'; emoji = '🌕'; }
+            else if (age < 20.30) { name = 'Şişkin Ay (Küçülen)'; emoji = '🌖'; }
+            else if (age < 23.99) { name = 'Son Dördün'; emoji = '🌗'; }
+            else { name = 'Küçülen Hilal'; emoji = '🌘'; }
+
+            return {
+                ageDays: Number(age.toFixed(1)),
+                illuminationPct: illum,
+                phaseName: name,
+                emoji
+            };
+        }
+
+        function computeGMST(date) {
+            const d = date instanceof Date ? date : new Date(date);
+            const jd = (isNaN(d.getTime()) ? Date.now() : d.getTime()) / 86400000 + 2440587.5;
+            const t = (jd - 2451545.0) / 36525.0;
+            let gmst = 280.46061837 + 360.98564736629 * (jd - 2451545.0) + 0.000387933 * t * t - (t * t * t) / 38710000;
+            gmst = ((gmst % 360) + 360) % 360;
+            return gmst; // degrees
+        }
+
+        function projectStar(raHours, decDeg, lstDeg, latDeg) {
+            const toRad = Math.PI / 180;
+            const raDeg = raHours * 15;
+            const ha = (lstDeg - raDeg) * toRad;
+            const dec = decDeg * toRad;
+            const lat = latDeg * toRad;
+
+            const sinAlt = Math.sin(dec) * Math.sin(lat) + Math.cos(dec) * Math.cos(lat) * Math.cos(ha);
+            const alt = Math.asin(Math.max(-1, Math.min(1, sinAlt)));
+
+            const cosAzDen = Math.cos(alt) * Math.cos(lat);
+            let cosAz = cosAzDen !== 0 ? (Math.sin(dec) - Math.sin(alt) * Math.sin(lat)) / cosAzDen : 0;
+            cosAz = Math.max(-1, Math.min(1, cosAz));
+            let az = Math.acos(cosAz);
+            if (Math.sin(ha) > 0) az = Math.PI * 2 - az;
+
+            // Stereographic radial distance from zenith (0..1)
+            const r = Math.cos(alt) / (1 + Math.sin(alt));
+            return {
+                x: r * Math.sin(az),
+                y: -r * Math.cos(az),
+                altDeg: alt / toRad,
+                visible: alt >= -0.04
+            };
+        }
+
+        function drawSkyDome(ctx, cx, cy, R, opts) {
+            const date = opts.date instanceof Date ? opts.date : new Date();
+            const lat = typeof opts.lat === 'number' ? opts.lat : 41.0; // Turkey mid-lat
+            const lon = typeof opts.lon === 'number' ? opts.lon : 29.0;
+            const extraRot = Number(opts.extraRotDeg) || 0;
+            const showLines = opts.showLines !== false;
+            const showLabels = opts.showLabels !== false;
+            const lstDeg = ((computeGMST(date) + lon + extraRot) % 360 + 360) % 360;
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(cx, cy, R, 0, Math.PI * 2);
+            ctx.clip();
+
+            // Rich midnight sky gradient
+            const bg = ctx.createRadialGradient(cx, cy - R * 0.25, R * 0.05, cx, cy, R * 1.15);
+            bg.addColorStop(0, '#1e2756');
+            bg.addColorStop(0.55, '#0e1431');
+            bg.addColorStop(1, '#060918');
+            ctx.fillStyle = bg;
+            ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+
+            // Subtle Milky Way dust band
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(((lstDeg * Math.PI) / 180) * 0.35 - 0.65);
+            const mw = ctx.createLinearGradient(-R, -R * 0.3, R, R * 0.3);
+            mw.addColorStop(0, 'rgba(190, 210, 255, 0)');
+            mw.addColorStop(0.45, 'rgba(205, 195, 255, 0.11)');
+            mw.addColorStop(0.55, 'rgba(255, 224, 240, 0.09)');
+            mw.addColorStop(1, 'rgba(190, 210, 255, 0)');
+            ctx.fillStyle = mw;
+            ctx.fillRect(-R, -R * 0.28, R * 2, R * 0.56);
+            ctx.restore();
+
+            // Fine celestial altitude grid rings
+            ctx.strokeStyle = 'rgba(255, 235, 205, 0.08)';
+            ctx.lineWidth = 1;
+            [0.36, 0.68].forEach(frac => {
+                ctx.beginPath();
+                ctx.arc(cx, cy, R * frac, 0, Math.PI * 2);
+                ctx.stroke();
+            });
+
+            // 210 deterministic faint background field stars
+            for (let i = 0; i < 210; i++) {
+                const s1 = Math.sin(i * 12.9898) * 43758.5453;
+                const s2 = Math.sin(i * 78.233) * 19341.1234;
+                const f1 = s1 - Math.floor(s1);
+                const f2 = s2 - Math.floor(s2);
+                const ra = f1 * 24;
+                const dec = (f2 * 145) - 55;
+                const pt = projectStar(ra, dec, lstDeg, lat);
+                if (!pt.visible) continue;
+                const px = cx + pt.x * R;
+                const py = cy + pt.y * R;
+                const mag = (i % 7 === 0) ? 1.7 : (i % 3 === 0 ? 1.1 : 0.7);
+                ctx.globalAlpha = 0.28 + (i % 5) * 0.13;
+                ctx.fillStyle = i % 11 === 0 ? '#fde68a' : (i % 9 === 0 ? '#ffd6eb' : '#e2e8f0');
+                ctx.beginPath();
+                ctx.arc(px, py, mag, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+
+            // Real constellations
+            const list = (Ethereal.CONTENT && Ethereal.CONTENT.constellations) || [];
+            list.forEach(c => {
+                const proj = c.stars.map(st => projectStar(st[0], st[1], lstDeg, lat));
+                if (showLines) {
+                    ctx.strokeStyle = 'rgba(246, 211, 136, 0.38)';
+                    ctx.lineWidth = 1.1;
+                    c.edges.forEach(([a, b]) => {
+                        if (!proj[a].visible && !proj[b].visible) return;
+                        ctx.beginPath();
+                        ctx.moveTo(cx + proj[a].x * R, cy + proj[a].y * R);
+                        ctx.lineTo(cx + proj[b].x * R, cy + proj[b].y * R);
+                        ctx.stroke();
+                    });
+                }
+
+                let sumX = 0, sumY = 0, visCount = 0;
+                c.stars.forEach((st, idx) => {
+                    const p = proj[idx];
+                    if (!p.visible) return;
+                    const px = cx + p.x * R;
+                    const py = cy + p.y * R;
+                    sumX += px; sumY += py; visCount++;
+
+                    const mag = st[2];
+                    const rad = Math.max(1.4, 3.6 - mag * 0.55);
+                    if (mag < 2.2) {
+                        const glow = ctx.createRadialGradient(px, py, 0, px, py, rad * 3.8);
+                        glow.addColorStop(0, 'rgba(255, 244, 214, 0.72)');
+                        glow.addColorStop(1, 'rgba(255, 244, 214, 0)');
+                        ctx.fillStyle = glow;
+                        ctx.beginPath();
+                        ctx.arc(px, py, rad * 3.8, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    ctx.fillStyle = '#fffaf0';
+                    ctx.beginPath();
+                    ctx.arc(px, py, rad, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                if (showLabels && visCount >= 3) {
+                    ctx.font = '600 9.5px "Plus Jakarta Sans", sans-serif';
+                    ctx.fillStyle = 'rgba(246, 211, 136, 0.80)';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(c.name, sumX / visCount, sumY / visCount - 8);
+                }
+            });
+
+            ctx.restore();
+
+            // Outer golden ring & cardinal points
+            ctx.strokeStyle = 'rgba(246, 211, 136, 0.58)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(cx, cy, R, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.strokeStyle = 'rgba(246, 211, 136, 0.22)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.arc(cx, cy, R + 6, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.fillStyle = 'rgba(246, 211, 136, 0.85)';
+            ctx.font = '700 10px "Plus Jakarta Sans", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('K', cx, cy - R - 13);
+            ctx.fillText('G', cx, cy + R + 13);
+            ctx.fillText('D', cx + R + 13, cy);
+            ctx.fillText('B', cx - R - 13, cy);
+        }
+
+        function renderInteractive(canvas, opts) {
+            if (!canvas) return;
+            const parentW = canvas.parentElement ? canvas.parentElement.clientWidth : 300;
+            const size = Math.min(310, Math.max(236, parentW - 8));
+            const res = fitCanvas(canvas, size, size);
+            drawSkyDome(res.ctx, size / 2, size / 2, size / 2 - 22, opts || {});
+        }
+
+        function exportPoster(opts) {
+            return new Promise((resolve, reject) => {
+                const c = document.createElement('canvas');
+                c.width = 1080; c.height = 1350;
+                const ctx = c.getContext('2d');
+
+                const bg = ctx.createLinearGradient(0, 0, 1080, 1350);
+                bg.addColorStop(0, '#070a18');
+                bg.addColorStop(0.5, '#12132d');
+                bg.addColorStop(1, '#1a0f29');
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, 1080, 1350);
+
+                // Double fine-line gold frame
+                ctx.strokeStyle = 'rgba(246, 211, 136, 0.45)';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(52, 52, 976, 1246);
+                ctx.lineWidth = 1;
+                ctx.strokeRect(68, 68, 944, 1214);
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = 'rgba(246, 211, 136, 0.85)';
+                ctx.font = '700 24px "Plus Jakarta Sans", sans-serif';
+                ctx.fillText('✦  ETHEREAL  •  GÖKYÜZÜ HARİTASI  ✦', 540, 132);
+
+                drawSkyDome(ctx, 540, 560, 360, Object.assign({}, opts, { showLines: opts.showLines !== false, showLabels: false }));
+
+                const moon = computeMoonPhase(opts.date);
+                ctx.fillStyle = '#fffaf0';
+                ctx.font = 'italic 600 44px "Cormorant Garamond", Georgia, serif';
+                ctx.fillText('Yıldızlar O Gece Bizim İçin Böyle Dizilmişti', 540, 1020);
+
+                ctx.fillStyle = '#f6d388';
+                ctx.font = '700 42px "Cormorant Garamond", Georgia, serif';
+                ctx.fillText(opts.names || 'Sen & Ben', 540, 1100);
+
+                ctx.fillStyle = 'rgba(255, 250, 240, 0.72)';
+                ctx.font = '600 24px "Plus Jakarta Sans", sans-serif';
+                ctx.fillText(opts.dateLabel || '', 540, 1158);
+
+                ctx.fillStyle = 'rgba(246, 211, 136, 0.78)';
+                ctx.font = '600 22px "Plus Jakarta Sans", sans-serif';
+                ctx.fillText(`${moon.emoji}  ${moon.phaseName}  •  %${moon.illuminationPct} Aydınlık  •  41.0°K 29.0°D`, 540, 1212);
+
+                c.toBlob(blob => {
+                    if (!blob) return reject(new Error('Poster oluşturulamadı.'));
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `ethereal-yildiz-haritasi.png`;
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    setTimeout(() => URL.revokeObjectURL(url), 1500);
+                    resolve();
+                }, 'image/png');
+            });
+        }
+
+        return {
+            computeMoonPhase,
+            computeGMST,
+            projectStar,
+            drawSkyDome,
+            renderInteractive,
+            exportPoster
+        };
+    })();
+
+    // ---------------------------------------------------------
+    // 7. Celebration Confetti & Floating Hearts
     // ---------------------------------------------------------
     function spawnFloatingHearts(count) {
         if (reducedMotion) return;
@@ -774,17 +1077,17 @@
         }
     }
 
-    function burstConfetti(originX, originY) {
+    function burstConfetti(originX, originY, countOverride) {
         if (reducedMotion) return;
         const cx = typeof originX === 'number' ? originX : root.innerWidth / 2;
         const cy = typeof originY === 'number' ? originY : root.innerHeight / 2;
         const colors = ['#e05383', '#f472b6', '#fbbf24', '#a78bfa', '#34d399', '#fff1f2'];
-        const count = 26;
+        const count = Math.min(60, countOverride || 26);
         for (let i = 0; i < count; i++) {
             const el = document.createElement('span');
             el.className = 'confetti-bit';
             const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
-            const dist = 60 + Math.random() * 130;
+            const dist = 60 + Math.random() * (count > 30 ? 220 : 130);
             el.style.left = cx + 'px';
             el.style.top = cy + 'px';
             el.style.background = colors[i % colors.length];
@@ -796,6 +1099,7 @@
         }
     }
 
+    Ethereal.Astronomy = Astronomy;
     Ethereal.FX = {
         AuraCanvas,
         AudioVisualizer,

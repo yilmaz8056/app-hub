@@ -17,7 +17,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="./style.css?v=4.0">
+    <link rel="stylesheet" href="./style.css?v=5.0">
 </head>
 <body data-aura="rose">
     <!-- Full-viewport living aura particle canvas -->
@@ -57,8 +57,13 @@
             <!-- ============ TAB 1: BİZ (HOME) ============ -->
             <section class="tab-view active" id="view-home" data-view="home" aria-label="Biz">
                 <!-- Cinematic Hero -->
-                <article class="glass-card hero-card">
+                <article class="glass-card hero-card specular-card">
                     <div class="hero-glow" aria-hidden="true"></div>
+                    <div class="couple-avatars" id="hero-avatars">
+                        <div class="avatar-ring" id="hero-avatar-1">S</div>
+                        <span class="avatar-heart">💕</span>
+                        <div class="avatar-ring" id="hero-avatar-2">B</div>
+                    </div>
                     <p class="hero-kicker" id="hero-greeting">İyi ki varsın...</p>
                     <h1 class="hero-names" id="hero-couple-names">Sen <span class="amp">&amp;</span> Ben</h1>
 
@@ -73,9 +78,14 @@
                         <span class="ymd-pill"><strong class="tabular" id="hero-days">0</strong> gün</span>
                     </div>
 
-                    <div class="hero-live-clock tabular">
-                        <i class="fa-regular fa-clock"></i>
-                        <span id="hero-live-hms">00:00:00</span>
+                    <div class="hero-bottom-bar">
+                        <div class="hero-live-clock tabular">
+                            <i class="fa-regular fa-clock"></i>
+                            <span id="hero-live-hms">00:00:00</span>
+                        </div>
+                        <button type="button" class="pill-action-btn story-launch-btn" id="open-story-btn">
+                            <i class="fa-solid fa-play"></i> Hikâyemiz
+                        </button>
                     </div>
                 </article>
 
@@ -90,12 +100,35 @@
                             <button type="button" class="micro-icon-btn" id="daily-fav-btn" title="Favorilere ekle" aria-label="Favorilere ekle">
                                 <i class="fa-regular fa-heart"></i>
                             </button>
+                            <button type="button" class="micro-icon-btn" id="open-favs-btn" title="Favori sözlerimiz" aria-label="Favori sözlerimiz">
+                                <i class="fa-solid fa-bookmark"></i>
+                            </button>
                             <button type="button" class="micro-icon-btn" id="daily-to-card-btn" title="Kart olarak paylaş" aria-label="Kart olarak paylaş">
                                 <i class="fa-solid fa-wand-magic-sparkles"></i>
                             </button>
                         </div>
                     </div>
                     <p class="editorial-quote" id="daily-affirmation-text">Yükleniyor...</p>
+                </article>
+
+                <!-- Seni Sevmemin Sebepleri Kavanozu -->
+                <article class="glass-card reason-jar-card">
+                    <div class="card-head">
+                        <span class="card-label"><i class="fa-solid fa-jar"></i> Sebep Kavanozu</span>
+                        <button type="button" class="pill-action-btn" id="add-reason-btn">
+                            <i class="fa-solid fa-plus"></i> Ekle
+                        </button>
+                    </div>
+                    <div class="reason-slip hidden" id="reason-slip-box">
+                        <span class="reason-num" id="reason-num-lbl">Sebep #1</span>
+                        <p class="editorial-quote small" id="reason-slip-text"></p>
+                        <div class="reveal-actions">
+                            <button type="button" class="chip-btn" id="reason-card-btn"><i class="fa-solid fa-share-nodes"></i> Kart Yap</button>
+                        </div>
+                    </div>
+                    <button type="button" class="liquid-btn full" id="draw-reason-btn">
+                        <i class="fa-solid fa-sparkles"></i> Bir Sebep Çek
+                    </button>
                 </article>
 
                 <!-- Beklenen An Countdown -->
@@ -131,11 +164,15 @@
                     <div class="heartbeat-stage">
                         <div class="hb-ring r1" aria-hidden="true"></div>
                         <div class="hb-ring r2" aria-hidden="true"></div>
-                        <button type="button" class="heartbeat-pad" id="haptic-heart" aria-label="Kalp atışı gönder">
+                        <svg class="hb-charge-svg" viewBox="0 0 116 116" aria-hidden="true">
+                            <circle class="hb-charge-bg" cx="58" cy="58" r="50"></circle>
+                            <circle class="hb-charge-fg" id="hb-charge-circle" cx="58" cy="58" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16"></circle>
+                        </svg>
+                        <button type="button" class="heartbeat-pad" id="haptic-heart" aria-label="Kalp atışı gönder veya süpernova için basılı tut">
                             <i class="fa-solid fa-heart"></i>
                         </button>
                     </div>
-                    <p class="hint-text" id="heartbeat-hint">Kalbimi hissetmek için dokun veya basılı tut</p>
+                    <p class="hint-text" id="heartbeat-hint">Dokun veya süpernova için basılı tut ✨</p>
                 </article>
 
                 <!-- Quick Love Note & Plan Shortcut -->
@@ -182,7 +219,7 @@
             <!-- ============ TAB 2: ZAMAN (TIMELINE & CAPSULE) ============ -->
             <section class="tab-view" id="view-timeline" data-view="timeline" aria-label="Zaman">
                 <!-- Next Milestone Spotlight -->
-                <article class="glass-card spotlight-card" id="milestone-spotlight">
+                <article class="glass-card spotlight-card specular-card" id="milestone-spotlight">
                     <div class="spotlight-ring-wrap">
                         <svg class="ring-svg" viewBox="0 0 84 84" aria-hidden="true">
                             <circle class="ring-bg" cx="42" cy="42" r="35"></circle>
@@ -199,6 +236,32 @@
                         <strong class="tabular" id="spotlight-days-num">0</strong>
                         <small id="spotlight-days-lbl">gün</small>
                     </div>
+                </article>
+
+                <!-- Real Astronomical Star Map ("O Gecenin Gökyüzü") -->
+                <article class="glass-card starmap-card">
+                    <div class="card-head">
+                        <span class="card-label"><i class="fa-solid fa-star"></i> O Gecenin Gökyüzü</span>
+                        <button type="button" class="pill-action-btn" id="starmap-export-btn">
+                            <i class="fa-solid fa-download"></i> Poster
+                        </button>
+                    </div>
+                    <div class="filter-pills" id="starmap-date-bar">
+                        <button type="button" class="filter-pill active" data-sd="meet">Tanışmamız</button>
+                        <button type="button" class="filter-pill" data-sd="anniv">Yıl Dönümü</button>
+                        <button type="button" class="filter-pill" data-sd="today">Bugün</button>
+                    </div>
+                    <div class="starmap-controls-row">
+                        <input type="date" id="starmap-custom-date" class="ethereal-input" aria-label="Gökyüzü tarihi">
+                        <button type="button" class="micro-icon-btn active" id="starmap-lines-btn" title="Takımyıldız çizgileri" aria-label="Takımyıldız çizgileri">
+                            <i class="fa-solid fa-diagram-project"></i>
+                        </button>
+                    </div>
+                    <div class="starmap-stage">
+                        <canvas id="starmap-canvas"></canvas>
+                    </div>
+                    <p class="starmap-moon-line" id="starmap-moon-info">—</p>
+                    <p class="hint-text">Gökyüzünü döndürmek için sağa/sola sürükle ✨</p>
                 </article>
 
                 <!-- Milestones List -->
@@ -350,6 +413,17 @@
                     </div>
                 </article>
 
+                <!-- Two-Player Pass-and-Play Couple Quiz -->
+                <article class="glass-card quiz-card">
+                    <div class="card-head">
+                        <span class="card-label"><i class="fa-solid fa-bolt"></i> Bizi Ne Kadar Tanıyorsun?</span>
+                        <span class="soft-badge tabular" id="quiz-best-badge">En İyi: %0</span>
+                    </div>
+                    <div id="quiz-container">
+                        <!-- Injected by JS -->
+                    </div>
+                </article>
+
                 <!-- 3D Flip Deep Talk Deck -->
                 <article class="glass-card">
                     <div class="card-head">
@@ -494,6 +568,14 @@
                         <span class="card-label"><i class="fa-solid fa-gear"></i> Bizim Ayarlar &amp; Yedek</span>
                     </div>
                     <div class="settings-list">
+                        <button type="button" class="setting-row" id="vault-open-favs-btn">
+                            <i class="fa-solid fa-bookmark"></i>
+                            <div>
+                                <strong>Favori Sözlerimiz</strong>
+                                <small id="vault-favs-count">0 kayıtlı sevgi notu</small>
+                            </div>
+                            <i class="fa-solid fa-chevron-right muted-chev"></i>
+                        </button>
                         <button type="button" class="setting-row" id="open-profile-settings-btn">
                             <i class="fa-solid fa-user-pen"></i>
                             <div>
@@ -588,14 +670,26 @@
         </div>
         <p class="audio-status-line" id="audio-status-text">Ses hazır • Dokun ve başla</p>
 
-        <div class="drawer-tabs">
-            <button type="button" class="drawer-tab active" data-at="soundscapes">✨ Atmosferler</button>
-            <button type="button" class="drawer-tab" data-at="radio">📻 Canlı Radyo</button>
+        <div class="drawer-tabs triple">
+            <button type="button" class="drawer-tab active" data-at="soundscapes">✨ Atmosfer</button>
+            <button type="button" class="drawer-tab" data-at="mixer">🎚️ Mikser</button>
+            <button type="button" class="drawer-tab" data-at="radio">📻 Radyo</button>
         </div>
 
         <div class="drawer-panel active" id="panel-soundscapes">
             <div class="audio-grid" id="soundscape-grid">
                 <!-- Injected by JS -->
+            </div>
+        </div>
+
+        <div class="drawer-panel" id="panel-mixer">
+            <p class="hint-text left" style="margin-top:0;">Kendi gecen için 5 ses katmanını dilediğin gibi harmanla.</p>
+            <div class="mixer-list" id="mixer-channel-list">
+                <!-- Injected by JS -->
+            </div>
+            <div class="feature-grid" style="margin-top:10px;">
+                <button type="button" class="liquid-btn soft" id="mixer-reset-btn">Sıfırla</button>
+                <button type="button" class="liquid-btn" id="mixer-start-btn"><i class="fa-solid fa-play"></i> Karışımı Aç</button>
             </div>
         </div>
 
@@ -649,14 +743,25 @@
         <div class="lightbox-surface" id="lightbox-surface"></div>
     </div>
 
+    <!-- Fullscreen Cinematic Love Story Slideshow -->
+    <div id="story-overlay" class="story-overlay hidden" role="dialog" aria-modal="true" aria-label="Hikâyemiz">
+        <div class="story-progress-bars" id="story-progress-bars"></div>
+        <button type="button" class="story-close-btn" id="story-close-btn" aria-label="Kapat">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+        <div class="story-tap-zone left" id="story-prev-zone" aria-label="Önceki slayt"></div>
+        <div class="story-tap-zone right" id="story-next-zone" aria-label="Sonraki slayt"></div>
+        <div class="story-stage" id="story-stage"></div>
+    </div>
+
     <!-- Floating Toast Notifications -->
     <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
     <!-- Classic ordered scripts (works on BOTH file:// and HTTP/HTTPS) -->
-    <script defer src="./js/content.js?v=4.0"></script>
-    <script defer src="./js/storage.js?v=4.0"></script>
-    <script defer src="./js/audio.js?v=4.0"></script>
-    <script defer src="./js/canvas-fx.js?v=4.0"></script>
-    <script defer src="./js/app.js?v=4.0"></script>
+    <script defer src="./js/content.js?v=5.0"></script>
+    <script defer src="./js/storage.js?v=5.0"></script>
+    <script defer src="./js/audio.js?v=5.0"></script>
+    <script defer src="./js/canvas-fx.js?v=5.0"></script>
+    <script defer src="./js/app.js?v=5.0"></script>
 </body>
 </html>

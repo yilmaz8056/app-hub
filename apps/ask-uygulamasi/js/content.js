@@ -240,16 +240,165 @@
             { id: 'g_1', name: 'Bahçıvan', icon: '🌸', desc: 'Gizli Bahçe’nin sırrını çözdün ve içeri girdin.', hint: 'Gizli Bahçe’nin kilidini aç' },
             { id: 'm_1', name: 'Anı Koleksiyoneri', icon: '📸', desc: 'İlk fotoğraf anını Polaroid albümüne ekledin.', hint: 'Albüme ilk fotoğrafını yükle' },
             { id: 'h_1', name: 'Kalp Ritmi', icon: '💓', desc: 'Sevgini 10 kez kalp atışıyla gönderdin.', hint: 'Aşk Nabzı’na 10 kez dokun' },
-            { id: 'a_1', name: 'Müzik Ruhu', icon: '🎵', desc: 'Bir atmosfer sesi veya canlı radyo dinledin.', hint: 'Müzik panelinden ses başlat' },
-            { id: 'c_1', name: 'Kupon Avcısı', icon: '🎟️', desc: 'İlk kazı-kazan aşk kuponunu keşfettin.', hint: 'Bir aşk kuponunu tamamen kazı' }
+            { id: 'a_1', name: 'Müzik Ruhu', icon: '🎵', desc: 'Bir atmosfer sesi, mikser veya radyo dinledin.', hint: 'Müzik panelinden ses başlat' },
+            { id: 'c_1', name: 'Kupon Avcısı', icon: '🎟️', desc: 'İlk kazı-kazan aşk kuponunu keşfettin.', hint: 'Bir aşk kuponunu tamamen kazı' },
+            { id: 's_1', name: 'Yıldız Gözlemcisi', icon: '🌌', desc: 'O gecenin gökyüzü haritasını keşfettin.', hint: 'Yıldız haritasını indir veya incele' },
+            { id: 'q_1', name: 'Ruh Okuyucu', icon: '🔮', desc: 'Çift uyum quizini birlikte tamamladınız.', hint: 'Keşfet’te Çift Quizini bitir' }
         ],
 
         ranks: [
             { min: 0, title: 'İlk Kıvılcım', icon: '🕯️' },
             { min: 2, title: 'Kalp Arkadaşı', icon: '🌷' },
             { min: 4, title: 'Ruh Eşi', icon: '🌙' },
-            { min: 6, title: 'Yıldız Çifti', icon: '✨' },
-            { min: 8, title: 'Sonsuz Aşk', icon: '👑' }
+            { min: 7, title: 'Yıldız Çifti', icon: '✨' },
+            { min: 10, title: 'Sonsuz Aşk', icon: '👑' }
+        ],
+
+        mixerChannels: [
+            { id: 'rain', name: 'Yağmur', icon: '🌧️', defaultLevel: 0.45 },
+            { id: 'piano', name: 'Piyano', icon: '🎹', defaultLevel: 0.50 },
+            { id: 'hearth', name: 'Şömine', icon: '🔥', defaultLevel: 0.0 },
+            { id: 'waves', name: 'Dalga', icon: '🌊', defaultLevel: 0.0 },
+            { id: 'chimes', name: 'Yıldız Çanı', icon: '✨', defaultLevel: 0.25 }
+        ],
+
+        loveReasons: [
+            'Gülüşünün tek bir saniyede bütün yorgunluğumu silmesi.',
+            'En sıradan anları bile birlikte hatırlanası bir hikâyeye çevirmen.',
+            'Bana her zaman kendim olabileceğim en güvenli alanı vermen.',
+            'Sıkıca sarıldığında dünyanın dışarıdaki sesinin kısılması.',
+            'Küçük detayları, sevdiğim şeyleri sessizce hatırlaman.',
+            'Sesini duyduğumda içimin bir anda sakinleşip ısınması.',
+            'Birlikte susarken bile garip hissetmediğim tek insan olman.',
+            'Gözlerindeki samimiyet ve beni gerçekten dinleyişin.',
+            'Hayata kattığın renk, neşe ve hiç eksilmeyen umut.',
+            'Zor günlerimde hiç düşünmeden yanımda duruşun.',
+            'Kahkaha atarken yüzündeki o çocuksu ışık.',
+            'Bana daha nazik ve daha güçlü bir insan olmayı ilham etmen.',
+            'Aynı şarkıyı dinlerken aynı anda gülümseyebilmemiz.',
+            'Elimi tuttuğunda her yolun daha kısa görünmesi.',
+            'Sürprizlere, küçük notlara ve inceliklere olan tatlı özenin.',
+            'Birlikte saçmalayıp dakikalarca gülebilmemiz.',
+            'Bana “iyi ki varsın” demenin en içten hâlini yaşatman.',
+            'İçindeki merhamet ve etrafındakilere duyduğun saygı.',
+            'Gelecek hayallerimin her karesinde senin olman.',
+            'Uzun bir günün sonunda konuşmak istediğim ilk kişi olman.',
+            'Yürürken adımlarımızın farkında olmadan aynı ritmi tutması.',
+            'Gözlerime baktığında söylemediklerimi bile anlayabilmen.',
+            'Kendi hayallerin için gösterdiğin tutku ve kararlılık.',
+            'En soğuk sabahlarda bile sıcak bir güneş gibi gelişin.',
+            'Bir fincan kahveyi bile özel bir buluşmaya dönüştürmen.',
+            'Kalbimdeki en sakin ve en derin huzur oluşun.',
+            'Birlikte yeni yerler keşfetmenin verdiği o heyecan.',
+            'Bana sabrı, anlayışı ve gerçek sevgiyi göstermen.',
+            'Fotoğraflara baktığımda hep “ne kadar şanslıyım” dedirtmen.',
+            'Kızgınken bile birbirimize değer vermeyi unutmamamız.',
+            'Benimle aynı gökyüzüne bakıp aynı dileği tutman.',
+            'Ruhunun zarafeti ve kalbinin tarifsiz güzelliği.',
+            'Her mevsimi seninle yeniden sevmeye başlamam.',
+            'Sana dokunduğumda zamanın yavaşladığını hissetmem.',
+            'Aşka olan inancımı her gün yeniden büyütmen.',
+            'Birlikte büyürken birbirimizin özgürlüğüne saygı duymamız.',
+            'Beni en iyi hâlimle değil, bütün hâlimle sevmen.',
+            'İçimdeki heyecanı yıllar geçse de canlı tutabilmen.',
+            'Adını duyduğum her an yüzümde beliren o istemsiz tebessüm.',
+            'Çünkü sen basitçe... sensin ve başka hiç kimse senin gibi değil.'
+        ],
+
+        coupleQuiz: [
+            { q: 'İkimiz için kusursuz bir pazar sabahı hangisi?', opts: ['Uzun ev kahvaltısı', 'Erken sahil yürüyüşü', 'Öğlene kadar uyku', 'Yeni bir kafe keşfi'] },
+            { q: 'Film gecesinde ilk hangi tür seçilir?', opts: ['Romantik komedi', 'Bilim kurgu / Gizem', 'Gerilim / Aksiyon', 'Nostalji klasiği'] },
+            { q: 'Sürpriz bir tatil bileti çıksa ilk rota?', opts: ['İtalya / Roma', 'Karadeniz yaylaları', 'Japonya / Kyoto', 'Sakin bir sahil kasabası'] },
+            { q: 'Birbirimize en çok hangi küçük jesti yapıyoruz?', opts: ['Sıcak kahve/çay', 'Tatlı mesajlar', 'Uzun sarılma', 'Beklenmedik övgü'] },
+            { q: 'İlk buluşmamızdan aklımda en net kalan şey?', opts: ['Gülüşün', 'Gözlerin', 'Sohbetin akışı', 'Heyecanım'] },
+            { q: 'Mutfakta birlikte en çok ne yapmayı severiz?', opts: ['Ev yapımı tatlı', 'Özel soslu makarna', 'Gece atıştırmalığı', 'Kahvaltı sofrası'] },
+            { q: 'Stresli bir günün ilacı sence ne?', opts: ['Sıkı bir sarılma', 'Uzun yürüyüş', 'Sevdiğimiz dizi/film', 'Sakin müzik ve uyku'] },
+            { q: 'İkimizi anlatan en doğru mevsim?', opts: ['İlkbahar', 'Yaz', 'Sonbahar', 'Kış'] },
+            { q: 'Birlikte mutlaka öğrenmek istediğimiz şey?', opts: ['Dans etmek', 'Yeni bir dil', 'Enstrüman çalmak', 'Yelken / Kamp'] },
+            { q: 'Telefondan en çok beklediğimiz an?', opts: ['Günaydın mesajı', 'Anlık fotoğraf', 'İyi geceler araması', '“Aklıma geldin” notu'] },
+            { q: 'Bir süper gücümüz olsa hangisini seçerdik?', opts: ['Işınlanma', 'Zamanı durdurma', 'Birbirimizin zihnini okuma', 'Uçmak'] },
+            { q: 'Hangi renk ikimizin enerjisini en iyi yansıtır?', opts: ['Gül pembesi', 'Gece laciverti', 'Altın sarısı', 'Zümrüt yeşili'] },
+            { q: 'Gece yarısı canımız en çok ne çeker?', opts: ['Çikolata / Tatlı', 'Sıcak çay / Kahve', 'Tost / Patates', 'Dondurma'] },
+            { q: 'Hayalimizdeki evde olmazsa olmaz köşe?', opts: ['Geniş balkon / teras', 'Kitap & kahve köşesi', 'Büyük film ekranı', 'Bitkilerle dolu salon'] },
+            { q: 'Hangimiz daha çok “az sonra hazırım” der?', opts: ['Kesinlikle ben', 'Kesinlikle sen', 'İkimiz de eşit', 'Hava durumuna göre'] },
+            { q: 'Birlikte fotoğraf çekerken ilk kural?', opts: ['Doğal gülüş', 'En iyi ışık', 'Komik poz', 'Yüzlerce deneme'] },
+            { q: 'Yıl dönümümüzde en anlamlı kutlama?', opts: ['Şık akşam yemeği', 'El yazısı mektup', 'Şehir dışı kaçamağı', 'Evde mum ışığı'] },
+            { q: 'En sevdiğimiz yol şarkısı havası?', opts: ['Slow romantik', 'Yüksek enerjili pop', 'Akustik indie', 'Eski 90’lar/2000’ler'] },
+            { q: 'Yağmurlu bir akşamda en iyi plan?', opts: ['Cam kenarında çay', 'Film maratonu', 'Kart / Kutu oyunu', 'Şemsiyeyle yürüyüş'] },
+            { q: 'İlişkimizde en güçlü yanımız sence ne?', opts: ['Mizah & kahkaha', 'Güven & dürüstlük', 'Birbirini dinleme', 'Ekip ruhu'] }
+        ],
+
+        // Real bright stars & constellations (RA in hours, Dec in degrees)
+        constellations: [
+            {
+                id: 'uma', name: 'Büyük Ayı',
+                stars: [
+                    [11.06, 61.75, 1.8], [11.03, 56.38, 2.4], [11.90, 53.69, 2.4], [12.26, 57.03, 3.3],
+                    [12.90, 55.96, 1.8], [13.40, 54.93, 2.2], [13.79, 49.31, 1.9]
+                ],
+                edges: [[0,1],[1,2],[2,3],[3,0],[3,4],[4,5],[5,6]]
+            },
+            {
+                id: 'umi', name: 'Küçük Ayı',
+                stars: [
+                    [2.53, 89.26, 2.0], [17.54, 86.59, 4.3], [16.77, 82.04, 4.2], [15.73, 77.79, 4.3],
+                    [14.85, 74.16, 2.1], [15.35, 71.83, 3.0], [16.29, 75.76, 4.9]
+                ],
+                edges: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,3]]
+            },
+            {
+                id: 'cas', name: 'Kraliçe',
+                stars: [
+                    [0.15, 59.15, 2.3], [0.68, 56.54, 2.2], [0.95, 60.72, 2.5], [1.43, 60.24, 2.7], [1.91, 63.67, 3.4]
+                ],
+                edges: [[0,1],[1,2],[2,3],[3,4]]
+            },
+            {
+                id: 'ori', name: 'Avcı',
+                stars: [
+                    [5.92, 7.41, 0.5], [5.42, 6.35, 1.6], [5.53, -0.30, 2.2], [5.60, -1.20, 1.7],
+                    [5.68, -1.94, 1.8], [5.24, -8.20, 0.1], [5.80, -9.67, 2.1]
+                ],
+                edges: [[0,1],[0,4],[1,2],[2,3],[3,4],[2,5],[4,6],[5,6]]
+            },
+            {
+                id: 'cyg', name: 'Kuğu',
+                stars: [
+                    [20.69, 45.28, 1.3], [20.37, 40.26, 2.2], [19.51, 27.96, 3.1], [19.75, 45.13, 2.9], [20.77, 33.97, 2.5]
+                ],
+                edges: [[0,1],[1,2],[3,1],[1,4]]
+            },
+            {
+                id: 'lyr', name: 'Çalgı',
+                stars: [
+                    [18.62, 38.78, 0.0], [18.75, 39.67, 4.7], [18.74, 37.60, 4.3], [18.83, 33.36, 3.5], [18.98, 32.69, 3.2]
+                ],
+                edges: [[0,1],[0,2],[2,3],[3,4],[4,2]]
+            },
+            {
+                id: 'leo', name: 'Aslan',
+                stars: [
+                    [10.14, 11.97, 1.4], [10.12, 16.76, 3.5], [10.33, 19.84, 2.6], [10.28, 23.42, 3.4],
+                    [9.76, 23.77, 3.0], [11.24, 20.52, 2.6], [11.82, 14.57, 2.1], [11.24, 15.43, 3.3]
+                ],
+                edges: [[0,1],[1,2],[2,3],[3,4],[2,5],[5,6],[6,7],[7,0]]
+            },
+            {
+                id: 'tau', name: 'Boğa',
+                stars: [
+                    [4.60, 16.51, 0.9], [4.48, 15.87, 3.4], [4.33, 15.63, 3.7], [4.48, 19.18, 3.5],
+                    [5.63, 21.14, 3.0], [5.44, 28.61, 1.7]
+                ],
+                edges: [[5,3],[3,0],[0,1],[1,2],[2,4]]
+            },
+            {
+                id: 'sco', name: 'Akrep',
+                stars: [
+                    [16.01, -22.62, 2.3], [16.09, -26.11, 2.6], [16.49, -26.43, 1.0], [16.84, -34.29, 2.3],
+                    [16.86, -38.05, 3.0], [17.20, -43.24, 3.3], [17.56, -37.10, 1.6]
+                ],
+                edges: [[0,2],[1,2],[2,3],[3,4],[4,5],[5,6]]
+            }
         ],
 
         soundscapes: [

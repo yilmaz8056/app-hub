@@ -26,11 +26,15 @@
     let sleepTickTimer = null;
     let fadeTimer = null;
 
+    let mixerLevels = { rain: 0.45, piano: 0.5, hearth: 0, waves: 0, chimes: 0.25 };
+    let mixerGains = {};
+
     let statusListeners = [];
 
-    function emitStatus(patch) {
+    function emitStatus(patch, listDirty) {
         const snapshot = getState();
         Object.assign(snapshot, patch || {});
+        snapshot.listDirty = Boolean(listDirty);
         statusListeners.forEach(fn => {
             try { fn(snapshot); } catch (e) { /* noop */ }
         });
@@ -113,12 +117,16 @@
             try { if (typeof node.disconnect === 'function') node.disconnect(); } catch (e) { /* noop */ }
         });
         activeNodes = [];
+        mixerGains = {};
     }
 
     function cleanupRadio() {
         if (radioTimer) { clearTimeout(radioTimer); radioTimer = null; }
         if (radioEl) {
             try {
+                // Detach handlers BEFORE removing src/load so teardown never fires fake errors
+                radioEl.onplaying = null;
+                radioEl.onerror = null;
                 radioEl.pause();
                 radioEl.removeAttribute('src');
                 radioEl.load();
@@ -394,7 +402,149 @@
             default: buildRainPiano(audioCtx, sub); break;
         }
 
-        emitStatus({ statusText: `${info.icon} ${info.name} çalıyor`, error: null });
+        emitStatus({ statusText: `${info.icon} ${info.name} çalıyor`, error: null }, true);
+    }
+
+    // ---- 5-Layer Multi-Channel Ambient Mixer ----
+    function startMixer(initialLevels) {
+        if (initialLevels && typeof initialLevels === 'object') {
+            Object.keys(mixerLevels).forEach(k => {
+                if (typeof initialLevels[k] === 'number') {
+                    mixerLevels[k] = Math.max(0, Math.min(1, initialLevels[k]));
+                }
+            });
+        }
+        const audioCtx = ensureContext();
+        if (!audioCtx) {
+            emitStatus({ error: 'Tarayıcın Web Audio özelliğini desteklemiyor.' }, false);
+            return;
+        }
+        cleanupRadio();
+        cleanupSoundscape();
+
+        if (masterGain) {
+            masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+            masterGain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+            masterGain.gain.setTargetAtTime(volume, audioCtx.currentTime, 0.2);
+        }
+
+        currentMode = 'mixer';
+        currentId = 'mixer';
+        currentLabel = 'Özel Atmosfer Karışımı';
+        isPlaying = true;
+
+        const makeBus = (id) => {
+            const g = trackNode(audioCtx.createGain());
+            g.gain.value = mixerLevels[id] || 0;
+            g.connect(masterGain);
+            mixerGains[id] = g;
+            return g;
+        };
+
+        // Rain layer
+        const rainBus = makeBus('rain');
+        const rainNoise = trackNode(audioCtx.createBufferSource());
+        rainNoise.buffer = createPinkNoiseBuffer(audioCtx, 5);
+        rainNoise.loop = true;
+        const rainLp = trackNode(audioCtx.createBiquadFilter());
+        rainLp.type = 'lowpass'; rainLp.frequency.value = 1400;
+        const rainHp = trackNode(audioCtx.createBiquadFilter());
+        rainHp.type = 'highpass'; rainHp.frequency.value = 200;
+        const rainScale = trackNode(audioCtx.createGain());
+        rainScale.gain.value = 0.65;
+        rainNoise.connect(rainLp); rainLp.connect(rainHp); rainHp.connect(rainScale); rainScale.connect(rainBus);
+        rainNoise.start();
+
+        // Piano layer
+        const pianoBus = makeBus('piano');
+        const chords = [
+            [261.63, 329.63, 392.00, 493.88],
+            [220.00, 261.63, 329.63, 392.00],
+            [174.61, 220.00, 261.63, 329.63],
+            [196.00, 246.94, 293.66, 392.00]
+        ];
+        let pStep = 0;
+        const playMixChord = () => {
+            if (!isPlaying || currentMode !== 'mixer') return;
+            if ((mixerLevels.piano || 0) <= 0.01) return;
+            const ch = chords[pStep % chords.length]; pStep++;
+            ch.forEach((f, i) => {
+                setTimeout(() => {
+                    if (!isPlaying || currentMode !== 'mixer') return;
+                    playSoftTone(audioCtx, pianoBus, f, 3.2, 0.09, 'triangle');
+                    playSoftTone(audioCtx, pianoBus, f * 2, 2.2, 0.02, 'sine');
+                }, i * 240);
+            });
+        };
+        playMixChord();
+        trackInterval(playMixChord, 3500);
+
+        // Hearth layer
+        const hearthBus = makeBus('hearth');
+        const hNoise = trackNode(audioCtx.createBufferSource());
+        hNoise.buffer = createPinkNoiseBuffer(audioCtx, 5);
+        hNoise.loop = true;
+        const hLp = trackNode(audioCtx.createBiquadFilter());
+        hLp.type = 'lowpass'; hLp.frequency.value = 260;
+        const hScale = trackNode(audioCtx.createGain());
+        hScale.gain.value = 0.78;
+        hNoise.connect(hLp); hLp.connect(hScale); hScale.connect(hearthBus);
+        hNoise.start();
+        trackInterval(() => {
+            if (!isPlaying || currentMode !== 'mixer' || (mixerLevels.hearth || 0) <= 0.01) return;
+            if (Math.random() > 0.45) {
+                const dur = 0.025;
+                const buf = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate * dur), audioCtx.sampleRate);
+                const d = buf.getChannelData(0);
+                for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (d.length * 0.25));
+                const s = audioCtx.createBufferSource(); s.buffer = buf;
+                const bp = audioCtx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1800 + Math.random() * 2000;
+                const cg = audioCtx.createGain(); cg.gain.value = 0.08 + Math.random() * 0.07;
+                s.connect(bp); bp.connect(cg); cg.connect(hearthBus);
+                s.start();
+            }
+        }, 290);
+
+        // Ocean waves layer
+        const waveBus = makeBus('waves');
+        const wNoise = trackNode(audioCtx.createBufferSource());
+        wNoise.buffer = createPinkNoiseBuffer(audioCtx, 6);
+        wNoise.loop = true;
+        const wLp = trackNode(audioCtx.createBiquadFilter());
+        wLp.type = 'lowpass'; wLp.frequency.value = 420;
+        const wSwell = trackNode(audioCtx.createGain());
+        wSwell.gain.value = 0.55;
+        const wLfo = trackNode(audioCtx.createOscillator());
+        wLfo.type = 'sine'; wLfo.frequency.value = 0.11;
+        const wLfoG = trackNode(audioCtx.createGain()); wLfoG.gain.value = 0.34;
+        const wLfoF = trackNode(audioCtx.createGain()); wLfoF.gain.value = 320;
+        wLfo.connect(wLfoG); wLfoG.connect(wSwell.gain);
+        wLfo.connect(wLfoF); wLfoF.connect(wLp.frequency);
+        wNoise.connect(wLp); wLp.connect(wSwell); wSwell.connect(waveBus);
+        wNoise.start(); wLfo.start();
+
+        // Starlight chimes layer
+        const chimeBus = makeBus('chimes');
+        const scale = [523.25, 587.33, 659.25, 783.99, 880.00, 987.77, 1046.50];
+        trackInterval(() => {
+            if (!isPlaying || currentMode !== 'mixer' || (mixerLevels.chimes || 0) <= 0.01) return;
+            const f = scale[Math.floor(Math.random() * scale.length)];
+            playSoftTone(audioCtx, chimeBus, f, 2.8, 0.075, 'sine');
+        }, 2200);
+
+        emitStatus({ statusText: '🎚️ Özel Atmosfer Karışımı çalıyor', error: null }, true);
+    }
+
+    function setMixerChannel(id, level) {
+        const clamped = Math.max(0, Math.min(1, Number(level)));
+        mixerLevels[id] = clamped;
+        if (ctx && mixerGains[id]) {
+            mixerGains[id].gain.setTargetAtTime(clamped, ctx.currentTime, 0.06);
+        }
+    }
+
+    function getMixerLevels() {
+        return Object.assign({}, mixerLevels);
     }
 
     function playRadio(stationId) {
@@ -411,7 +561,7 @@
         currentId = station.id;
         currentLabel = station.name;
         isPlaying = false;
-        emitStatus({ statusText: `${station.name} bağlanıyor...`, error: null });
+        emitStatus({ statusText: `${station.name} bağlanıyor...`, error: null }, true);
 
         radioEl.volume = volume;
         radioEl.src = station.url;
@@ -428,7 +578,7 @@
             emitStatus({
                 statusText: msg || 'Canlı yayına ulaşılamadı.',
                 error: 'radio-unavailable'
-            });
+            }, true);
         };
 
         radioTimer = setTimeout(() => fail('Yayın yanıt vermedi. Yerleşik atmosfer seslerini açabilirsin.'), 8000);
@@ -438,7 +588,7 @@
             settled = true;
             if (radioTimer) { clearTimeout(radioTimer); radioTimer = null; }
             isPlaying = true;
-            emitStatus({ statusText: `🔴 Canlı: ${station.name}`, error: null });
+            emitStatus({ statusText: `🔴 Canlı: ${station.name}`, error: null }, true);
         };
         radioEl.onerror = () => fail('Bu radyo akışına şu an bağlanılamadı.');
 
@@ -456,7 +606,7 @@
         currentMode = null;
         currentId = null;
         currentLabel = '';
-        emitStatus({ statusText: 'Ses hazır • Dokun ve başla', error: null });
+        emitStatus({ statusText: 'Ses hazır • Dokun ve başla', error: null }, true);
     }
 
     function setVolume(val) {
@@ -465,21 +615,21 @@
             masterGain.gain.setTargetAtTime(volume, ctx.currentTime, 0.05);
         }
         if (radioEl) radioEl.volume = volume;
-        emitStatus();
+        emitStatus(null, false);
     }
 
     function clearSleepTimer(silent) {
         sleepEndTime = null;
         if (sleepTickTimer) { clearInterval(sleepTickTimer); sleepTickTimer = null; }
         if (fadeTimer) { clearTimeout(fadeTimer); fadeTimer = null; }
-        if (!silent) emitStatus();
+        if (!silent) emitStatus(null, false);
     }
 
     function setSleepTimer(minutes) {
         clearSleepTimer(true);
         const mins = Number(minutes) || 0;
         if (mins <= 0) {
-            emitStatus();
+            emitStatus(null, false);
             return;
         }
         sleepEndTime = Date.now() + mins * 60 * 1000;
@@ -493,28 +643,50 @@
                 if (radioEl) radioEl.volume = Math.max(0, radioEl.volume * 0.4);
                 fadeTimer = setTimeout(() => {
                     stop();
-                    emitStatus({ statusText: 'Uyku zamanlayıcısı sesi kapattı. İyi uykular 🌙' });
+                    emitStatus({ statusText: 'Uyku zamanlayıcısı sesi kapattı. İyi uykular 🌙' }, true);
                 }, Math.max(200, remain));
             }
-            emitStatus();
+            emitStatus(null, false);
         }, 1000);
-        emitStatus();
+        emitStatus(null, false);
     }
 
-    // ---- Tactile UI Sound Effects ----
-    function playHeartbeat() {
+    // ---- Tactile UI Sound Effects (volume-aware) ----
+    function sfxScale() {
+        return Math.max(0.15, Math.min(1, volume));
+    }
+
+    function playHeartbeat(intensity) {
         const audioCtx = ensureContext();
         if (!audioCtx || !masterGain) return;
-        triggerLubDub(audioCtx, audioCtx.destination, Math.min(0.45, Math.max(0.18, volume * 0.55)));
+        const scale = Math.min(0.55, (0.28 + (intensity || 0) * 0.22) * sfxScale());
+        triggerLubDub(audioCtx, audioCtx.destination, scale);
     }
 
     function playChime() {
         const audioCtx = ensureContext();
         if (!audioCtx) return;
+        const sc = sfxScale();
         const notes = [523.25, 659.25, 783.99, 1046.5];
         notes.forEach((f, i) => {
-            setTimeout(() => playSoftTone(audioCtx, audioCtx.destination, f, 0.9, 0.045, 'sine'), i * 65);
+            setTimeout(() => playSoftTone(audioCtx, audioCtx.destination, f, 0.9, 0.048 * sc, 'sine'), i * 65);
         });
+    }
+
+    function playSupernova() {
+        const audioCtx = ensureContext();
+        if (!audioCtx) return;
+        const sc = sfxScale();
+        const chord = [261.63, 329.63, 392.00, 523.25, 659.25, 783.99, 1046.50];
+        chord.forEach((f, i) => {
+            setTimeout(() => playSoftTone(audioCtx, audioCtx.destination, f, 2.2, 0.065 * sc, i < 3 ? 'triangle' : 'sine'), i * 55);
+        });
+    }
+
+    function playSlideSoft() {
+        const audioCtx = ensureContext();
+        if (!audioCtx) return;
+        playSoftTone(audioCtx, audioCtx.destination, 659.25, 0.55, 0.025 * sfxScale(), 'sine');
     }
 
     function playTick() {
@@ -526,7 +698,7 @@
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(760, now);
         osc.frequency.exponentialRampToValueAtTime(280, now + 0.032);
-        g.gain.setValueAtTime(0.06, now);
+        g.gain.setValueAtTime(0.065 * sfxScale(), now);
         g.gain.exponentialRampToValueAtTime(0.0001, now + 0.04);
         osc.connect(g); g.connect(audioCtx.destination);
         osc.start(now); osc.stop(now + 0.045);
@@ -535,16 +707,17 @@
     function playWaxBreak() {
         const audioCtx = ensureContext();
         if (!audioCtx) return;
-        playSoftTone(audioCtx, audioCtx.destination, 220, 0.14, 0.08, 'triangle');
-        setTimeout(() => playSoftTone(audioCtx, audioCtx.destination, 587.33, 0.85, 0.048, 'sine'), 60);
-        setTimeout(() => playSoftTone(audioCtx, audioCtx.destination, 880.0, 1.1, 0.035, 'sine'), 130);
+        const sc = sfxScale();
+        playSoftTone(audioCtx, audioCtx.destination, 220, 0.14, 0.08 * sc, 'triangle');
+        setTimeout(() => playSoftTone(audioCtx, audioCtx.destination, 587.33, 0.85, 0.048 * sc, 'sine'), 60);
+        setTimeout(() => playSoftTone(audioCtx, audioCtx.destination, 880.0, 1.1, 0.035 * sc, 'sine'), 130);
     }
 
     function getFrequencyData() {
         const len = 36;
         const out = new Uint8Array(len);
         if (!isPlaying) return out;
-        if (currentMode === 'soundscape' && analyser && fftData) {
+        if ((currentMode === 'soundscape' || currentMode === 'mixer') && analyser && fftData) {
             analyser.getByteFrequencyData(fftData);
             for (let i = 0; i < len; i++) {
                 const idx = Math.floor((i / len) * (fftData.length * 0.72));
@@ -565,12 +738,17 @@
     Ethereal.Audio = {
         init: () => { radioEl = document.getElementById('radio-audio-engine'); },
         playSoundscape,
+        startMixer,
+        setMixerChannel,
+        getMixerLevels,
         playRadio,
         stop,
         setVolume,
         setSleepTimer,
         playHeartbeat,
         playChime,
+        playSupernova,
+        playSlideSoft,
         playTick,
         playWaxBreak,
         getFrequencyData,

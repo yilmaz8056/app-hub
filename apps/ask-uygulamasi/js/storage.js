@@ -43,11 +43,15 @@
     function getDefaultState() {
         const C = Ethereal.CONTENT;
         const nextYear = new Date().getFullYear() + 1;
+        const defaultMixer = {};
+        (C.mixerChannels || []).forEach(ch => { defaultMixer[ch.id] = ch.defaultLevel; });
         return {
-            version: 4,
+            version: 5,
             profile: {
                 partner1: 'Sen',
                 partner2: 'Ben',
+                avatar1: null,
+                avatar2: null,
                 startDate: '2023-10-15',
                 secretWord: 'Sonsuzluk',
                 secretHint: 'İkimizin zamanı aşan kelimesi...',
@@ -74,12 +78,17 @@
             moods: {},
             coupons: C.defaultCoupons.map(c => Object.assign({}, c)),
             promises: C.defaultPromises.map(p => Object.assign({}, p)),
+            customReasons: [],
             favoriteQuotes: [],
             awards: {},
+            mixer: defaultMixer,
             stats: {
                 heartbeats: 0,
+                supernovas: 0,
                 fortunesCracked: 0,
-                wheelSpins: 0
+                wheelSpins: 0,
+                quizzesPlayed: 0,
+                bestQuizScore: 0
             },
             audioPrefs: {
                 volume: 0.7,
@@ -93,7 +102,7 @@
         if (!raw || typeof raw !== 'object') return def;
 
         const merged = Object.assign({}, def, raw);
-        merged.version = 4;
+        merged.version = 5;
         merged.profile = Object.assign({}, def.profile, raw.profile || {});
         merged.aura = mapLegacyAura(raw.aura);
         merged.countdown = Object.assign({}, def.countdown, raw.countdown || {});
@@ -103,8 +112,10 @@
         merged.moods = raw.moods && typeof raw.moods === 'object' ? raw.moods : {};
         merged.coupons = Array.isArray(raw.coupons) && raw.coupons.length ? raw.coupons : def.coupons;
         merged.promises = Array.isArray(raw.promises) ? raw.promises : def.promises;
+        merged.customReasons = Array.isArray(raw.customReasons) ? raw.customReasons : [];
         merged.favoriteQuotes = Array.isArray(raw.favoriteQuotes) ? raw.favoriteQuotes : [];
         merged.awards = raw.awards && typeof raw.awards === 'object' && !Array.isArray(raw.awards) ? raw.awards : {};
+        merged.mixer = Object.assign({}, def.mixer, raw.mixer || {});
         merged.stats = Object.assign({}, def.stats, raw.stats || {});
         merged.audioPrefs = Object.assign({}, def.audioPrefs, raw.audioPrefs || {});
         return merged;
