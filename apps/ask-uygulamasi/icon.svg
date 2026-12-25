@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Ethereal">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1f1235"/>
+      <stop offset="48%" stop-color="#8b3a7f"/>
+      <stop offset="100%" stop-color="#e05383"/>
+    </linearGradient>
+    <radialGradient id="haloGrad" cx="50%" cy="46%" r="44%">
+      <stop offset="0%" stop-color="#ffd4e5" stop-opacity="0.55"/>
+      <stop offset="55%" stop-color="#f472b6" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#1f1235" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="heartOuter" x1="20%" y1="10%" x2="85%" y2="92%">
+      <stop offset="0%" stop-color="#fff4f7"/>
+      <stop offset="42%" stop-color="#ffbfd4"/>
+      <stop offset="78%" stop-color="#f789b0"/>
+      <stop offset="100%" stop-color="#f3c583"/>
+    </linearGradient>
+    <linearGradient id="heartInner" x1="25%" y1="15%" x2="80%" y2="85%">
+      <stop offset="0%" stop-color="#ff8fb8" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#d9467a" stop-opacity="0.35"/>
+    </linearGradient>
+    <filter id="softGlow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="12" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Rounded app tile -->
+  <rect x="0" y="0" width="512" height="512" rx="116" ry="116" fill="url(#bgGrad)"/>
+  <rect x="18" y="18" width="476" height="476" rx="100" ry="100" fill="none" stroke="rgba(255,244,247,0.22)" stroke-width="3"/>
+
+  <!-- Luminous halo -->
+  <circle cx="256" cy="246" r="196" fill="url(#haloGrad)"/>
+
+  <!-- Fine celestial orbital ring -->
+  <ellipse cx="256" cy="260" rx="176" ry="164" fill="none" stroke="rgba(255,235,205,0.22)" stroke-width="2" stroke-dasharray="6 10"/>
+
+  <!-- Layered rose-gold heart -->
+  <g filter="url(#softGlow)">
+    <path d="M256 392C256 392 122 308 122 206C122 156 161 120 207 120C234 120 248 135 256 151C264 135 278 120 305 120C351 120 390 156 390 206C390 308 256 392 256 392Z" fill="url(#heartOuter)"/>
+  </g>
+  <path d="M256 364C256 364 150 296 150 212C150 175 178 148 212 148C234 148 247 161 256 177C265 161 278 148 300 148C334 148 362 175 362 212C362 296 256 364 256 364Z" fill="url(#heartInner)"/>
+  <!-- Specular highlight -->
+  <path d="M168 198C168 171 190 152 215 152" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" opacity="0.65"/>
+
+  <!-- 4-point celestial sparkles -->
+  <g fill="#fff6e6">
+    <path d="M388 112 L394 128 L410 134 L394 140 L388 156 L382 140 L366 134 L382 128 Z" opacity="0.95"/>
+    <path d="M124 126 L128 138 L140 142 L128 146 L124 158 L120 146 L108 142 L120 138 Z" opacity="0.82"/>
+    <path d="M398 344 L402 355 L413 359 L402 363 L398 374 L394 363 L383 359 L394 355 Z" opacity="0.72"/>
+    <circle cx="144" cy="348" r="5" opacity="0.65"/>
+    <circle cx="256" cy="86" r="4" opacity="0.55"/>
+    <circle cx="336" cy="96" r="3" opacity="0.5"/>
+  </g>
+</svg>

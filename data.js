@@ -369,24 +369,28 @@ window.APPHUB_DEFAULTS = {
       id: 'ask-uygulamasi',
       name: 'Ethereal | Bizim Dünyamız',
       folder: 'ask-uygulamasi',
-      localPath: './apps/ask-uygulamasi/index.html',
+      localPath: './apps/ask-uygulamasi/index.html?v=4.0',
       liveUrl: '',
       repoUrl: '',
       icon: '💞',
       accent: '#db2777',
       category: 'life',
-      status: 'done',
+      status: 'live',
       pwa: true,
-      favorite: false,
+      favorite: true,
       createdAt: '2026-04-15',
-      updatedAt: '2026-04-15',
-      version: 'v1.0',
-      description: 'Sevgiliye özel, anılar ve ortak paylaşımlar için tasarlanmış kişisel PWA.',
-      tags: ['PWA', 'Çift', 'Kişisel'],
+      updatedAt: '2026-12-25',
+      version: 'v4.0',
+      description: '5 canlı aura temalı, çevrimdışı Web Audio atmosfer motorlu, IndexedDB Polaroid albümlü, zaman kapsülü mektuplu, kazı-kazan kuponlu ve aşk kartı stüdyolu pro çift PWA uygulaması.',
+      tags: ['PWA', 'Çift', 'Web Audio', 'Canvas', 'IndexedDB'],
       tasks: [
-        { id: 't1', text: 'Arayüz ve PWA kurulumu tamamlandı', done: true }
+        { id: 't1', text: 'v4.0 5-Aura cam tasarım sistemi ve 5 sekmeli mimari tamamlandı', done: true },
+        { id: 't2', text: 'Web Audio atmosfer motoru, Çark, Kazı-Kazan Kupon ve Kart Stüdyosu eklendi', done: true },
+        { id: 't3', text: 'IndexedDB sıkıştırılmış Polaroid albüm ve JSON yedekleme eklendi', done: true }
       ],
-      notes: []
+      notes: [
+        { date: '2026-12-25', text: 'Ethereal v4.0 olarak sıfırdan yenilendi, tüm hatalar giderildi ve AppHub içine senkronize edildi.' }
+      ]
     },
     {
       id: 'tas-kagit-makas',

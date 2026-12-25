@@ -25,11 +25,30 @@
           const defaultById = new Map(defaults.apps.map((a) => [a.id, a]));
           const existingIds = new Set(parsed.apps.map((a) => a.id));
 
-          // Migrate old ../ local paths to bundled ./apps/... paths
+          // Migrate old ../ local paths and refresh entries with newer defaults
           parsed.apps.forEach((app) => {
             const def = defaultById.get(app.id);
-            if (def && def.localPath && (!app.localPath || app.localPath.startsWith('../'))) {
+            if (!def) return;
+            if (def.localPath && (!app.localPath || app.localPath.startsWith('../'))) {
               app.localPath = def.localPath;
+            }
+            const defNewer = def.updatedAt && (
+              !app.updatedAt ||
+              def.updatedAt > app.updatedAt ||
+              (def.version && def.version !== app.version && def.updatedAt >= app.updatedAt)
+            );
+            if (defNewer) {
+              const wasOlderDate = !app.updatedAt || def.updatedAt > app.updatedAt;
+              app.version = def.version;
+              app.updatedAt = def.updatedAt;
+              app.description = def.description;
+              app.tags = structuredClone(def.tags);
+              app.status = def.status;
+              if (def.localPath) app.localPath = def.localPath;
+              if (wasOlderDate) {
+                app.tasks = structuredClone(def.tasks);
+                app.notes = structuredClone(def.notes);
+              }
             }
           });
 

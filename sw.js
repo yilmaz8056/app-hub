@@ -1,4 +1,4 @@
-const CACHE_NAME = 'apphub-v4';
+const CACHE_NAME = 'apphub-v5';
 const ASSETS = [
   '/',
   '/index.html',
