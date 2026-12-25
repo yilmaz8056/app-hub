@@ -10,11 +10,18 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="AppHub" />
   <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
+  <!-- Native-like App Splash Screen -->
+  <div class="app-splash" id="appSplash" aria-hidden="true">
+    <img src="./icon-192.png" alt="AppHub" width="76" height="76" />
+    <span>AppHub</span>
+  </div>
+
   <div class="bg-glow" aria-hidden="true"></div>
 
   <!-- Top Navigation -->
@@ -43,14 +50,17 @@
       </nav>
 
       <div class="topbar-actions">
+        <button class="btn btn-primary btn-sm hidden" id="installTopBtn" title="Uygulamayı telefonuna yükle">
+          <span>📲</span><span>Yükle</span>
+        </button>
         <button class="btn btn-ghost btn-icon-label" id="portfolioToggleBtn" title="Portfolyo vitrin modunu aç/kapat">
           <span>✨</span><span class="hide-sm">Vitrin</span>
         </button>
-        <button class="btn btn-ghost" id="exportBtn" title="JSON yedeği indir">⬇️</button>
-        <button class="btn btn-ghost" id="importBtn" title="JSON yedeği yükle">⬆️</button>
+        <button class="btn btn-ghost hide-xs" id="exportBtn" title="JSON yedeği indir">⬇️</button>
+        <button class="btn btn-ghost hide-xs" id="importBtn" title="JSON yedeği yükle">⬆️</button>
         <input type="file" id="importFileInput" accept="application/json" hidden />
         <button class="btn btn-ghost" id="themeToggleBtn" title="Tema değiştir">🌙</button>
-        <button class="btn btn-primary edit-only" id="addAppBtn">
+        <button class="btn btn-primary edit-only" id="addAppBtn" title="Yeni Uygulama Ekle">
           <span>＋</span> <span class="hide-sm">Yeni Uygulama</span>
         </button>
       </div>
@@ -72,6 +82,21 @@
   </section>
 
   <main class="container main-content">
+    <!-- Mobile PWA Install Banner -->
+    <section class="install-banner hidden" id="installBanner" aria-label="Uygulamayı yükle">
+      <div class="install-banner-left">
+        <img src="./icon-192.png" alt="AppHub" width="44" height="44" />
+        <div>
+          <strong>AppHub'ı Telefonuna Yükle</strong>
+          <span id="installBannerSub">Ana ekranına ikon olarak ekle, tam ekran uygulama gibi aç.</span>
+        </div>
+      </div>
+      <div class="install-banner-actions">
+        <button class="btn btn-primary btn-sm" id="installBannerBtn">📲 Yükle</button>
+        <button class="btn btn-ghost btn-sm" id="dismissInstallBtn" aria-label="Kapat">✕</button>
+      </div>
+    </section>
+
     <!-- Stats Overview -->
     <section class="stats-grid" id="statsGrid" aria-label="Özet istatistikler"></section>
 
@@ -356,6 +381,17 @@
           <button type="submit" class="btn btn-primary">Uygulamayı Ekle</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Install Guide Modal (for iOS Safari / browsers without native prompt) -->
+  <div class="modal-backdrop hidden" id="installGuideModal" role="dialog" aria-modal="true" aria-labelledby="installGuideTitle">
+    <div class="modal-card install-guide-card">
+      <div class="modal-header">
+        <h2 id="installGuideTitle">📲 Telefonuna Uygulama Olarak Yükle</h2>
+        <button class="btn btn-ghost" id="closeInstallGuideBtn" aria-label="Kapat">✕</button>
+      </div>
+      <div class="install-guide-body" id="installGuideBody"></div>
     </div>
   </div>
 

@@ -42,8 +42,126 @@ html, body {
   min-height: 100vh;
   min-height: 100dvh;
   overflow-x: clip;
+  touch-action: manipulation;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
+}
+
+/* Native-like App Splash */
+.app-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: #0b1020;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.app-splash img {
+  border-radius: 22px;
+  box-shadow: 0 16px 40px rgba(99, 102, 241, 0.45);
+}
+
+.app-splash span {
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #f1f5f9;
+}
+
+.app-splash.fade-out {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* PWA Install Banner */
+.install-banner {
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.22), rgba(6, 182, 212, 0.16));
+  border: 1px solid rgba(99, 102, 241, 0.42);
+  border-radius: var(--radius);
+  padding: 0.85rem 1rem;
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.install-banner-left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.install-banner-left img {
+  border-radius: 12px;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
+}
+
+.install-banner-left strong {
+  display: block;
+  font-size: 0.94rem;
+}
+
+.install-banner-left span {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-top: 0.12rem;
+}
+
+.install-banner-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+
+#installGuideModal {
+  justify-content: center;
+  align-items: center;
+  padding: 1rem;
+}
+
+.install-guide-body {
+  padding: 1.15rem 1.35rem 1.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.install-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 12px;
+  background: rgba(148, 163, 184, 0.08);
+  border: 1px solid var(--border);
+}
+
+.install-step-num {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.82rem;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
 }
 
 .bg-glow {
@@ -1072,13 +1190,18 @@ body.portfolio-mode .edit-only {
 
 @media (max-width: 720px) {
   .hide-sm { display: none; }
+  .hide-xs { display: none; }
+
+  .btn:active, .app-card:active, .cat-pill:active {
+    transform: scale(0.98);
+  }
 
   /* Slim 1-row Topbar on Mobile */
   .topbar {
     padding-top: env(safe-area-inset-top);
   }
   .topbar-inner {
-    padding: 0.6rem 0.85rem;
+    padding: 0.55rem 0.85rem;
     gap: 0.5rem;
     flex-wrap: nowrap;
   }
@@ -1087,19 +1210,19 @@ body.portfolio-mode .edit-only {
     gap: 0.55rem;
   }
   .brand-logo {
-    width: 32px;
-    height: 32px;
+    width: 34px;
+    height: 34px;
     flex-shrink: 0;
   }
   .brand-logo img {
-    width: 28px;
-    height: 28px;
+    width: 30px;
+    height: 30px;
   }
   .brand-text {
     min-width: 0;
   }
   .brand-text h1 {
-    font-size: 0.96rem;
+    font-size: 0.98rem;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1108,12 +1231,30 @@ body.portfolio-mode .edit-only {
     display: none;
   }
   .topbar-actions {
-    gap: 0.3rem;
+    gap: 0.35rem;
     flex-shrink: 0;
   }
   .topbar-actions .btn {
-    padding: 0.42rem 0.56rem;
+    min-height: 38px;
+    padding: 0.42rem 0.65rem;
     font-size: 0.85rem;
+  }
+
+  .install-banner {
+    padding: 0.8rem 0.9rem;
+  }
+  .install-banner-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+  .install-banner-actions .btn-primary {
+    flex: 1;
+    min-height: 40px;
+  }
+
+  .card-actions .btn {
+    min-height: 38px;
+    padding: 0.45rem 0.85rem;
   }
 
   /* Native-style Fixed Bottom Navigation Bar */

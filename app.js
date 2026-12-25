@@ -893,11 +893,104 @@
     });
   }
 
+  // PWA Install Prompt & Mobile Guide
+  let deferredInstallPrompt = null;
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+  const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+
+  function showInstallUI() {
+    if (isStandalone) return;
+    document.getElementById('installTopBtn')?.classList.remove('hidden');
+    if (sessionStorage.getItem('apphub_install_dismissed') !== '1') {
+      document.getElementById('installBanner')?.classList.remove('hidden');
+    }
+  }
+
+  function hideInstallUI() {
+    document.getElementById('installTopBtn')?.classList.add('hidden');
+    document.getElementById('installBanner')?.classList.add('hidden');
+  }
+
+  function openInstallGuide() {
+    const body = document.getElementById('installGuideBody');
+    if (isIOS) {
+      body.innerHTML = `
+        <p class="muted" style="margin:0">iPhone / iPad'de AppHub'ı gerçek uygulama gibi ana ekranına eklemek için:</p>
+        <div class="install-step"><span class="install-step-num">1</span><div>Safari'nin alt çubuğundaki <strong>Paylaş (⬆️)</strong> butonuna dokun.</div></div>
+        <div class="install-step"><span class="install-step-num">2</span><div>Aşağı kaydırıp <strong>"Ana Ekrana Ekle"</strong> seçeneğine dokun ve <strong>Ekle</strong>'ye bas.</div></div>
+      `;
+    } else {
+      body.innerHTML = `
+        <p class="muted" style="margin:0">Android'de AppHub'ı uygulama olarak kurmak için (Chrome önerilir):</p>
+        <div class="install-step"><span class="install-step-num">1</span><div>Tarayıcının sağ üstündeki <strong>⋮</strong> (üç nokta) menüsüne dokun.</div></div>
+        <div class="install-step"><span class="install-step-num">2</span><div><strong>"Uygulamayı yükle"</strong> veya <strong>"Ana ekrana ekle"</strong> seçeneğine dokun.</div></div>
+        <p class="muted" style="margin:0; font-size:0.8rem">Not: WhatsApp veya Instagram içi tarayıcıdan açtıysan önce <strong>"Chrome'da aç"</strong> demen gerekir.</p>
+      `;
+    }
+    document.getElementById('installGuideModal').classList.remove('hidden');
+  }
+
+  async function triggerInstall() {
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      if (outcome === 'accepted') {
+        hideInstallUI();
+        showToast('🎉 AppHub telefonuna yükleniyor!');
+      }
+    } else {
+      openInstallGuide();
+    }
+  }
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    const sub = document.getElementById('installBannerSub');
+    if (sub) sub.textContent = 'Tek dokunuşla kur — ana ekranında uygulama gibi açılsın.';
+    showInstallUI();
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    hideInstallUI();
+    showToast('✅ AppHub telefonuna kuruldu!');
+  });
+
+  document.getElementById('installTopBtn')?.addEventListener('click', triggerInstall);
+  document.getElementById('installBannerBtn')?.addEventListener('click', triggerInstall);
+  document.getElementById('dismissInstallBtn')?.addEventListener('click', () => {
+    sessionStorage.setItem('apphub_install_dismissed', '1');
+    document.getElementById('installBanner')?.classList.add('hidden');
+  });
+  document.getElementById('closeInstallGuideBtn')?.addEventListener('click', () => {
+    document.getElementById('installGuideModal').classList.add('hidden');
+  });
+  document.getElementById('installGuideModal')?.addEventListener('click', (e) => {
+    if (e.target.id === 'installGuideModal') {
+      document.getElementById('installGuideModal').classList.add('hidden');
+    }
+  });
+
+  if (isMobile && !isStandalone) {
+    showInstallUI();
+  }
+
   // Init
   initTheme();
   populateSelects();
   bindEvents();
   renderAll();
+
+  // Smooth Splash Dismiss
+  const splash = document.getElementById('appSplash');
+  if (splash) {
+    requestAnimationFrame(() => {
+      setTimeout(() => splash.classList.add('fade-out'), 180);
+    });
+  }
 
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});

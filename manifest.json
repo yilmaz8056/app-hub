@@ -1,18 +1,35 @@
 {
-  "name": "AppHub — Kişisel Uygulama Komuta Merkezi",
+  "id": "/",
+  "name": "AppHub — Kişisel Uygulama Merkezi",
   "short_name": "AppHub",
   "description": "Tüm uygulamalarını, canlı linklerini, görevlerini ve fikir havuzunu tek yerden yönet.",
-  "start_url": "./index.html",
+  "start_url": "/index.html",
+  "scope": "/",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
   "background_color": "#0b1020",
-  "theme_color": "#6366f1",
+  "theme_color": "#0b1020",
   "lang": "tr",
+  "categories": ["productivity", "utilities"],
   "icons": [
     {
-      "src": "./icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
