@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AppHub — Kişisel Uygulama Komuta Merkezi</title>
+  <meta name="description" content="Tüm uygulamalarını, canlı linklerini, görevlerini ve fikir havuzunu tek yerden yönet." />
+  <meta name="theme-color" content="#6366f1" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <img src="./icon.svg" alt="" width="34" height="34" />
+        </div>
+        <div class="brand-text">
+          <h1 id="profileName">Kişisel App Studio</h1>
+          <p id="profileSubtitle">Uygulamalarım, canlı linkler, görevler ve fikir havuzu</p>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Ana sekmeler">
+        <button class="nav-tab active" data-tab="apps">
+          <span>🚀</span> Uygulamalar <span class="tab-count" id="navAppsCount">0</span>
+        </button>
+        <button class="nav-tab" data-tab="ideas">
+          <span>💡</span> Fikir Havuzu <span class="tab-count" id="navIdeasCount">0</span>
+        </button>
+        <button class="nav-tab" data-tab="analytics">
+          <span>📊</span> Analitik
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button class="btn btn-ghost btn-icon-label" id="portfolioToggleBtn" title="Portfolyo vitrin modunu aç/kapat">
+          <span>✨</span><span class="hide-sm">Vitrin</span>
+        </button>
+        <button class="btn btn-ghost" id="exportBtn" title="JSON yedeği indir">⬇️</button>
+        <button class="btn btn-ghost" id="importBtn" title="JSON yedeği yükle">⬆️</button>
+        <input type="file" id="importFileInput" accept="application/json" hidden />
+        <button class="btn btn-ghost" id="themeToggleBtn" title="Tema değiştir">🌙</button>
+        <button class="btn btn-primary edit-only" id="addAppBtn">
+          <span>＋</span> <span class="hide-sm">Yeni Uygulama</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Portfolio Banner (Only visible in Portfolio Mode) -->
+  <section class="portfolio-banner hidden" id="portfolioBanner">
+    <div class="container">
+      <div class="portfolio-banner-card">
+        <div>
+          <span class="pill pill-accent">✨ Portfolyo Vitrin Modu</span>
+          <h2 id="portfolioTitle">Kişisel App Studio — Seçili Projeler</h2>
+          <p id="portfolioBio">Günlük problemleri oyunlaştırılmış, hızlı ve erişilebilir PWA uygulamalarıyla çözen kişisel üretim atölyesi.</p>
+        </div>
+        <button class="btn btn-secondary" id="exitPortfolioBtn">Düzenleme Moduna Dön</button>
+      </div>
+    </div>
+  </section>
+
+  <main class="container main-content">
+    <!-- Stats Overview -->
+    <section class="stats-grid" id="statsGrid" aria-label="Özet istatistikler"></section>
+
+    <!-- APPS TAB -->
+    <section class="tab-panel active" id="panel-apps">
+      <div class="toolbar">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="search" id="searchInput" placeholder="Uygulama, etiket veya klasör ara..." autocomplete="off" />
+        </div>
+
+        <div class="toolbar-controls">
+          <select id="statusFilter" class="select-control" aria-label="Durum filtresi">
+            <option value="all">Tüm Durumlar</option>
+          </select>
+
+          <select id="sortSelect" class="select-control" aria-label="Sıralama">
+            <option value="updated">Son Güncellenen</option>
+            <option value="favorite">Favoriler Önce</option>
+            <option value="progress">Tamamlanma %</option>
+            <option value="name">Ada Göre (A-Z)</option>
+          </select>
+
+          <div class="view-switch" role="group" aria-label="Görünüm">
+            <button class="view-btn active" data-view="grid" title="Kart görünümü">▦</button>
+            <button class="view-btn" data-view="list" title="Liste görünümü">☰</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Category Pills -->
+      <div class="category-bar" id="categoryBar"></div>
+
+      <!-- Apps Container -->
+      <div id="appsContainer" class="apps-grid"></div>
+    </section>
+
+    <!-- IDEAS TAB -->
+    <section class="tab-panel" id="panel-ideas">
+      <div class="ideas-layout">
+        <div class="card idea-form-card edit-only">
+          <h3>💡 Yeni Fikir Yakala</h3>
+          <p class="muted">Aklına gelen uygulama fikrini kaydet, hazır olduğunda tek tıkla projeye dönüştür.</p>
+          <form id="ideaForm" class="stack-form">
+            <label>
+              <span>Fikir Başlığı</span>
+              <input type="text" id="ideaTitle" required placeholder="Örn: VetCase Klinik Simülatör" />
+            </label>
+            <div class="form-row-2">
+              <label>
+                <span>Kategori</span>
+                <select id="ideaCategory"></select>
+              </label>
+              <label>
+                <span>Öncelik</span>
+                <select id="ideaPriority">
+                  <option value="high">🔥 Yüksek</option>
+                  <option value="medium" selected>⚡ Orta</option>
+                  <option value="low">🌱 Düşük</option>
+                </select>
+              </label>
+            </div>
+            <label>
+              <span>Kısa Açıklama / Problem</span>
+              <textarea id="ideaDesc" rows="3" placeholder="Hangi problemi çözecek, kim kullanacak?"></textarea>
+            </label>
+            <button type="submit" class="btn btn-primary btn-full">Fikir Havuzuna Ekle</button>
+          </form>
+        </div>
+
+        <div class="ideas-list-wrap">
+          <div class="section-head">
+            <h3>Fikir Havuzu</h3>
+            <span class="muted" id="ideasSubtitle"></span>
+          </div>
+          <div id="ideasList" class="ideas-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ANALYTICS TAB -->
+    <section class="tab-panel" id="panel-analytics">
+      <div class="analytics-grid">
+        <div class="card">
+          <div class="section-head">
+            <h3>📅 Aylara Göre Üretim Hızı (2026)</h3>
+            <span class="muted">Oluşturulan / güncellenen projeler</span>
+          </div>
+          <div id="timelineChart" class="chart-area"></div>
+        </div>
+
+        <div class="card">
+          <div class="section-head">
+            <h3>🎯 Kategori Dağılımı</h3>
+            <span class="muted">Odak alanların</span>
+          </div>
+          <div id="categoryChart" class="breakdown-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="section-head">
+            <h3>✅ Açık Görevler (Öncelikli)</h3>
+            <span class="muted">Yarım kalan işler</span>
+          </div>
+          <div id="openTasksList" class="open-tasks-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="section-head">
+            <h3>🛠️ Teknik Sağlık & Dağıtım</h3>
+            <span class="muted">PWA & Canlı yayın durumu</span>
+          </div>
+          <div id="healthSummary" class="health-grid"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- App Detail Drawer / Modal -->
+  <div class="modal-backdrop hidden" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <div class="drawer">
+      <div class="drawer-header">
+        <div class="drawer-title-group">
+          <div class="drawer-icon" id="detailIcon">🚀</div>
+          <div>
+            <h2 id="detailTitle">Uygulama Adı</h2>
+            <div class="drawer-meta" id="detailMeta"></div>
+          </div>
+        </div>
+        <div class="drawer-header-actions">
+          <button class="btn btn-ghost" id="detailFavBtn" title="Favorilere ekle/çıkar">☆</button>
+          <button class="btn btn-ghost" id="closeDetailBtn" aria-label="Kapat">✕</button>
+        </div>
+      </div>
+
+      <div class="drawer-body">
+        <!-- Quick Launch Actions -->
+        <div class="launch-bar" id="detailLaunchBar"></div>
+
+        <!-- Editable Metadata -->
+        <div class="drawer-section">
+          <h4>📋 Proje Bilgileri</h4>
+          <div class="stack-form">
+            <label>
+              <span>Açıklama</span>
+              <textarea id="editDesc" rows="2"></textarea>
+            </label>
+            <div class="form-row-3">
+              <label>
+                <span>Durum</span>
+                <select id="editStatus"></select>
+              </label>
+              <label>
+                <span>Kategori</span>
+                <select id="editCategory"></select>
+              </label>
+              <label>
+                <span>Sürüm</span>
+                <input type="text" id="editVersion" placeholder="v1.0" />
+              </label>
+            </div>
+            <div class="form-row-2">
+              <label>
+                <span>🌐 Canlı Yayın Linki (Netlify / Vercel)</span>
+                <input type="url" id="editLiveUrl" placeholder="https://uygulaman.netlify.app" />
+              </label>
+              <label>
+                <span>📁 Yerel Yol</span>
+                <input type="text" id="editLocalPath" placeholder="../klasor/index.html" />
+              </label>
+            </div>
+            <div class="form-row-2">
+              <label>
+                <span>💻 Repo Linki (GitHub)</span>
+                <input type="url" id="editRepoUrl" placeholder="https://github.com/..." />
+              </label>
+              <label>
+                <span>🏷️ Etiketler (virgülle ayır)</span>
+                <input type="text" id="editTags" placeholder="PWA, AI, Oyun" />
+              </label>
+            </div>
+            <div class="checkbox-row">
+              <label class="checkbox-label">
+                <input type="checkbox" id="editPwa" />
+                <span>PWA destekli (manifest.json + kurulabilir)</span>
+              </label>
+              <button class="btn btn-primary btn-sm edit-only" id="saveDetailBtn">Değişiklikleri Kaydet</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Checklist -->
+        <div class="drawer-section">
+          <div class="section-head">
+            <h4>✅ Yapılacaklar Listesi</h4>
+            <span class="pill" id="detailProgressBadge">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="detailProgressBar" style="width: 0%"></div>
+          </div>
+          <ul class="checklist" id="detailTasksList"></ul>
+          <form id="addTaskForm" class="inline-form edit-only">
+            <input type="text" id="newTaskInput" placeholder="Yeni görev ekle..." required />
+            <button type="submit" class="btn btn-secondary btn-sm">Ekle</button>
+          </form>
+        </div>
+
+        <!-- Changelog / Notes -->
+        <div class="drawer-section">
+          <h4>📝 Sürüm Notları & Günlük</h4>
+          <ul class="notes-list" id="detailNotesList"></ul>
+          <form id="addNoteForm" class="inline-form edit-only">
+            <input type="text" id="newNoteInput" placeholder="Bugün ne geliştirdin? Not düş..." required />
+            <button type="submit" class="btn btn-secondary btn-sm">Not Ekle</button>
+          </form>
+        </div>
+
+        <!-- Danger Zone -->
+        <div class="drawer-footer edit-only">
+          <button class="btn btn-danger btn-sm" id="deleteAppBtn">🗑️ Projeyi Hub'dan Kaldır</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add New App Modal -->
+  <div class="modal-backdrop hidden" id="addAppModal" role="dialog" aria-modal="true" aria-labelledby="addAppTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="addAppTitle">＋ Yeni Uygulama Ekle</h2>
+        <button class="btn btn-ghost" id="closeAddModalBtn" aria-label="Kapat">✕</button>
+      </div>
+      <form id="addAppForm" class="stack-form">
+        <div class="form-row-2">
+          <label>
+            <span>Uygulama Adı *</span>
+            <input type="text" id="newAppName" required placeholder="Örn: VetCase" />
+          </label>
+          <label>
+            <span>İkon (Emoji)</span>
+            <input type="text" id="newAppIcon" value="🚀" maxlength="4" />
+          </label>
+        </div>
+        <div class="form-row-3">
+          <label>
+            <span>Kategori</span>
+            <select id="newAppCategory"></select>
+          </label>
+          <label>
+            <span>Durum</span>
+            <select id="newAppStatus"></select>
+          </label>
+          <label>
+            <span>Renk</span>
+            <input type="color" id="newAppAccent" value="#6366f1" />
+          </label>
+        </div>
+        <label>
+          <span>Kısa Açıklama</span>
+          <textarea id="newAppDesc" rows="2" placeholder="Uygulama ne işe yarıyor?"></textarea>
+        </label>
+        <div class="form-row-2">
+          <label>
+            <span>Klasör Adı / Yerel Yol</span>
+            <input type="text" id="newAppFolder" placeholder="vetcase" />
+          </label>
+          <label>
+            <span>Canlı URL (Opsiyonel)</span>
+            <input type="url" id="newAppLiveUrl" placeholder="https://..." />
+          </label>
+        </div>
+        <label>
+          <span>Etiketler (virgülle ayır)</span>
+          <input type="text" id="newAppTags" placeholder="PWA, React, AI" />
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" id="newAppPwa" checked />
+          <span>PWA Uygulaması</span>
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="cancelAddModalBtn">İptal</button>
+          <button type="submit" class="btn btn-primary">Uygulamayı Ekle</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
