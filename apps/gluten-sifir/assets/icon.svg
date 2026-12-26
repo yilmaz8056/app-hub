@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="GlutenSıfır PRO">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0D7A5F"/>
+      <stop offset="55%" stop-color="#0F9D75"/>
+      <stop offset="100%" stop-color="#065F46"/>
+    </linearGradient>
+    <linearGradient id="shield" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.98"/>
+      <stop offset="100%" stop-color="#E6F7F1" stop-opacity="0.95"/>
+    </linearGradient>
+    <linearGradient id="leaf" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#047857"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+  <circle cx="420" cy="96" r="140" fill="#34D399" opacity="0.16"/>
+  <circle cx="88" cy="436" r="130" fill="#022C22" opacity="0.22"/>
+  <path d="M256 76 L392 126 C392 272 346 370 256 432 C166 370 120 272 120 126 Z" fill="url(#shield)"/>
+  <path d="M256 100 L368 142 C366 266 328 349 256 402 C184 349 146 266 144 142 Z" fill="none" stroke="#10B981" stroke-opacity="0.22" stroke-width="6"/>
+  <!-- Minimal Wheat Stalk -->
+  <g stroke="url(#leaf)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <line x1="256" y1="348" x2="256" y2="162"/>
+  </g>
+  <g fill="url(#leaf)">
+    <ellipse cx="222" cy="288" rx="16" ry="28" transform="rotate(-38 222 288)"/>
+    <ellipse cx="290" cy="288" rx="16" ry="28" transform="rotate(38 290 288)"/>
+    <ellipse cx="222" cy="236" rx="15" ry="26" transform="rotate(-38 222 236)"/>
+    <ellipse cx="290" cy="236" rx="15" ry="26" transform="rotate(38 290 236)"/>
+    <ellipse cx="226" cy="188" rx="13" ry="22" transform="rotate(-35 226 188)"/>
+    <ellipse cx="286" cy="188" rx="13" ry="22" transform="rotate(35 286 188)"/>
+    <ellipse cx="256" cy="154" rx="12" ry="22"/>
+  </g>
+  <!-- Crisp Diagonal Cross-Out (Gluten Free) -->
+  <line x1="168" y1="332" x2="344" y2="156" stroke="#FFFFFF" stroke-width="34" stroke-linecap="round"/>
+  <line x1="168" y1="332" x2="344" y2="156" stroke="#DC2626" stroke-width="18" stroke-linecap="round"/>
+  <!-- Sparkle -->
+  <path d="M356 112 L364 134 L386 142 L364 150 L356 172 L348 150 L326 142 L348 134 Z" fill="#FBBF24"/>
+</svg>

@@ -1,359 +1,870 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="tr" data-theme="light">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>GlutenSıfır</title>
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Icons (Phosphor Icons - clean and modern) -->
-    <script src="https://unpkg.com/@phosphor-icons/web"></script>
-    
-    <!-- Leaflet Map CSS -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>GlutenSıfır PRO — Çölyak &amp; Glutensiz Yaşam Asistanı</title>
+  <meta name="description" content="Barkod tarayıcı, etiket & AI risk röntgeni, 130+ içerik sözlüğü, güvenli mekan haritası, 7 dilde restoran şef kartı ve sağlık takibi.">
+  <meta name="theme-color" content="#0D7A5F">
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+  <link rel="apple-touch-icon" href="./assets/icon.svg">
+  <link rel="manifest" href="./manifest.json">
 
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#10B981">
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Icons & Map -->
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
-    <!-- Onboarding Screen -->
-    <section id="onboarding" class="screen active">
-        <div class="onboarding-content">
-            <div class="logo">🌾 GlutenSıfır</div>
-            <h1>Hoş Geldin!</h1>
-            <p>Sana daha iyi yardımcı olabilmemiz için durumunu seç:</p>
-            
-            <div class="options">
-                <button class="btn-outline" onclick="app.finishOnboarding('colyak')">Çölyaklıyım</button>
-                <button class="btn-outline" onclick="app.finishOnboarding('hassasiyet')">Gluten Hassasiyetim Var</button>
-                <button class="btn-outline" onclick="app.finishOnboarding('saglikli')">Sağlıklı Besleniyorum</button>
-            </div>
+  <!-- ======================= ONBOARDING ======================= -->
+  <section id="onboarding" class="onboarding-screen hidden" aria-label="Hoş Geldin Kurulumu">
+    <div class="onboarding-card">
+      <div class="onboarding-brand">
+        <img src="./assets/icon.svg" alt="GlutenSıfır Logo">
+        <div>
+          <div class="brand-name">GlutenSıfır<span class="pro-pill">PRO</span></div>
+          <small class="muted">Çölyak &amp; Glutensiz Yaşam Asistanı</small>
         </div>
-    </section>
+      </div>
 
-    <!-- Main App Container -->
-    <main id="main-app" class="screen hidden">
-        
-        <!-- Header -->
-        <header class="app-header">
-            <div class="header-title">GlutenSıfır</div>
-            <div class="header-actions">
-                <i class="ph ph-bell"></i>
-                <i class="ph ph-user-circle"></i>
+      <div class="onboarding-step-dots">
+        <span id="ob-dot-1" class="active"></span>
+        <span id="ob-dot-2"></span>
+      </div>
+
+      <!-- Step 1: Sensitivity -->
+      <div id="ob-step-1">
+        <h1>Sana özel koruma düzeyi</h1>
+        <p class="onboarding-sub">Etiket analizleri ve çapraz bulaş uyarıları seçimine göre ayarlanacak.</p>
+        <div class="profile-choice-list">
+          <button type="button" class="profile-choice selected" data-profile="colyak" onclick="app.selectOnboardingProfile('colyak')">
+            <div class="profile-choice-icon"><i class="ph ph-shield-warning"></i></div>
+            <div>
+              <strong>Çölyak Hastasıyım</strong>
+              <small>Sıfır tolerans — eser miktar ve aynı hat uyarıları kritik sayılır.</small>
             </div>
-        </header>
+          </button>
+          <button type="button" class="profile-choice" data-profile="hassasiyet" onclick="app.selectOnboardingProfile('hassasiyet')">
+            <div class="profile-choice-icon"><i class="ph ph-sparkle"></i></div>
+            <div>
+              <strong>Gluten Hassasiyetim Var</strong>
+              <small>Dengeli koruma — kesin gluten ve yüksek bulaş riskleri öne çıkar.</small>
+            </div>
+          </button>
+          <button type="button" class="profile-choice" data-profile="saglikli" onclick="app.selectOnboardingProfile('saglikli')">
+            <div class="profile-choice-icon"><i class="ph ph-leaf"></i></div>
+            <div>
+              <strong>Sağlıklı Yaşam / Tercih</strong>
+              <small>Esnek mod — içerik bilgisi ve besin değerleri önceliklidir.</small>
+            </div>
+          </button>
+        </div>
+        <button type="button" class="btn-primary btn-full" style="margin-top: 20px;" onclick="app.nextOnboardingStep()">
+          Devam Et <i class="ph ph-arrow-right"></i>
+        </button>
+      </div>
 
-        <!-- Home View -->
-        <div id="view-home" class="view active-view">
-            <div class="search-bar">
+      <!-- Step 2: Name & Extra Allergens -->
+      <div id="ob-step-2" class="hidden">
+        <h1>Son bir dokunuş ✨</h1>
+        <p class="onboarding-sub">Takip etmek istediğin ek alerjenleri seç (isteğe bağlı).</p>
+        <div class="field-group">
+          <label class="field-label" for="ob-name-input">Sana nasıl hitap edelim?</label>
+          <input type="text" id="ob-name-input" class="field-input" placeholder="Örn: Mert, Selin..." maxlength="30">
+        </div>
+        <div class="field-group">
+          <label class="field-label">Ek Alerjen Radarları</label>
+          <div id="ob-allergens-row" class="chip-row">
+            <button type="button" class="chip allergen" data-allergen="laktoz" onclick="app.toggleOnboardingAllergen('laktoz')"><i class="ph ph-drop"></i> Laktoz</button>
+            <button type="button" class="chip allergen" data-allergen="yulaf" onclick="app.toggleOnboardingAllergen('yulaf')"><i class="ph ph-grains"></i> Yulaf</button>
+            <button type="button" class="chip allergen" data-allergen="soya" onclick="app.toggleOnboardingAllergen('soya')"><i class="ph ph-plant"></i> Soya</button>
+            <button type="button" class="chip allergen" data-allergen="kuruyemis" onclick="app.toggleOnboardingAllergen('kuruyemis')"><i class="ph ph-nut"></i> Kuruyemiş</button>
+            <button type="button" class="chip allergen" data-allergen="yumurta" onclick="app.toggleOnboardingAllergen('yumurta')"><i class="ph ph-egg"></i> Yumurta</button>
+          </div>
+        </div>
+        <div style="display:flex; gap:10px; margin-top:22px;">
+          <button type="button" class="btn-soft" onclick="app.prevOnboardingStep()"><i class="ph ph-arrow-left"></i></button>
+          <button type="button" class="btn-primary" style="flex:1;" onclick="app.finishOnboarding()">
+            Başlayalım <i class="ph ph-check-circle"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= MAIN APP SHELL ======================= -->
+  <div id="main-app" class="app-shell hidden">
+
+    <!-- Desktop Sidebar Rail -->
+    <aside class="desktop-sidebar" aria-label="Yan Menü">
+      <div class="sidebar-brand" onclick="app.navigate('home')">
+        <img src="./assets/icon.svg" alt="Logo">
+        <div>
+          <div class="brand-name">GlutenSıfır<span class="pro-pill">PRO</span></div>
+          <small class="muted" id="sidebar-level-label">Seviye 1</small>
+        </div>
+      </div>
+
+      <div class="sidebar-streak">
+        <i class="ph ph-fire-fill"></i>
+        <div>
+          <strong><span id="sidebar-streak-count">0</span> Gün Seri</strong>
+          <small><span id="sidebar-points-count">50</span> XP</small>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button type="button" class="side-link active" data-nav="home" onclick="app.navigate('home')"><i class="ph ph-house"></i> Ana Sayfa</button>
+        <button type="button" class="side-link" data-nav="recipes" onclick="app.navigate('recipes')"><i class="ph ph-cooking-pot"></i> Mutfak &amp; Şef</button>
+        <button type="button" class="side-link" data-nav="scanner" onclick="app.navigate('scanner')"><i class="ph ph-scan"></i> Tarayıcı &amp; Lab</button>
+        <button type="button" class="side-link" data-nav="map" onclick="app.navigate('map')"><i class="ph ph-map-pin"></i> Güvenli Mekanlar</button>
+        <button type="button" class="side-link" data-nav="profile" onclick="app.navigate('profile')"><i class="ph ph-heartbeat"></i> Sağlık &amp; Profil</button>
+      </nav>
+
+      <div class="sidebar-quick">
+        <button type="button" class="btn-soft btn-full" onclick="app.openPassportModal()">
+          <i class="ph ph-globe-hemisphere-west"></i> Restoran Şef Kartı
+        </button>
+        <button type="button" class="btn-soft btn-full" onclick="app.openShoppingModal()">
+          <i class="ph ph-shopping-cart"></i> Alışveriş Listesi (<span id="sidebar-shop-count">0</span>)
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="app-main-column">
+      <!-- Sticky Frosted Header -->
+      <header class="app-header">
+        <div class="header-brand" onclick="app.navigate('home')">
+          <img src="./assets/icon.svg" alt="GlutenSıfır">
+          <div class="brand-name">GlutenSıfır<span class="pro-pill">PRO</span></div>
+        </div>
+
+        <div class="header-search-wrap">
+          <div class="search-box">
+            <i class="ph ph-magnifying-glass"></i>
+            <input type="search" id="global-search-desktop" placeholder="Ürün, barkod, mekan, tarif veya E-kodu ara..." oninput="app.handleGlobalSearch(this.value, 'desktop')" onfocus="app.handleGlobalSearch(this.value, 'desktop')">
+          </div>
+          <div id="global-search-results-desktop" class="global-search-results hidden"></div>
+        </div>
+
+        <div class="header-actions">
+          <button type="button" class="icon-btn" title="Restoran Şef Kartı" aria-label="Restoran Şef Kartı" onclick="app.openPassportModal()">
+            <i class="ph ph-globe-hemisphere-west"></i>
+          </button>
+          <button type="button" class="icon-btn" title="Alışveriş Listesi" aria-label="Alışveriş Listesi" onclick="app.openShoppingModal()">
+            <i class="ph ph-shopping-cart"></i>
+            <span id="header-shop-badge" class="badge-dot hidden">0</span>
+          </button>
+          <button type="button" class="icon-btn" title="Tema Değiştir" aria-label="Tema Değiştir" onclick="app.toggleTheme()">
+            <i id="theme-toggle-icon" class="ph ph-moon"></i>
+          </button>
+          <button type="button" class="icon-btn" title="Bildirimler" aria-label="Bildirimler" onclick="app.openNotificationsModal()">
+            <i class="ph ph-bell"></i>
+            <span id="header-notif-badge" class="badge-dot hidden">0</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Views Container -->
+      <main class="view-container">
+
+        <!-- ==================== HOME VIEW ==================== -->
+        <section id="view-home" class="view active-view">
+          <div class="mobile-search-wrap">
+            <div class="search-box">
+              <i class="ph ph-magnifying-glass"></i>
+              <input type="search" id="global-search-mobile" placeholder="Ürün, mekan, tarif veya E-kodu ara..." oninput="app.handleGlobalSearch(this.value, 'mobile')" onfocus="app.handleGlobalSearch(this.value, 'mobile')">
+            </div>
+            <div id="global-search-results-mobile" class="global-search-results hidden"></div>
+          </div>
+
+          <div class="hero-bento">
+            <div class="hero-card">
+              <span class="hero-eyebrow" id="home-profile-badge"><i class="ph ph-shield-check"></i> Çölyak Koruma Modu</span>
+              <h1 id="home-greeting">Merhaba!</h1>
+              <p id="home-subtitle">Bugün güvenli seçimlerle harika bir gün olsun. Etiketleri saniyeler içinde kontrol edebilirsin.</p>
+              <div class="hero-stats-row">
+                <div class="hero-stat"><strong id="home-stat-streak">0</strong><span>Gün Seri</span></div>
+                <div class="hero-stat"><strong id="home-stat-scans">0</strong><span>Tarama</span></div>
+                <div class="hero-stat"><strong id="home-stat-points">50</strong><span>Toplam XP</span></div>
+                <div class="hero-stat"><strong id="home-stat-level">Sv.1</strong><span>Seviye</span></div>
+              </div>
+            </div>
+
+            <div class="quick-actions-grid">
+              <button type="button" class="quick-tile" onclick="app.navigate('scanner', 'barcode')">
+                <div class="quick-tile-icon" style="background:var(--primary-soft); color:var(--primary);"><i class="ph ph-barcode"></i></div>
+                <div><strong>Barkod Tara</strong><small>Kamera + Open Food Facts</small></div>
+              </button>
+              <button type="button" class="quick-tile" onclick="app.navigate('scanner', 'lab')">
+                <div class="quick-tile-icon" style="background:var(--allergen-soft); color:var(--allergen);"><i class="ph ph-magic-wand"></i></div>
+                <div><strong>Etiket Röntgeni</strong><small>Gizli gluten &amp; AI analiz</small></div>
+              </button>
+              <button type="button" class="quick-tile" onclick="app.openPassportModal()">
+                <div class="quick-tile-icon" style="background:var(--danger-soft); color:var(--danger);"><i class="ph ph-translate"></i></div>
+                <div><strong>Şef Kartı</strong><small>7 dilde sesli uyarı</small></div>
+              </button>
+              <button type="button" class="quick-tile" onclick="app.navigate('recipes', 'fridge')">
+                <div class="quick-tile-icon" style="background:var(--warning-soft); color:var(--warning);"><i class="ph ph-fridge"></i></div>
+                <div><strong>Buzdolabı Şefi</strong><small>Eldekilerle GF tarif</small></div>
+              </button>
+            </div>
+          </div>
+
+          <div class="section-head">
+            <h2><i class="ph ph-fire" style="color:var(--danger);"></i> Flaş Fırsatlar</h2>
+            <button type="button" class="section-link" id="home-pro-link" onclick="app.openProModal()">Pro Kuponlar</button>
+          </div>
+          <div id="deals-container" class="deals-scroll"></div>
+
+          <div class="section-head">
+            <h2><i class="ph ph-map-pin" style="color:var(--primary);"></i> Öne Çıkan Güvenli Mekanlar</h2>
+            <button type="button" class="section-link" onclick="app.navigate('map')">Haritada Gör →</button>
+          </div>
+          <div id="home-places-container" class="places-scroll"></div>
+
+          <div class="section-head">
+            <h2><i class="ph ph-calendar-check" style="color:var(--info);"></i> Günlük Beslenme Planım</h2>
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="btn-soft btn-sm" onclick="app.generateMealPlan(true)"><i class="ph ph-shuffle"></i> Yenile</button>
+              <button type="button" class="btn-primary btn-sm" onclick="app.addMealPlanToShopping()"><i class="ph ph-shopping-cart"></i> Listeye Ekle</button>
+            </div>
+          </div>
+          <div id="home-macro-summary" class="macro-summary-bar"></div>
+          <div id="daily-meal-plan-container" class="meal-plan-grid"></div>
+        </section>
+
+        <!-- ==================== RECIPES / KITCHEN VIEW ==================== -->
+        <section id="view-recipes" class="view">
+          <div class="segmented-tabs" role="tablist">
+            <button type="button" class="seg-tab active" data-kitchen-tab="list" onclick="app.switchKitchenTab('list')"><i class="ph ph-book-open"></i> Tarifler</button>
+            <button type="button" class="seg-tab" data-kitchen-tab="fridge" onclick="app.switchKitchenTab('fridge')"><i class="ph ph-fridge"></i> Buzdolabı Şefi</button>
+            <button type="button" class="seg-tab" data-kitchen-tab="saved" onclick="app.switchKitchenTab('saved')"><i class="ph ph-bookmark-simple"></i> Defterim</button>
+          </div>
+
+          <!-- Kitchen List Tab -->
+          <div id="kitchen-tab-list">
+            <div class="search-box" style="margin-bottom: 12px;">
+              <i class="ph ph-magnifying-glass"></i>
+              <input type="search" id="recipe-search-input" placeholder="Tarif veya malzeme ara..." oninput="app.renderRecipesList()">
+            </div>
+            <div id="recipe-category-chips" class="chip-scroll" style="margin-bottom: 14px;"></div>
+            <div id="recipes-list" class="recipes-grid"></div>
+          </div>
+
+          <!-- Fridge AI Chef Tab -->
+          <div id="kitchen-tab-fridge" class="hidden">
+            <div class="card" style="margin-bottom:16px;">
+              <h3 style="margin-bottom:6px;"><i class="ph ph-sparkle" style="color:var(--primary);"></i> Buzdolabında neler var?</h3>
+              <p class="muted" style="font-size:0.88rem; margin-bottom:12px;">Elindeki malzemeleri seç veya yaz; sana eşleşen tarifleri gösterelim ya da sıfırdan glutensiz tarif üretelim.</p>
+              <div id="pantry-chips-container" class="chip-row" style="margin-bottom:12px;"></div>
+              <div class="manual-barcode-row">
+                <input type="text" id="custom-pantry-input" class="field-input" placeholder="Başka malzeme ekle (örn: ıspanak, lor peyniri)">
+                <button type="button" class="btn-soft" onclick="app.addCustomPantryItem()"><i class="ph ph-plus"></i> Ekle</button>
+              </div>
+              <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <button type="button" class="btn-primary" onclick="app.runFridgeChef()"><i class="ph ph-magic-wand"></i> Glutensiz Tarif Üret</button>
+                <button type="button" class="btn-soft" onclick="app.clearPantrySelection()"><i class="ph ph-eraser"></i> Temizle</button>
+              </div>
+            </div>
+
+            <div id="fridge-ai-output" style="margin-bottom:18px;"></div>
+            <div id="fridge-matches-output"></div>
+          </div>
+
+          <!-- Saved / Favorites Tab -->
+          <div id="kitchen-tab-saved" class="hidden">
+            <div id="saved-recipes-container" class="recipes-grid"></div>
+          </div>
+        </section>
+
+        <!-- ==================== RECIPE DETAIL VIEW ==================== -->
+        <section id="view-recipe-detail" class="view">
+          <div id="recipe-detail-content"></div>
+        </section>
+
+        <!-- ==================== SCANNER & LAB VIEW ==================== -->
+        <section id="view-scanner" class="view">
+          <div class="segmented-tabs" role="tablist">
+            <button type="button" class="seg-tab active" data-scan-tab="barcode" onclick="app.switchScannerTab('barcode')"><i class="ph ph-barcode"></i> Barkod</button>
+            <button type="button" class="seg-tab" data-scan-tab="lab" onclick="app.switchScannerTab('lab')"><i class="ph ph-magic-wand"></i> Etiket &amp; AI Lab</button>
+            <button type="button" class="seg-tab" data-scan-tab="dict" onclick="app.switchScannerTab('dict')"><i class="ph ph-book-bookmark"></i> E-Kodu Sözlüğü</button>
+          </div>
+
+          <!-- Barcode Sub-Tab -->
+          <div id="scan-tab-barcode">
+            <div class="camera-stage">
+              <video id="camera-stream" autoplay playsinline muted></video>
+              <button type="button" id="scanner-torch-btn" class="torch-btn hidden" title="Flaş Aç/Kapat" onclick="window.scanner && window.scanner.toggleTorch()">
+                <i class="ph ph-flashlight"></i>
+              </button>
+              <div id="scanner-overlay" class="scanner-overlay">
+                <div class="scan-frame"><div class="scan-laser"></div></div>
+                <p class="scan-hint">Barkodu yeşil çerçeveye hizala</p>
+              </div>
+              <div id="scanner-fallback" class="scanner-fallback hidden">
+                <i class="ph ph-camera-slash"></i>
+                <h3>Kamera Hazır Değil</h3>
+                <p id="scanner-fallback-msg" class="muted" style="max-width:340px; font-size:0.86rem;">Fotoğraf yükleyerek veya barkod numarasını yazarak hemen sorgulayabilirsin.</p>
+                <label for="scanner-file-upload" class="btn-primary btn-sm" style="cursor:pointer;">
+                  <i class="ph ph-upload-simple"></i> Barkod Fotoğrafı Yükle
+                </label>
+                <input type="file" id="scanner-file-upload" accept="image/*" capture="environment" class="hidden" onchange="window.scanner && window.scanner.decodeFromFile(this)">
+              </div>
+            </div>
+
+            <div id="scanner-lookup-state" class="scanner-lookup-bar hidden">
+              <i class="ph ph-spinner-gap ph-spin"></i>
+              <span id="scanner-lookup-text">Open Food Facts'te aranıyor...</span>
+            </div>
+
+            <div class="manual-barcode-row">
+              <input type="text" id="manual-barcode-input" class="field-input mono" inputmode="numeric" placeholder="Barkod gir (örn: 8008698001234)">
+              <button type="button" class="btn-primary" onclick="app.submitManualBarcode()"><i class="ph ph-magnifying-glass"></i> Sorgula</button>
+            </div>
+
+            <div class="card" style="margin-bottom:16px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <strong style="font-size:0.88rem;">Hızlı Test Barkodları</strong>
+                <label for="scanner-file-upload-inline" class="section-link" style="cursor:pointer;"><i class="ph ph-image"></i> Fotoğraftan Oku</label>
+                <input type="file" id="scanner-file-upload-inline" accept="image/*" class="hidden" onchange="window.scanner && window.scanner.decodeFromFile(this)">
+              </div>
+              <div class="chip-row">
+                <button type="button" class="chip" onclick="app.quickTestBarcode('8008698001234')">✅ Schär Un</button>
+                <button type="button" class="chip" onclick="app.quickTestBarcode('8690526090012')">✅ Eti Pronot</button>
+                <button type="button" class="chip" onclick="app.quickTestBarcode('8681863001022')">✅ Karabuğday</button>
+                <button type="button" class="chip" onclick="app.quickTestBarcode('8697777777777')">⚠️ Lay's Cips</button>
+                <button type="button" class="chip" onclick="app.quickTestBarcode('8715035110106')">⛔ Soya Sosu</button>
+                <button type="button" class="chip" onclick="app.quickTestBarcode('8690504012345')">⛔ Pötibör</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3 style="font-size:0.98rem; margin-bottom:10px;"><i class="ph ph-clock-counter-clockwise"></i> Son Taramalarım</h3>
+              <div id="scan-history-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+            </div>
+          </div>
+
+          <!-- Label & AI Lab Sub-Tab -->
+          <div id="scan-tab-lab" class="hidden">
+            <div class="card" style="margin-bottom:16px;">
+              <h3 style="margin-bottom:4px;"><i class="ph ph-scan-smiley" style="color:var(--primary);"></i> İçindekiler &amp; AI Risk Röntgeni</h3>
+              <p class="muted" style="font-size:0.86rem; margin-bottom:12px;">Ambalaj fotoğrafı yükle (Gemini Vision veya çevrimdışı OCR) ya da içindekiler metnini yapıştır. Karabuğday ve glutensiz nişastalar yanlış alarm vermez!</p>
+
+              <label for="lab-image-upload" class="upload-dropzone">
+                <i class="ph ph-camera"></i>
+                <strong>İçindekiler Fotoğrafı Çek veya Seç</strong>
+                <small class="muted" id="lab-engine-hint">Kural motoru + Gemini / Tesseract OCR destekli</small>
+                <input type="file" id="lab-image-upload" accept="image/*" capture="environment" class="hidden" onchange="app.analyzeLabelImage(this)">
+              </label>
+
+              <div class="field-group">
+                <label class="field-label" for="lab-text-input">veya İçindekiler Metnini Yapıştır</label>
+                <textarea id="lab-text-input" class="field-textarea" placeholder="Örn: Karabuğday unu, mısır nişastası, zeytinyağı, tuz, E415..."></textarea>
+              </div>
+
+              <button type="button" class="btn-primary btn-full" onclick="app.analyzeLabelText()">
+                <i class="ph ph-magnifying-glass"></i> Röntgen Analizini Başlat (+15 XP)
+              </button>
+
+              <div style="margin-top:14px;">
+                <span class="field-label">Tek Tık Örnek Etiketlerle Dene</span>
+                <div id="sample-labels-row" class="chip-row"></div>
+              </div>
+            </div>
+
+            <div id="lab-loading-box" class="card hidden" style="text-align:center; padding:26px;">
+              <i class="ph ph-spinner-gap ph-spin" style="font-size:2rem; color:var(--primary);"></i>
+              <p id="lab-loading-text" style="margin-top:10px; font-weight:600;">Etiket analiz ediliyor...</p>
+            </div>
+
+            <div id="lab-result-container"></div>
+          </div>
+
+          <!-- Dictionary Sub-Tab -->
+          <div id="scan-tab-dict" class="hidden">
+            <div class="search-box" style="margin-bottom:12px;">
+              <i class="ph ph-magnifying-glass"></i>
+              <input type="search" id="dict-search-input" placeholder="İçerik veya E-kodu ara (örn: E415, malt, karabuğday, E150d)..." oninput="app.renderDictionary()">
+            </div>
+            <div id="dict-filter-chips" class="chip-scroll" style="margin-bottom:14px;">
+              <button type="button" class="chip active" data-dict-level="all" onclick="app.setDictFilter('all')">Tümü</button>
+              <button type="button" class="chip" data-dict-level="danger" onclick="app.setDictFilter('danger')">⛔ Kesin Gluten</button>
+              <button type="button" class="chip" data-dict-level="warning" onclick="app.setDictFilter('warning')">⚠️ Gizli Risk</button>
+              <button type="button" class="chip" data-dict-level="safe" onclick="app.setDictFilter('safe')">✅ Güvenli</button>
+            </div>
+            <div id="dict-results-grid" class="dict-grid"></div>
+          </div>
+        </section>
+
+        <!-- ==================== MAP & PLACES VIEW ==================== -->
+        <section id="view-map" class="view">
+          <div class="map-toolbar">
+            <div style="display:flex; gap:8px; align-items:center;">
+              <div class="search-box" style="flex:1;">
                 <i class="ph ph-magnifying-glass"></i>
-                <input type="text" placeholder="Ürün veya marka ara...">
+                <input type="search" id="place-search-input" placeholder="Mekan veya semt ara..." oninput="app.renderPlacesView()">
+              </div>
+              <button type="button" class="btn-soft" id="map-mode-toggle" onclick="app.toggleMapListMode()">
+                <i class="ph ph-list"></i> Liste
+              </button>
             </div>
+            <div id="city-filter-chips" class="chip-scroll"></div>
+            <div id="safety-filter-chips" class="chip-scroll">
+              <button type="button" class="chip active" data-place-filter="all" onclick="app.setPlaceFilter('all')">Tümü</button>
+              <button type="button" class="chip" data-place-filter="100gf" onclick="app.setPlaceFilter('100gf')">%100 Glutensiz</button>
+              <button type="button" class="chip" data-place-filter="fryer" onclick="app.setPlaceFilter('fryer')">Ayrı Fritöz</button>
+              <button type="button" class="chip" data-place-filter="fav" onclick="app.setPlaceFilter('fav')">Favoriler</button>
+            </div>
+          </div>
 
-            <!-- Fırsatlar (FOMO) -->
-            <div class="section-title" style="margin-bottom: 10px;">
-                <h2 style="display: flex; align-items: center; gap: 5px;"><i class="ph ph-fire" style="color: var(--danger);"></i> Flaş Fırsatlar</h2>
-            </div>
-            <div id="deals-container" style="display: flex; overflow-x: auto; gap: 15px; padding-bottom: 15px; margin-bottom: 10px; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch;">
-                <!-- Populated by JS -->
-            </div>
-
-            <div class="section-title">
-                <h2>Yakındaki Güvenli Mekanlar</h2>
-                <a href="#">Tümü</a>
-            </div>
-            <div class="places-scroll" id="places-container">
-                <!-- Populated by JS -->
-            </div>
-
-            <div class="section-title">
-                <h2>Günlük Beslenme Planım</h2>
-            </div>
-            <div id="meal-plan-controls" style="text-align: center; margin-bottom: 15px;">
-                <button class="btn-primary" onclick="app.generateMealPlan()" style="padding: 10px 20px; font-size: 0.9rem;">
-                    <i class="ph ph-magic-wand"></i> Planımı Oluştur
-                </button>
-            </div>
-            <div id="daily-recipe-container" style="display: flex; flex-direction: column; gap: 15px;">
-                <!-- Populated by JS -->
-            </div>
-        </div>
-
-        <!-- Recipes View -->
-        <div id="view-recipes" class="view hidden-view" style="padding: 20px;">
-            <div class="search-bar">
-                <i class="ph ph-magnifying-glass"></i>
-                <input type="text" placeholder="Tarif ara...">
-            </div>
-            <div class="section-title">
-                <h2>Tüm Tarifler</h2>
-            </div>
-            <div id="recipes-list" style="display: flex; flex-direction: column; gap: 15px;">
-                <!-- Populated by JS -->
-            </div>
-        </div>
-
-        <!-- Recipe Detail View -->
-        <div id="view-recipe-detail" class="view hidden-view">
-            <div id="recipe-detail-content">
-                <!-- Populated by JS -->
-            </div>
-        </div>
-
-        <!-- Scanner View -->
-        <div id="view-scanner" class="view hidden-view">
-            <div class="camera-container" id="camera-container">
-                <div class="scanner-overlay" id="scanner-overlay">
-                    <div class="scan-area"></div>
-                    <p class="scan-text">Barkodu alana yerleştirin</p>
-                </div>
-                <video id="camera-stream" autoplay playsinline></video>
-                
-                <div id="scanner-fallback" class="hidden" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg-color); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; text-align: center; z-index: 10;">
-                    <i class="ph ph-camera-slash" style="font-size: 4rem; color: var(--text-muted); margin-bottom: 15px;"></i>
-                    <h3 style="margin-bottom: 10px;">Kameraya Erişilemiyor</h3>
-                    <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 20px;">Güvenlik nedeniyle kamera açılamadı. Barkod okutmak için galerinizden veya kameradan bir fotoğraf seçebilirsiniz.</p>
-                    <label for="scanner-file-upload" class="btn-primary" style="display: inline-block; cursor: pointer; padding: 12px 20px;">
-                        <i class="ph ph-upload-simple"></i> Barkod Fotoğrafı Seç
-                    </label>
-                    <input type="file" id="scanner-file-upload" accept="image/*" capture="environment" style="display: none;" onchange="if(window.scanner) window.scanner.decodeFromFile(this)">
-                </div>
-            </div>
-
-            <!-- Result Overlay -->
-            <div id="scan-result" class="result-overlay hidden">
-                <div class="result-card">
-                    <div class="result-icon"></div>
-                    <h2 class="result-title">Sonuç Yükleniyor...</h2>
-                    <p class="result-desc"></p>
-                    <button class="btn-primary" onclick="app.closeScannerResult()">Tekrar Okut</button>
-                </div>
-            </div>
-        </div>
-
-        <!-- Map View -->
-        <div id="view-map" class="view hidden-view" style="position: relative; padding: 0; height: calc(100vh - 130px);">
-            <div id="map-container" style="width: 100%; height: 100%;"></div>
-            
-            <button onclick="document.getElementById('add-venue-modal').classList.remove('hidden')" style="position: absolute; bottom: 20px; right: 20px; z-index: 1000; width: 60px; height: 60px; border-radius: 50%; background: var(--primary); color: white; border: none; font-size: 2rem; box-shadow: var(--shadow-lg); cursor: pointer; display: flex; align-items: center; justify-content: center;">
+          <div id="map-stage-wrap" class="map-stage">
+            <div id="map-container"></div>
+            <div class="map-fab-stack">
+              <button type="button" class="map-fab secondary" title="Konumumu Bul" onclick="app.locateUserOnMap()">
+                <i class="ph ph-crosshair"></i>
+              </button>
+              <button type="button" class="map-fab" title="Yeni Mekan Öner" onclick="app.openAddVenueModal()">
                 <i class="ph ph-plus"></i>
-            </button>
-        </div>
+              </button>
+            </div>
+          </div>
 
-        <!-- Add Venue Modal -->
-        <div id="add-venue-modal" class="result-overlay hidden" style="z-index: 2000;">
-            <div class="result-card" style="text-align: left;">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-                    <h3 style="margin: 0; font-size: 1.2rem;">Yeni Mekan Ekle</h3>
-                    <i class="ph ph-x" onclick="document.getElementById('add-venue-modal').classList.add('hidden')" style="font-size: 1.5rem; cursor: pointer;"></i>
+          <div id="places-list-wrap" class="places-grid hidden" style="margin-top:14px;"></div>
+        </section>
+
+        <!-- ==================== PROFILE & HEALTH VIEW ==================== -->
+        <section id="view-profile" class="view">
+          <div class="profile-grid" style="margin-bottom:16px;">
+            <div class="streak-card">
+              <div>
+                <small style="font-weight:700; text-transform:uppercase; letter-spacing:0.06em;">Sağlık Serisi</small>
+                <div class="streak-num"><span id="streak-count">0</span> <span style="font-size:1.1rem;">Gün</span></div>
+                <small>Her gün durumunu kaydet, zinciri koru!</small>
+              </div>
+              <i class="ph ph-fire-fill" style="font-size:3.2rem; color:#EA580C;"></i>
+            </div>
+
+            <div class="card">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div>
+                  <h3 id="profile-display-name">Süper Çölyaklı</h3>
+                  <small class="muted" id="profile-level-desc">Seviye 1 • Yeni Başlayan</small>
                 </div>
-                <input type="text" id="venue-name" placeholder="Mekan Adı" style="width: 100%; padding: 10px; margin-bottom: 15px; border: 1px solid var(--border-color); border-radius: var(--radius-md);">
-                <select id="venue-type" style="width: 100%; padding: 10px; margin-bottom: 15px; border: 1px solid var(--border-color); border-radius: var(--radius-md);">
-                    <option value="100% GF">100% Glutensiz</option>
-                    <option value="Seçenek Sunar">Glutensiz Seçenek Sunar</option>
-                    <option value="Kafe & Fırın">Kafe / Fırın</option>
+                <span class="status-pill safe mono" id="profile-points-pill">50 XP</span>
+              </div>
+              <div class="xp-bar-track"><div id="profile-xp-fill" class="xp-bar-fill" style="width:15%;"></div></div>
+              <div style="display:flex; justify-content:space-between; font-size:0.76rem; color:var(--ink-muted); margin-top:6px;">
+                <span id="profile-xp-meta">0 / 100 XP</span>
+                <span id="profile-pro-status">Standart Üye</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Badges -->
+          <div class="section-head">
+            <h3><i class="ph ph-medal" style="color:var(--warning);"></i> Rozet Koleksiyonu</h3>
+            <span class="muted" id="badges-progress-text" style="font-size:0.82rem;">1 / 8</span>
+          </div>
+          <div id="badges-grid" class="badges-grid"></div>
+
+          <!-- Symptom Tracker & 14-day SVG Chart -->
+          <div class="section-head">
+            <h3><i class="ph ph-heartbeat" style="color:var(--primary);"></i> Semptom &amp; Sağlık Günlüğü</h3>
+          </div>
+          <div class="card" style="margin-bottom:16px;">
+            <p class="muted" style="font-size:0.85rem; margin-bottom:10px;">Bugün nasıl hissediyorsun?</p>
+            <div id="symptom-mood-row" class="mood-row">
+              <button type="button" class="mood-btn active" data-mood="Harika" data-severity="1" data-color="#0D7A5F" onclick="app.selectMood(this)"><i class="ph ph-smiley"></i>Harika</button>
+              <button type="button" class="mood-btn" data-mood="İyi" data-severity="2" data-color="#059669" onclick="app.selectMood(this)"><i class="ph ph-smiley-wink"></i>İyi</button>
+              <button type="button" class="mood-btn" data-mood="Yorgun" data-severity="3" data-color="#2563EB" onclick="app.selectMood(this)"><i class="ph ph-smiley-blank"></i>Yorgun</button>
+              <button type="button" class="mood-btn" data-mood="Şişkinlik" data-severity="4" data-color="#D97706" onclick="app.selectMood(this)"><i class="ph ph-smiley-meh"></i>Şişkinlik</button>
+              <button type="button" class="mood-btn" data-mood="Kaçak" data-severity="5" data-color="#DC2626" onclick="app.selectMood(this)"><i class="ph ph-smiley-sad"></i>Kaçak</button>
+            </div>
+            <div class="field-row">
+              <div class="field-group">
+                <label class="field-label" for="symptom-trigger">Olası Tetikleyici</label>
+                <select id="symptom-trigger" class="field-select">
+                  <option value="">Belirtilmedi</option>
+                  <option value="Dışarıda Yemek">Dışarıda Yemek</option>
+                  <option value="Paketli Ürün">Paketli Ürün</option>
+                  <option value="Evde Çapraz Bulaş">Evde Çapraz Bulaş</option>
+                  <option value="Laktoz / Süt">Laktoz / Süt</option>
+                  <option value="Stres / Uyku">Stres / Uyku</option>
                 </select>
-                <button class="btn-primary" onclick="app.addVenue()">Mekanı Öner (+20 Puan)</button>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="symptom-note">Kısa Not</label>
+                <input type="text" id="symptom-note" class="field-input" placeholder="Örn: Öğle sonrası hafif şişkinlik">
+              </div>
             </div>
+            <button type="button" class="btn-primary btn-full no-print" onclick="app.saveSymptomEntry()">
+              <i class="ph ph-check"></i> Günlüğe Kaydet (+5 XP)
+            </button>
+
+            <div class="chart-box">
+              <div style="display:flex; justify-content:space-between; font-size:0.78rem; margin-bottom:6px;">
+                <strong>Son 14 Gün Sağlık Trendi</strong>
+                <span class="muted">Yüksek = Daha İyi</span>
+              </div>
+              <div id="symptom-trend-chart"></div>
+            </div>
+
+            <div id="emergency-protocol-card" class="hidden" style="background:var(--danger-soft); border:1px solid rgba(220,38,38,0.3); border-radius:14px; padding:14px; margin-bottom:12px;">
+              <h4 style="color:var(--danger-ink); margin-bottom:6px;"><i class="ph ph-first-aid"></i> Gluten Kaçağı Acil Toparlanma Rehberi</h4>
+              <ul style="padding-left:18px; font-size:0.84rem; color:var(--danger-ink); line-height:1.6;">
+                <li>İlk 24 saatte bol su, papatya veya zencefil çayı tüket.</li>
+                <li>Basit ve hafif beslen: haşlanmış pirinç, patates, muz, kemik suyu.</li>
+                <li>Kafein, acı baharat, süt ve ağır yağlı yiyeceklerden geçici olarak uzak dur.</li>
+                <li>Şiddetli kusma, yüksek ateş veya nefes darlığında mutlaka doktora başvur.</li>
+              </ul>
+            </div>
+
+            <div id="symptom-logs" style="display:flex; flex-direction:column; gap:8px;"></div>
+          </div>
+
+          <!-- Blood Lab Tracker -->
+          <div class="section-head">
+            <h3><i class="ph ph-test-tube" style="color:var(--info);"></i> Kan &amp; Antikor Takibi</h3>
+            <div class="no-print" style="display:flex; gap:8px;">
+              <button type="button" class="btn-soft btn-sm" onclick="app.loadSampleLabData()">Örnek Veri</button>
+              <button type="button" class="btn-primary btn-sm" onclick="app.printDoctorReport()"><i class="ph ph-printer"></i> Rapor Yazdır</button>
+            </div>
+          </div>
+          <div class="card" style="margin-bottom:16px;">
+            <div class="field-row no-print">
+              <div class="field-group"><label class="field-label" for="lab-date">Tarih</label><input type="date" id="lab-date" class="field-input"></div>
+              <div class="field-group"><label class="field-label" for="lab-ttg">Anti-tTG IgA (U/mL)</label><input type="number" step="0.1" id="lab-ttg" class="field-input mono" placeholder="Örn: 8.5"></div>
+            </div>
+            <div class="field-row no-print" style="grid-template-columns:1fr 1fr 1fr;">
+              <div class="field-group"><label class="field-label" for="lab-ferritin">Ferritin</label><input type="number" step="0.1" id="lab-ferritin" class="field-input mono" placeholder="45"></div>
+              <div class="field-group"><label class="field-label" for="lab-b12">B12</label><input type="number" step="1" id="lab-b12" class="field-input mono" placeholder="380"></div>
+              <div class="field-group"><label class="field-label" for="lab-vitd">D Vitamini</label><input type="number" step="0.1" id="lab-vitd" class="field-input mono" placeholder="32"></div>
+            </div>
+            <button type="button" class="btn-outline btn-full no-print" onclick="app.addLabResult()">
+              <i class="ph ph-plus-circle"></i> Tahlil Sonucu Ekle
+            </button>
+
+            <div class="chart-box">
+              <div style="display:flex; justify-content:space-between; font-size:0.78rem; margin-bottom:6px;">
+                <strong>Anti-tTG IgA Eğrisi</strong>
+                <span class="muted">Normal referans: &lt; 10 U/mL</span>
+              </div>
+              <div id="lab-trend-chart"></div>
+            </div>
+
+            <div style="overflow-x:auto;">
+              <table class="lab-table">
+                <thead><tr><th>Tarih</th><th>Anti-tTG</th><th>Ferritin</th><th>B12</th><th>Vit D</th><th class="no-print"></th></tr></thead>
+                <tbody id="lab-results-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Settings -->
+          <div class="section-head no-print">
+            <h3><i class="ph ph-gear" style="color:var(--ink-muted);"></i> Ayarlar &amp; Veri Yönetimi</h3>
+          </div>
+          <div class="card no-print">
+            <div class="field-row">
+              <div class="field-group">
+                <label class="field-label" for="settings-name">Ad / Takma Ad</label>
+                <input type="text" id="settings-name" class="field-input">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="settings-profile">Hassasiyet Profili</label>
+                <select id="settings-profile" class="field-select">
+                  <option value="colyak">Çölyak Hastası</option>
+                  <option value="hassasiyet">Gluten Hassasiyeti</option>
+                  <option value="saglikli">Sağlıklı Yaşam</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label">Ek Alerjenlerim</label>
+              <div id="settings-allergens-row" class="chip-row"></div>
+            </div>
+
+            <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px;">
+              <button type="button" class="btn-primary" onclick="app.saveProfileSettings()"><i class="ph ph-floppy-disk"></i> Profili Kaydet</button>
+              <button type="button" class="btn-soft" id="sound-toggle-btn" onclick="app.toggleSound()"><i class="ph ph-speaker-high"></i> Sesler: Açık</button>
+              <button type="button" class="btn-soft" onclick="app.toggleTheme()"><i class="ph ph-moon"></i> Tema Değiştir</button>
+            </div>
+
+            <hr style="border:none; border-top:1px solid var(--border); margin:16px 0;">
+
+            <div class="field-group">
+              <label class="field-label" for="gemini-api-key">Google Gemini API Anahtarı (İsteğe Bağlı — Vision Etiket &amp; AI Şef)</label>
+              <div class="manual-barcode-row" style="margin-bottom:8px;">
+                <input type="password" id="gemini-api-key" class="field-input mono" placeholder="AIzaSy...">
+                <button type="button" class="btn-soft" onclick="app.saveGeminiKey()">Kaydet</button>
+                <button type="button" class="btn-outline" onclick="app.testGeminiKey()">Test</button>
+              </div>
+              <small class="muted">Anahtarın yalnızca tarayıcında (localStorage) saklanır. <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener" style="color:var(--primary); font-weight:600;">Ücretsiz anahtar al ↗</a></small>
+            </div>
+
+            <hr style="border:none; border-top:1px solid var(--border); margin:16px 0;">
+
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button type="button" class="btn-soft" onclick="app.exportBackup()"><i class="ph ph-download-simple"></i> Yedeği İndir (JSON)</button>
+              <label for="import-backup-input" class="btn-soft" style="cursor:pointer;"><i class="ph ph-upload-simple"></i> Yedek Yükle</label>
+              <input type="file" id="import-backup-input" accept="application/json" class="hidden" onchange="app.importBackup(this)">
+              <button type="button" class="btn-danger" onclick="app.confirmResetAll()"><i class="ph ph-trash"></i> Tüm Verileri Sıfırla</button>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Dock -->
+    <nav class="bottom-nav" aria-label="Alt Menü">
+      <button type="button" class="nav-item active" data-nav="home" onclick="app.navigate('home')"><i class="ph ph-house"></i><span>Ana Sayfa</span></button>
+      <button type="button" class="nav-item" data-nav="recipes" onclick="app.navigate('recipes')"><i class="ph ph-cooking-pot"></i><span>Mutfak</span></button>
+      <div class="scan-fab-wrap">
+        <button type="button" class="scan-fab" title="Tara &amp; Analiz" aria-label="Tara ve Analiz" onclick="app.navigate('scanner', 'barcode')"><i class="ph ph-scan"></i></button>
+      </div>
+      <button type="button" class="nav-item" data-nav="map" onclick="app.navigate('map')"><i class="ph ph-map-pin"></i><span>Mekanlar</span></button>
+      <button type="button" class="nav-item" data-nav="profile" onclick="app.navigate('profile')"><i class="ph ph-heartbeat"></i><span>Sağlık</span></button>
+    </nav>
+  </div>
+
+  <!-- ======================= MODALS & OVERLAYS ======================= -->
+
+  <!-- Scan Result Modal -->
+  <div id="scan-result-modal" class="modal-backdrop hidden" onclick="app.backdropClose(event, 'scan-result-modal')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>Tarama Sonucu</h3>
+        <button type="button" class="icon-btn" onclick="app.closeModal('scan-result-modal')"><i class="ph ph-x"></i></button>
+      </div>
+      <div id="scan-result-body"></div>
+    </div>
+  </div>
+
+  <!-- Add Unknown Product Modal -->
+  <div id="add-product-modal" class="modal-backdrop hidden" onclick="app.backdropClose(event, 'add-product-modal')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>Yeni Ürün Ekle</h3>
+        <button type="button" class="icon-btn" onclick="app.closeModal('add-product-modal')"><i class="ph ph-x"></i></button>
+      </div>
+      <p class="muted" style="font-size:0.86rem; margin-bottom:12px;">Barkod <strong class="mono" id="unknown-barcode-label"></strong> sistemde bulunamadı. Ekleyerek +20 XP kazan!</p>
+      <div class="field-group"><label class="field-label" for="new-product-name">Ürün Adı</label><input type="text" id="new-product-name" class="field-input" placeholder="Örn: Glutensiz Pirinç Patlağı"></div>
+      <div class="field-group"><label class="field-label" for="new-product-brand">Marka</label><input type="text" id="new-product-brand" class="field-input" placeholder="Örn: Wefood"></div>
+      <div class="field-group"><label class="field-label" for="new-product-ingredients">İçindekiler (Otomatik risk analizi yapılır)</label><textarea id="new-product-ingredients" class="field-textarea" placeholder="Ambalajdaki içindekiler listesini yaz..."></textarea></div>
+      <button type="button" class="btn-primary btn-full" onclick="app.submitNewProduct()"><i class="ph ph-plus-circle"></i> Ürünü Analiz Et &amp; Kaydet (+20 XP)</button>
+    </div>
+  </div>
+
+  <!-- Place Detail Modal -->
+  <div id="place-detail-modal" class="modal-backdrop hidden" onclick="app.backdropClose(event, 'place-detail-modal')">
+    <div class="modal-sheet wide">
+      <div class="modal-head">
+        <h3 id="place-detail-title">Mekan Detayı</h3>
+        <button type="button" class="icon-btn" onclick="app.closeModal('place-detail-modal')"><i class="ph ph-x"></i></button>
+      </div>
+      <div id="place-detail-body"></div>
+    </div>
+  </div>
+
+  <!-- Rate Venue Modal -->
+  <div id="rate-venue-modal" class="modal-backdrop hidden" onclick="app.backdropClose(event, 'rate-venue-modal')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="rate-venue-title">Mekanı Değerlendir</h3>
+        <button type="button" class="icon-btn" onclick="app.closeModal('rate-venue-modal')"><i class="ph ph-x"></i></button>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Puanın</label>
+        <div id="rate-stars-row" class="chip-row">
+          <button type="button" class="chip" data-star="1" onclick="app.setRatingStar(1)">1 ⭐</button>
+          <button type="button" class="chip" data-star="2" onclick="app.setRatingStar(2)">2 ⭐</button>
+          <button type="button" class="chip" data-star="3" onclick="app.setRatingStar(3)">3 ⭐</button>
+          <button type="button" class="chip" data-star="4" onclick="app.setRatingStar(4)">4 ⭐</button>
+          <button type="button" class="chip active" data-star="5" onclick="app.setRatingStar(5)">5 ⭐</button>
         </div>
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="rate-safety-select">Çapraz Bulaş Güvenliği</label>
+        <select id="rate-safety-select" class="field-select">
+          <option value="safe">Kesinlikle Güvenli (%100 GF / Sıfır Sorun)</option>
+          <option value="warning">Dikkat — Ortak Mutfak / Risk Var</option>
+          <option value="danger">Güvenli Değil — Gluten Kaçağı Oldu</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="rate-review-text">Yorumun</label>
+        <textarea id="rate-review-text" class="field-textarea" placeholder="Ayrı fritöz, personel bilgisi, lezzet hakkında yaz..."></textarea>
+      </div>
+      <button type="button" class="btn-primary btn-full" onclick="app.submitVenueRating()">Yorumu Gönder (+10 XP)</button>
+    </div>
+  </div>
 
-        <!-- Profile View -->
-        <div id="view-profile" class="view hidden-view" style="padding: 20px;">
-            
-            <!-- Streak UI -->
-            <div style="background: linear-gradient(135deg, #FFF7ED 0%, #FFEDD5 100%); padding: 20px; border-radius: var(--radius-md); text-align: center; box-shadow: var(--shadow-sm); margin-bottom: 25px; border: 2px solid #FDBA74; position: relative; overflow: hidden;">
-                <div style="position: absolute; top: -10px; right: -10px; opacity: 0.1;"><i class="ph ph-fire" style="font-size: 8rem; color: #EA580C;"></i></div>
-                <h2 style="color: #EA580C; margin-bottom: 5px; font-size: 1.2rem; display: flex; align-items: center; justify-content: center; gap: 5px;">
-                    <i class="ph ph-fire"></i> Sağlık Serisi
-                </h2>
-                <div style="font-size: 3rem; font-weight: 800; color: #C2410C; line-height: 1;"><span id="streak-count">0</span><span style="font-size: 1.5rem; color: #EA580C;"> Gün</span></div>
-                <p style="color: #9A3412; font-size: 0.85rem; margin-top: 5px; font-weight: 500;">Zinciri kırmamak için bugün de durumunu gir!</p>
-            </div>
-
-            <div class="section-title">
-                <h2>Profilim & Başarılar</h2>
-            </div>
-            <div style="background: var(--card-bg); padding: 20px; border-radius: var(--radius-md); text-align: center; box-shadow: var(--shadow-sm); margin-bottom: 20px;">
-                <div style="width: 80px; height: 80px; background: var(--primary-light); border-radius: 50%; margin: 0 auto 15px auto; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; color: var(--primary-dark);">
-                    <i class="ph ph-user"></i>
-                </div>
-                <h3 style="margin-bottom: 5px;">Süper Çölyaklı</h3>
-                <p style="color: var(--text-muted);">Toplam Puan: <strong style="color: var(--primary);">125</strong></p>
-            </div>
-            
-            <div class="section-title">
-                <h3>Kazanılan Rozetler</h3>
-            </div>
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
-                <div style="background: var(--card-bg); padding: 15px; border-radius: var(--radius-md); text-align: center; box-shadow: var(--shadow-sm); border: 2px solid var(--primary);">
-                    <i class="ph ph-medal" style="font-size: 2rem; color: var(--warning); margin-bottom: 5px;"></i>
-                    <p style="font-weight: bold; font-size: 0.9rem;">Mekan Dedektifi</p>
-                    <p style="font-size: 0.75rem; color: var(--text-muted);">5 Mekan Değerlendirdin</p>
-                </div>
-                <div style="background: var(--card-bg); padding: 15px; border-radius: var(--radius-md); text-align: center; box-shadow: var(--shadow-sm);">
-                    <i class="ph ph-scan" style="font-size: 2rem; color: var(--primary); margin-bottom: 5px;"></i>
-                    <p style="font-weight: bold; font-size: 0.9rem;">Bilinçli Tüketici</p>
-                    <p style="font-size: 0.75rem; color: var(--text-muted);">10 Barkod Okuttun</p>
-                </div>
-            </div>
-
-            <div class="section-title" style="margin-top: 30px;">
-                <h3>Semptom ve Sağlık Günlüğü</h3>
-            </div>
-            <div style="background: var(--card-bg); padding: 20px; border-radius: var(--radius-md); box-shadow: var(--shadow-sm); margin-bottom: 20px;">
-                <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 15px; text-align: center;">Diyetini ve vücudunun tepkilerini takip et.</p>
-                <div style="display: flex; gap: 10px; justify-content: center; margin-bottom: 15px;">
-                    <button onclick="app.saveSymptomLog('Harika', 'var(--primary)')" style="flex: 1; padding: 10px; background: var(--primary-light); color: var(--primary-dark); border: none; border-radius: var(--radius-md); cursor: pointer; font-weight: bold;"><i class="ph ph-smiley" style="font-size: 1.2rem; display: block; margin-bottom: 5px;"></i> Harika</button>
-                    <button onclick="app.saveSymptomLog('Şişkinlik', 'var(--warning)')" style="flex: 1; padding: 10px; background: #FEF3C7; color: #B45309; border: none; border-radius: var(--radius-md); cursor: pointer; font-weight: bold;"><i class="ph ph-smiley-meh" style="font-size: 1.2rem; display: block; margin-bottom: 5px;"></i> Şişkinlik</button>
-                    <button onclick="app.saveSymptomLog('Kaçak', 'var(--danger)')" style="flex: 1; padding: 10px; background: #FEE2E2; color: #B91C1C; border: none; border-radius: var(--radius-md); cursor: pointer; font-weight: bold;"><i class="ph ph-smiley-sad" style="font-size: 1.2rem; display: block; margin-bottom: 5px;"></i> Gluten Kaçağı</button>
-                </div>
-                <div id="symptom-logs" style="display: flex; flex-direction: column; gap: 10px;">
-                    <!-- Logs will appear here -->
-                </div>
-            </div>
-
-            <!-- Settings / Gemini API -->
-            <div class="section-title" style="margin-top: 30px;">
-                <h3>Ayarlar & AI Entegrasyonu</h3>
-            </div>
-            <div style="background: var(--card-bg); padding: 20px; border-radius: var(--radius-md); box-shadow: var(--shadow-sm); margin-bottom: 20px;">
-                <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 15px;">Gerçek AI analizleri için Google Gemini API anahtarınızı girin.</p>
-                <input type="password" id="gemini-api-key" placeholder="AIzaSy..." style="width: 100%; padding: 12px; margin-bottom: 10px; border: 1px solid var(--border-color); border-radius: var(--radius-md); font-family: inherit;">
-                <button class="btn-primary" onclick="app.saveGeminiKey()" style="width: 100%; padding: 10px;">API Anahtarını Kaydet</button>
-                <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 10px; text-align: center;"><a href="https://aistudio.google.com/app/apikey" target="_blank" style="color: var(--primary);">Ücretsiz API Anahtarı Al</a></p>
-            </div>
+  <!-- Add Venue Modal -->
+  <div id="add-venue-modal" class="modal-backdrop hidden" onclick="app.backdropClose(event, 'add-venue-modal')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>Yeni Mekan Öner</h3>
+        <button type="button" class="icon-btn" onclick="app.closeModal('add-venue-modal')"><i class="ph ph-x"></i></button>
+      </div>
+      <div class="field-group"><label class="field-label" for="venue-name">Mekan Adı</label><input type="text" id="venue-name" class="field-input" placeholder="Örn: Moda Glutensiz Pasta Evi"></div>
+      <div class="field-row">
+        <div class="field-group">
+          <label class="field-label" for="venue-city">Şehir</label>
+          <select id="venue-city" class="field-select">
+            <option value="İstanbul">İstanbul</option>
+            <option value="Ankara">Ankara</option>
+            <option value="İzmir">İzmir</option>
+            <option value="Antalya">Antalya</option>
+            <option value="Bursa">Bursa</option>
+            <option value="Diğer">Diğer</option>
+          </select>
         </div>
-
-        <!-- Premium Modal -->
-        <div id="premium-modal" class="result-overlay hidden" style="z-index: 3000;">
-            <div class="result-card" style="text-align: center; background: linear-gradient(to bottom, #FFFFFF, #F3F4F6);">
-                <div style="display: flex; justify-content: flex-end; margin-bottom: 10px;">
-                    <i class="ph ph-x" onclick="app.closePremiumModal()" style="font-size: 1.5rem; cursor: pointer; color: var(--text-muted);"></i>
-                </div>
-                <i class="ph ph-crown" style="font-size: 4rem; color: #F59E0B; margin-bottom: 15px;"></i>
-                <h2 style="margin-bottom: 10px; color: var(--primary-dark);">GlutenSıfır Premium</h2>
-                <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 20px;">Gizli fırsatları, indirimleri ve çok daha fazlasını görmek için Premium'a geçin.</p>
-                
-                <ul style="text-align: left; list-style: none; padding: 0; margin-bottom: 25px; font-size: 0.9rem; color: var(--text-main);">
-                    <li style="margin-bottom: 10px;"><i class="ph ph-check-circle" style="color: var(--primary);"></i> Erken İndirim Bildirimleri</li>
-                    <li style="margin-bottom: 10px;"><i class="ph ph-check-circle" style="color: var(--primary);"></i> Özel Çölyak Dostu Restoran Kuponları</li>
-                    <li style="margin-bottom: 10px;"><i class="ph ph-check-circle" style="color: var(--primary);"></i> Gelişmiş Kan Değeri Takibi</li>
-                </ul>
-                
-                <button class="btn-primary" onclick="app.subscribePremium()" style="width: 100%; font-size: 1.1rem; padding: 12px; background: linear-gradient(90deg, #F59E0B 0%, #D97706 100%); box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4);">
-                    Ayda Sadece 29 TL
-                </button>
-            </div>
+        <div class="field-group">
+          <label class="field-label" for="venue-type">Mekan Tipi</label>
+          <select id="venue-type" class="field-select">
+            <option value="100% GF">%100 Glutensiz</option>
+            <option value="Ayrı Hazırlık">Ayrı Hazırlık Alanı</option>
+            <option value="Seçenek Sunar">Glutensiz Seçenek Sunar</option>
+          </select>
         </div>
-
-        <!-- Add Unknown Product Modal -->
-        <div id="add-product-modal" class="result-overlay hidden" style="z-index: 2500;">
-            <div class="result-card" style="text-align: left;">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-                    <h3 style="margin: 0; font-size: 1.2rem; color: var(--primary-dark);">Yeni Ürün Ekle</h3>
-                    <i class="ph ph-x" onclick="document.getElementById('add-product-modal').classList.add('hidden')" style="font-size: 1.5rem; cursor: pointer;"></i>
-                </div>
-                <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 15px;">Bu barkod sistemde yok. Topluluğa katkıda bulunmak için ürünü ekle!</p>
-                
-                <input type="text" id="new-product-name" placeholder="Ürün Adı" style="width: 100%; padding: 12px; margin-bottom: 10px; border: 1px solid var(--border-color); border-radius: var(--radius-md); font-family: inherit;">
-                <input type="text" id="new-product-brand" placeholder="Markası" style="width: 100%; padding: 12px; margin-bottom: 10px; border: 1px solid var(--border-color); border-radius: var(--radius-md); font-family: inherit;">
-                <textarea id="new-product-ingredients" placeholder="İçindekiler listesini yazın..." style="width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid var(--border-color); border-radius: var(--radius-md); font-family: inherit; resize: vertical; min-height: 80px;"></textarea>
-                
-                <button class="btn-outline" onclick="document.getElementById('ai-analysis-modal').classList.remove('hidden');" style="width: 100%; padding: 12px; margin-bottom: 10px; display: flex; justify-content: center; align-items: center; gap: 8px; border-color: var(--primary); color: var(--primary); font-weight: bold;">
-                    <i class="ph ph-magic-wand" style="font-size: 1.2rem;"></i> Yapay Zeka İle Analiz Et
-                </button>
-
-                <button class="btn-primary" onclick="app.submitNewProduct()" style="width: 100%; padding: 12px; display: flex; justify-content: center; gap: 8px;">
-                    <i class="ph ph-plus-circle"></i> Ürünü Sisteme Ekle
-                </button>
-            </div>
+      </div>
+      <div class="field-group"><label class="field-label" for="venue-district">Semt / İlçe</label><input type="text" id="venue-district" class="field-input" placeholder="Örn: Kadıköy / Moda"></div>
+      <div class="field-group">
+        <label class="field-label">Güvenlik Özellikleri</label>
+        <div class="chip-row">
+          <label class="chip"><input type="checkbox" id="vchk-fryer" checked> Ayrı Fritöz</label>
+          <label class="chip"><input type="checkbox" id="vchk-oven" checked> Ayrı Fırın</label>
+          <label class="chip"><input type="checkbox" id="vchk-flour" checked> Sertifikalı Un</label>
+          <label class="chip"><input type="checkbox" id="vchk-staff" checked> Eğitimli Personel</label>
         </div>
+      </div>
+      <button type="button" class="btn-primary btn-full" onclick="app.submitNewVenue()">Mekanı Ekle (+20 XP)</button>
+    </div>
+  </div>
 
-        <!-- AI Risk Analysis Modal -->
-        <div id="ai-analysis-modal" class="result-overlay hidden" style="z-index: 2600;">
-            <div class="result-card" style="text-align: left; display: flex; flex-direction: column; max-height: 90vh;">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-                    <h3 style="margin: 0; font-size: 1.2rem; display: flex; align-items: center; gap: 5px;">
-                        <i class="ph ph-magic-wand" style="color: var(--primary);"></i> AI Risk Analizi
-                    </h3>
-                    <i class="ph ph-x" onclick="document.getElementById('ai-analysis-modal').classList.add('hidden'); document.getElementById('ai-analysis-step-2').classList.add('hidden'); document.getElementById('ai-analysis-step-1').classList.remove('hidden');" style="font-size: 1.5rem; cursor: pointer;"></i>
-                </div>
-                
-                <div id="ai-analysis-step-1">
-                    <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 15px;">Ürünün arka tarafındaki <b>İçindekiler</b> bölümünün fotoğrafını çekin veya okutun.</p>
-                    
-                    <label for="ai-image-upload" style="width: 100%; height: 150px; background: #F3F4F6; border: 2px dashed var(--border-color); border-radius: var(--radius-md); display: flex; flex-direction: column; justify-content: center; align-items: center; cursor: pointer; margin-bottom: 15px; text-align: center;">
-                        <i class="ph ph-camera" style="font-size: 3rem; color: var(--text-muted); margin-bottom: 10px;"></i>
-                        <span style="font-size: 0.9rem; font-weight: bold; color: var(--text-muted);">İçindekileri Çek veya Yükle</span>
-                        <input type="file" id="ai-image-upload" accept="image/*" capture="environment" style="display: none;" onchange="app.startAIAnalysis(this)">
-                    </label>
-                </div>
+  <!-- Celiac Dining Passport Modal -->
+  <div id="passport-modal" class="modal-backdrop hidden" onclick="app.backdropClose(event, 'passport-modal')">
+    <div class="modal-sheet wide">
+      <div class="modal-head">
+        <h3><i class="ph ph-globe-hemisphere-west" style="color:var(--primary);"></i> Restoran Şef Kartı</h3>
+        <button type="button" class="icon-btn" onclick="app.closePassportModal()"><i class="ph ph-x"></i></button>
+      </div>
+      <div id="passport-lang-row" class="chip-scroll" style="margin-bottom:12px;"></div>
+      <div id="passport-card-render"></div>
+      <div style="display:flex; gap:10px; margin-top:14px;">
+        <button type="button" class="btn-primary" style="flex:1;" onclick="app.speakPassport()"><i class="ph ph-speaker-high"></i> Sesli Oku</button>
+        <button type="button" class="btn-soft" onclick="app.stopSpeech()"><i class="ph ph-stop"></i> Durdur</button>
+      </div>
+    </div>
+  </div>
 
-                <div id="ai-analysis-step-2" class="hidden" style="flex: 1; overflow-y: auto;">
-                    <div id="ai-typing-indicator" style="display: flex; align-items: center; gap: 8px; margin-bottom: 15px; color: var(--primary);">
-                        <i class="ph ph-spinner-gap ph-spin" style="font-size: 1.2rem;"></i>
-                        <span style="font-size: 0.9rem; font-weight: bold;">AI İçeriği Analiz Ediyor...</span>
-                    </div>
-                    <div id="ai-result-content" style="font-size: 0.95rem; line-height: 1.6; color: var(--text-main); margin-bottom: 15px;"></div>
-                    
-                    <div id="ai-reviews-section" class="hidden" style="border-top: 1px solid var(--border-color); padding-top: 15px; margin-top: 10px;">
-                        <h4 style="margin-bottom: 10px; font-size: 1rem;">Kullanıcı Yorumları</h4>
-                        <div id="ai-reviews-list" style="display: flex; flex-direction: column; gap: 10px;"></div>
-                    </div>
-                </div>
-            </div>
-        </div>
+  <!-- Shopping List Modal -->
+  <div id="shopping-modal" class="modal-backdrop hidden" onclick="app.backdropClose(event, 'shopping-modal')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3><i class="ph ph-shopping-cart" style="color:var(--primary);"></i> Alışveriş Listem</h3>
+        <button type="button" class="icon-btn" onclick="app.closeModal('shopping-modal')"><i class="ph ph-x"></i></button>
+      </div>
+      <div class="manual-barcode-row">
+        <input type="text" id="shop-add-input" class="field-input" placeholder="Yeni ürün ekle (örn: Karabuğday unu)">
+        <button type="button" class="btn-primary" onclick="app.addManualShoppingItem()"><i class="ph ph-plus"></i></button>
+      </div>
+      <div id="shopping-list-body" style="max-height:320px; overflow-y:auto; margin-bottom:14px;"></div>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn-soft" style="flex:1;" onclick="app.copyShoppingList()"><i class="ph ph-copy"></i> Listeyi Kopyala</button>
+        <button type="button" class="btn-danger" onclick="app.clearCheckedShopping()"><i class="ph ph-broom"></i> İşaretlileri Sil</button>
+      </div>
+    </div>
+  </div>
 
-        <!-- Notification Toast -->
-        <div id="notification-toast" class="notification-hidden" style="position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 4000; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); padding: 12px 20px; border-radius: var(--radius-full); box-shadow: 0 4px 15px rgba(0,0,0,0.15); display: flex; align-items: center; gap: 10px; min-width: 280px; max-width: 90vw; border-left: 4px solid var(--primary); transition: all 0.4s cubic-bezier(0.68, -0.55, 0.27, 1.55);">
-            <i id="notification-icon" class="ph ph-bell-ringing" style="font-size: 1.5rem; color: var(--primary);"></i>
-            <span id="notification-text" style="font-size: 0.9rem; font-weight: 500; color: var(--text-main); flex: 1;">Bildirim metni</span>
-        </div>
+  <!-- Pro Unlock / Deal Modal -->
+  <div id="pro-modal" class="modal-backdrop hidden" onclick="app.backdropClose(event, 'pro-modal')">
+    <div class="modal-sheet" style="text-align:center;">
+      <div class="modal-head">
+        <h3></h3>
+        <button type="button" class="icon-btn" onclick="app.closeModal('pro-modal')"><i class="ph ph-x"></i></button>
+      </div>
+      <i class="ph ph-crown" style="font-size:3.4rem; color:#F59E0B; margin-bottom:10px; display:block;"></i>
+      <h2 style="margin-bottom:8px;">GlutenSıfır PRO Avantajları</h2>
+      <p class="muted" style="font-size:0.9rem; margin-bottom:16px;">Bu demo sürümünde tüm PRO kuponlarını ve özellikleri anında ücretsiz açabilirsin.</p>
+      <ul style="text-align:left; list-style:none; display:flex; flex-direction:column; gap:8px; margin-bottom:20px; font-size:0.9rem;">
+        <li><i class="ph ph-check-circle" style="color:var(--primary);"></i> Tüm gizli market &amp; restoran indirim kodları</li>
+        <li><i class="ph ph-check-circle" style="color:var(--primary);"></i> Sınırsız etiket &amp; E-kodu röntgen analizi</li>
+        <li><i class="ph ph-check-circle" style="color:var(--primary);"></i> Yazdırılabilir doktor tahlil raporu</li>
+      </ul>
+      <button type="button" class="btn-primary btn-full" id="pro-activate-btn" onclick="app.activateProLocal()">PRO Modunu Ücretsiz Aktif Et</button>
+    </div>
+  </div>
 
-        <!-- Bottom Navigation -->
-        <nav class="bottom-nav">
-            <a href="#" class="nav-item active" onclick="app.navigate('home')">
-                <i class="ph ph-house"></i>
-                <span>Ana Sayfa</span>
-            </a>
-            <a href="#" class="nav-item" onclick="app.navigate('recipes')">
-                <i class="ph ph-book-open"></i>
-                <span>Tarifler</span>
-            </a>
-            <div class="nav-item scanner-btn-container" onclick="app.navigate('scanner')">
-                <div class="scanner-btn">
-                    <i class="ph ph-scan"></i>
-                </div>
-            </div>
-            <a href="#" class="nav-item" onclick="app.navigate('map')">
-                <i class="ph ph-map-pin"></i>
-                <span>Mekanlar</span>
-            </a>
-            <a href="#" class="nav-item" onclick="app.navigate('profile')">
-                <i class="ph ph-user"></i>
-                <span>Profil</span>
-            </a>
-        </nav>
-    </main>
+  <!-- Deal Detail Modal -->
+  <div id="deal-detail-modal" class="modal-backdrop hidden" onclick="app.backdropClose(event, 'deal-detail-modal')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="deal-detail-title">Fırsat Detayı</h3>
+        <button type="button" class="icon-btn" onclick="app.closeModal('deal-detail-modal')"><i class="ph ph-x"></i></button>
+      </div>
+      <div id="deal-detail-body"></div>
+    </div>
+  </div>
 
-    <!-- Leaflet JS -->
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script src="js/mockData.js"></script>
-    <script type="text/javascript" src="https://unpkg.com/@zxing/library@latest"></script>
+  <!-- Notifications Modal -->
+  <div id="notifications-modal" class="modal-backdrop hidden" onclick="app.backdropClose(event, 'notifications-modal')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>Bildirimler &amp; Aktiviteler</h3>
+        <button type="button" class="icon-btn" onclick="app.closeModal('notifications-modal')"><i class="ph ph-x"></i></button>
+      </div>
+      <div id="notifications-list-body" style="display:flex; flex-direction:column; gap:8px;"></div>
+    </div>
+  </div>
 
-    <!-- Firebase Compat Libraries (No ES Module required) -->
-    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-auth-compat.js"></script>
-    
-    <!-- Application Scripts -->
-    <script src="js/firebaseConfig.js"></script>
-    <script src="js/dbService.js"></script>
-    <script src="js/scanner.js"></script>
-    <script src="js/app.js"></script>
+  <!-- Custom Confirm Modal -->
+  <div id="confirm-modal" class="modal-backdrop hidden" onclick="app.backdropClose(event, 'confirm-modal')">
+    <div class="modal-sheet" style="max-width:400px; text-align:center;">
+      <h3 id="confirm-modal-title" style="margin-bottom:8px;">Emin misin?</h3>
+      <p id="confirm-modal-text" class="muted" style="font-size:0.9rem; margin-bottom:20px;"></p>
+      <div style="display:flex; gap:10px;">
+        <button type="button" class="btn-soft" style="flex:1;" onclick="app.closeModal('confirm-modal')">Vazgeç</button>
+        <button type="button" class="btn-danger" style="flex:1;" id="confirm-modal-yes">Evet, Onayla</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Active Cooking Timer Pill -->
+  <div id="timer-pill" class="timer-pill hidden">
+    <i class="ph ph-timer"></i>
+    <span id="timer-pill-label">00:00</span>
+    <button type="button" class="btn-soft btn-sm" style="padding:3px 8px; border-radius:99px;" onclick="app.stopTimer()">Durdur</button>
+  </div>
+
+  <!-- Toast Stack -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- External Libraries -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/@zxing/library@latest"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-auth-compat.js"></script>
+
+  <!-- App Modules -->
+  <script src="js/mockData.js"></script>
+  <script src="js/glutenEngine.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/firebaseConfig.js"></script>
+  <script src="js/dbService.js"></script>
+  <script src="js/scanner.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>

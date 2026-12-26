@@ -1,99 +1,80 @@
-// Firestore Database Service (Compat versiyonu için global)
+// Optional Firestore Database Service (Local-First Safe Wrapper)
 const dbService = {
-  // === PLACES ===
+  isReady() {
+    return Boolean(window.firebaseEnabled && window.firebaseDb);
+  },
+
   async getPlaces() {
+    if (!this.isReady()) return [];
     try {
-      if(!window.firebaseDb) return [];
-      const querySnapshot = await window.firebaseDb.collection("places").get();
-      const places = [];
-      querySnapshot.forEach((doc) => {
-        places.push({ id: doc.id, ...doc.data() });
-      });
-      return places;
+      const snap = await window.firebaseDb.collection('places').get();
+      return snap.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
     } catch (e) {
-      console.error("Error fetching places: ", e);
+      console.warn('Places fetch skipped:', e && e.message);
       return [];
     }
   },
 
-  // === RECIPES ===
   async getRecipes() {
+    if (!this.isReady()) return [];
     try {
-      if(!window.firebaseDb) return [];
-      const querySnapshot = await window.firebaseDb.collection("recipes").get();
-      const recipes = [];
-      querySnapshot.forEach((doc) => {
-        recipes.push({ id: doc.id, ...doc.data() });
-      });
-      return recipes;
+      const snap = await window.firebaseDb.collection('recipes').get();
+      return snap.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
     } catch (e) {
-      console.error("Error fetching recipes: ", e);
+      console.warn('Recipes fetch skipped:', e && e.message);
       return [];
     }
   },
 
-  // === PRODUCTS ===
   async getProducts() {
+    if (!this.isReady()) return [];
     try {
-      if(!window.firebaseDb) return [];
-      const querySnapshot = await window.firebaseDb.collection("products").get();
-      const products = [];
-      querySnapshot.forEach((doc) => {
-        products.push({ id: doc.id, ...doc.data() });
-      });
-      return products;
+      const snap = await window.firebaseDb.collection('products').get();
+      return snap.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
     } catch (e) {
-      console.error("Error fetching products: ", e);
+      console.warn('Products fetch skipped:', e && e.message);
       return [];
     }
   },
 
-  // === FAVORITES ===
   async getUserFavorites(userId) {
+    if (!this.isReady() || !userId) return [];
     try {
-      if(!window.firebaseDb) return [];
-      const querySnapshot = await window.firebaseDb.collection("favorites")
-          .where("user_id", "==", userId)
-          .get();
-      const favs = [];
-      querySnapshot.forEach((doc) => {
-        favs.push({ id: doc.id, ...doc.data() });
-      });
-      return favs;
+      const snap = await window.firebaseDb.collection('favorites')
+        .where('user_id', '==', userId)
+        .get();
+      return snap.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
     } catch (e) {
-      console.error("Error fetching favorites: ", e);
+      console.warn('Favorites fetch skipped:', e && e.message);
       return [];
     }
   },
 
   async addFavorite(userId, itemId, type) {
+    if (!this.isReady() || !userId) return null;
     try {
-      if(!window.firebaseDb) return null;
-      const docRef = await window.firebaseDb.collection("favorites").add({
+      const ref = await window.firebaseDb.collection('favorites').add({
         user_id: userId,
         item_id: itemId,
-        type: type, // 'place' or 'recipe'
+        type,
         created_at: new Date().toISOString()
       });
-      return docRef.id;
+      return ref.id;
     } catch (e) {
-      console.error("Error adding favorite: ", e);
+      console.warn('Favorite write skipped:', e && e.message);
       return null;
     }
   },
-  
-  // === SEEDING HELPERS (For Mock Data to Firebase) ===
+
   async seedCollection(collectionName, dataArray) {
-    if(!window.firebaseDb) return;
+    if (!this.isReady() || !Array.isArray(dataArray)) return;
     try {
       for (const item of dataArray) {
-        // use item.id as document id if possible
-        const itemId = item.id ? item.id.toString() : window.firebaseDb.collection(collectionName).doc().id;
+        const itemId = item.id ? String(item.id) : window.firebaseDb.collection(collectionName).doc().id;
         await window.firebaseDb.collection(collectionName).doc(itemId).set(item);
       }
-      console.log(`✅ Seeded ${collectionName} successfully.`);
-    } catch (error) {
-      console.error(`Error seeding ${collectionName}: `, error);
+    } catch (e) {
+      console.warn(`Seed ${collectionName} skipped:`, e && e.message);
     }
   }
 };

@@ -1,21 +1,42 @@
 {
-  "name": "GlutenSıfır",
+  "name": "GlutenSıfır PRO — Çölyak & Glutensiz Yaşam Asistanı",
   "short_name": "GlutenSıfır",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#F9FAFB",
-  "theme_color": "#10B981",
-  "description": "Glutensiz ürün ve mekan rehberi.",
+  "orientation": "portrait-primary",
+  "background_color": "#F7F6F2",
+  "theme_color": "#0D7A5F",
+  "description": "Barkod tarama, etiket & AI risk röntgeni, 130+ içerik sözlüğü, güvenli mekan haritası, restoran şef kartı ve sağlık takibi tek uygulamada.",
+  "lang": "tr",
   "icons": [
     {
-      "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/ca/Eo_circle_green_white_checkmark.svg/512px-Eo_circle_green_white_checkmark.svg.png",
-      "sizes": "192x192",
-      "type": "image/png"
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Barkod Tara",
+      "short_name": "Tara",
+      "description": "Ürün barkodunu okut ve gluten riskini öğren",
+      "url": "./index.html#scanner-barcode",
+      "icons": [{ "src": "./assets/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
     },
     {
-      "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/ca/Eo_circle_green_white_checkmark.svg/512px-Eo_circle_green_white_checkmark.svg.png",
-      "sizes": "512x512",
-      "type": "image/png"
+      "name": "Etiket Analizi",
+      "short_name": "Etiket AI",
+      "description": "İçindekiler listesini veya fotoğrafını analiz et",
+      "url": "./index.html#scanner-lab",
+      "icons": [{ "src": "./assets/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+    },
+    {
+      "name": "Restoran Şef Kartı",
+      "short_name": "Şef Kartı",
+      "description": "7 dilde çölyak güvenlik kartını aç",
+      "url": "./index.html#passport",
+      "icons": [{ "src": "./assets/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
     }
   ]
 }

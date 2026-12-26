@@ -1,4 +1,5 @@
-// TODO: LÜTFEN KENDİ FIREBASE PROJE BİLGİLERİNİ BURAYA GİR
+// Optional Firebase Configuration
+// Gerçek Firebase projesi bağlamak için aşağıdaki değerleri doldurun.
 const firebaseConfig = {
   apiKey: "SENIN_API_ANAHTARIN_BURAYA",
   authDomain: "proje-adi.firebaseapp.com",
@@ -8,22 +9,29 @@ const firebaseConfig = {
   appId: "1:123456789:web:abcdef"
 };
 
-// Firebase'i Başlat
-let firebaseAppInstance;
-let db;
-let auth;
+window.firebaseEnabled = false;
+window.firebaseDb = null;
+window.firebaseAuth = null;
+window.firebaseApp = null;
 
-try {
-  // Using Compat library, firebase is on window
-  firebaseAppInstance = firebase.initializeApp(firebaseConfig);
-  db = firebase.firestore();
-  auth = firebase.auth();
-  console.log("🔥 Firebase başarıyla başlatıldı!");
-} catch (error) {
-  console.error("Firebase başlatma hatası (Konfigürasyonu kontrol et): ", error);
-}
+(function initOptionalFirebase() {
+  const isPlaceholder = !firebaseConfig.apiKey ||
+    firebaseConfig.apiKey.startsWith('SENIN_') ||
+    firebaseConfig.projectId === 'proje-adi';
 
-// Global scope'a ekliyoruz (Compat versiyonu için)
-window.firebaseDb = db;
-window.firebaseAuth = auth;
-window.firebaseApp = firebaseAppInstance;
+  if (isPlaceholder || typeof firebase === 'undefined') {
+    // Local-first mod aktif; konsol hatası üretmeden yerel veritabanı kullanılır.
+    return;
+  }
+
+  try {
+    const appInstance = firebase.initializeApp(firebaseConfig);
+    window.firebaseApp = appInstance;
+    window.firebaseDb = firebase.firestore();
+    window.firebaseAuth = firebase.auth();
+    window.firebaseEnabled = true;
+  } catch (err) {
+    console.warn('Firebase başlatılamadı, yerel mod kullanılıyor:', err && err.message);
+    window.firebaseEnabled = false;
+  }
+})();
