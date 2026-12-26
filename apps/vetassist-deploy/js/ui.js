@@ -12,6 +12,9 @@ const UI = {
     toast.innerHTML = `<i data-lucide="${icons[type] || 'info'}"></i><span>${message}</span>`;
     container.appendChild(toast);
     lucide.createIcons({ nodes: [toast] });
+    if (typeof PWA !== 'undefined') {
+      PWA.haptic(type === 'error' ? 'warning' : type === 'success' ? 'success' : 'light');
+    }
     setTimeout(() => {
       toast.style.animation = 'toastIn 0.3s ease reverse';
       setTimeout(() => toast.remove(), 300);
@@ -21,12 +24,18 @@ const UI = {
   openModal(title, bodyHTML, footerHTML = '', size = '') {
     const modal = document.getElementById('generic-modal');
     const box = document.getElementById('modal-box');
+    const bodyEl = document.getElementById('modal-body');
+    const footerEl = document.getElementById('modal-footer');
+    const headerEl = document.getElementById('modal-header');
     document.getElementById('modal-title').textContent = title;
-    document.getElementById('modal-body').innerHTML = bodyHTML;
-    document.getElementById('modal-footer').innerHTML = footerHTML;
+    bodyEl.innerHTML = bodyHTML;
+    footerEl.innerHTML = footerHTML;
+    bodyEl.scrollTop = 0;
     box.className = `modal-box ${size}`;
     modal.classList.remove('hidden');
-    lucide.createIcons({ nodes: [document.getElementById('modal-body'), document.getElementById('modal-footer')] });
+    if (typeof lucide !== 'undefined') {
+      lucide.createIcons({ nodes: [headerEl, bodyEl, footerEl].filter(Boolean) });
+    }
   },
 
   closeModal() {
@@ -177,6 +186,7 @@ const UI = {
     const profToggle = document.getElementById('dark-mode-toggle');
     if (profToggle) profToggle.checked = next;
     this.syncThemeIcon();
+    if (typeof PWA !== 'undefined') PWA.syncThemeColor();
     if (App.currentPage === 'dashboard' && typeof Dashboard !== 'undefined') {
       Dashboard.render(document.getElementById('page-content'));
     }
@@ -188,6 +198,7 @@ const UI = {
     const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
     btn.innerHTML = `<i data-lucide="${isDark ? 'sun' : 'moon'}"></i>`;
     this.refreshIcons(btn);
+    if (typeof PWA !== 'undefined') PWA.syncThemeColor();
   },
 
   startDictation(targetId, btn) {

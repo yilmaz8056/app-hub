@@ -121,6 +121,42 @@ const Profile = {
         </div>
       </div>
 
+      <!-- Mobil Uygulama & Kurulum (PWA) -->
+      <div class="card" style="margin-bottom: var(--space-5);">
+        <div class="card-header">
+          <div class="card-title"><i data-lucide="smartphone"></i>Mobil Uygulama & Kurulum (PWA)</div>
+          <span class="badge-tag ${typeof PWA !== 'undefined' && PWA.isStandalone() ? 'success' : 'accent'}" id="pwa-profile-status">${typeof PWA !== 'undefined' && PWA.isStandalone() ? '✓ Uygulama Olarak Yüklü' : 'Ana Ekrana Eklenebilir'}</span>
+        </div>
+        <div class="card-body">
+          <div class="settings-list">
+            <div class="settings-item" style="gap:12px;">
+              <div class="settings-item-info">
+                <div class="settings-item-title">Telefon / Tablet Ana Ekranına Kur</div>
+                <div class="settings-item-desc">Tam ekran, çevrimdışı çalışan yerel uygulama deneyimi (Android & iOS)</div>
+              </div>
+              <button class="btn btn-primary btn-sm" id="pwa-profile-install-btn" style="${typeof PWA !== 'undefined' && PWA.isStandalone() ? 'display:none;' : ''}" onclick="PWA.triggerInstall()"><i data-lucide="download"></i>Uygulamayı Kur</button>
+            </div>
+            <div class="settings-item">
+              <div class="settings-item-info">
+                <div class="settings-item-title">Dokunsal Titreşim (Haptik)</div>
+                <div class="settings-item-desc">CPR metronomu, ICU işaretleme ve geçişlerde hafif titreşim geri bildirimi</div>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" ${typeof PWA === 'undefined' || PWA.hapticsEnabled() ? 'checked' : ''} onchange="PWA.setHaptics(this.checked)" />
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+            <div class="settings-item" style="gap:12px;">
+              <div class="settings-item-info">
+                <div class="settings-item-title">Çevrimdışı Önbelleği Yenile</div>
+                <div class="settings-item-desc">En güncel sürümü ve simgeleri yeniden indirerek uygulamayı tazele</div>
+              </div>
+              <button class="btn btn-outline btn-sm" onclick="PWA.clearCacheAndReload()"><i data-lucide="refresh-cw"></i>Yenile</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- App Settings -->
       <div class="card" style="margin-bottom: var(--space-5);">
         <div class="card-header"><div class="card-title"><i data-lucide="settings"></i>Görünüm & Sürüm</div></div>
@@ -139,9 +175,9 @@ const Profile = {
             <div class="settings-item">
               <div class="settings-item-info">
                 <div class="settings-item-title">Uygulama Sürümü</div>
-                <div class="settings-item-desc">VetAssist Pro v3.0.0 · ICU, Canlı EKG, Kalp Sesleri, Kan Gazı & PWA</div>
+                <div class="settings-item-desc">VetAssist Pro v3.5 · Native Mobile PWA, ICU, Canlı EKG, Kalp Sesleri & Kan Gazı</div>
               </div>
-              <span class="badge-tag accent">PRO v3.0</span>
+              <span class="badge-tag accent">PRO v3.5</span>
             </div>
           </div>
         </div>
@@ -239,6 +275,7 @@ const Profile = {
     document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
     localStorage.setItem('vetassist_theme', isDark ? 'dark' : 'light');
     UI.syncThemeIcon();
+    if (typeof PWA !== 'undefined') PWA.syncThemeColor();
     if (App.currentPage === 'dashboard') {
       Dashboard.render(document.getElementById('page-content'));
     }

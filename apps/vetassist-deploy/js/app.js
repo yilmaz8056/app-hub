@@ -2,15 +2,30 @@
    VetAssist Pro v2.0 – Main Application Router
    =================================================== */
 
+const VALID_HASH_PAGES = [
+  'dashboard', 'patients', 'icu-board', 'body-map', 'cases', 'appointments',
+  'reminders', 'emergency', 'symptom-checker', 'calculator', 'lab-info',
+  'drug-bank', 'disease-bank', 'notes', 'academy', 'quiz', 'search', 'profile', 'settings'
+];
+
 const App = {
   currentPage: null,
   currentUser: null,
+  _hashBound: false,
 
   init() {
     UI.syncThemeIcon();
     UI.initNetworkStatus();
-    if ('serviceWorker' in navigator && (location.protocol === 'http:' || location.protocol === 'https:')) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    if (typeof PWA !== 'undefined') PWA.init();
+    if (!this._hashBound) {
+      this._hashBound = true;
+      window.addEventListener('hashchange', () => {
+        if (!this.currentUser) return;
+        const page = location.hash.replace(/^#/, '');
+        if (VALID_HASH_PAGES.includes(page) && page !== this.currentPage) {
+          this.navigateTo(page, {}, { fromHash: true });
+        }
+      });
     }
     const bar = document.querySelector('.loader-bar');
     setTimeout(() => { if (bar) bar.style.width = '100%'; }, 40);
@@ -51,7 +66,10 @@ const App = {
     this.setupSidebar(user);
     UI.syncThemeIcon();
     UI.updateReminderBadge();
-    this.navigateTo('dashboard');
+    if (typeof PWA !== 'undefined') PWA.updateInstallUI();
+    const initialHash = location.hash.replace(/^#/, '');
+    const startPage = VALID_HASH_PAGES.includes(initialHash) ? initialHash : 'dashboard';
+    this.navigateTo(startPage, {}, { fromHash: !!initialHash });
     UI.refreshIcons();
   },
 
@@ -98,12 +116,31 @@ const App = {
     // Mobile bottom nav
     const mobileAcademy = document.getElementById('mobile-academy-btn');
     const mobilePatients = document.getElementById('mobile-patients-btn');
+    const mobileICU = document.getElementById('mobile-icu-btn');
+    const mobileQuiz = document.getElementById('mobile-quiz-btn');
     if (user.role === 'student') {
       if (mobilePatients) mobilePatients.style.display = 'none';
+      if (mobileICU) mobileICU.style.display = 'none';
       if (mobileAcademy) mobileAcademy.style.display = 'flex';
+      if (mobileQuiz) mobileQuiz.style.display = 'flex';
     } else {
       if (mobilePatients) mobilePatients.style.display = 'flex';
+      if (mobileICU) mobileICU.style.display = 'flex';
       if (mobileAcademy) mobileAcademy.style.display = 'none';
+      if (mobileQuiz) mobileQuiz.style.display = 'none';
+    }
+    this.updateMobileICUBadge();
+  },
+
+  updateMobileICUBadge() {
+    const badge = document.getElementById('mobile-icu-badge');
+    if (!badge || typeof DB === 'undefined' || !DB.icu) return;
+    const count = DB.icu.getActive().length;
+    if (count > 0) {
+      badge.textContent = count;
+      badge.style.display = 'flex';
+    } else {
+      badge.style.display = 'none';
     }
   },
 
@@ -179,7 +216,10 @@ const App = {
     return [...common, ...(role === 'vet' ? vetItems : studentItems)];
   },
 
-  navigateTo(page, params = {}) {
+  navigateTo(page, params = {}, opts = {}) {
+    if (this.currentPage && this.currentPage !== page && typeof PWA !== 'undefined') {
+      PWA.haptic('light');
+    }
     // Cleanup active timers / audio / RAF on route change
     if (this.currentPage === 'emergency' && page !== 'emergency' && typeof Emergency !== 'undefined') {
       Emergency.cleanup();
@@ -198,6 +238,10 @@ const App = {
     }
 
     this.currentPage = page;
+
+    if (!opts.fromHash && VALID_HASH_PAGES.includes(page) && location.hash !== `#${page}`) {
+      try { history.pushState(null, '', `#${page}`); } catch { location.hash = page; }
+    }
 
     document.querySelectorAll('.nav-item').forEach(item => {
       item.classList.toggle('active', item.dataset.page === page);
@@ -218,7 +262,7 @@ const App = {
       search: 'Arama', profile: 'Profil & Ayarlar', settings: 'Ayarlar'
     };
     const bc = document.getElementById('page-breadcrumb');
-    if (bc) bc.innerHTML = `<span>VetAssist Pro</span> <span style="margin:0 6px;color:var(--text-muted)">/</span> <span>${labels[page] || page}</span>`;
+    if (bc) bc.innerHTML = `<span class="bc-root">VetAssist Pro</span><span class="bc-sep">/</span><span class="bc-current">${labels[page] || page}</span>`;
 
     const content = document.getElementById('page-content');
     if (!content) return;
@@ -256,6 +300,7 @@ const App = {
       }
       UI.refreshIcons(content);
       UI.updateReminderBadge();
+      this.updateMobileICUBadge();
       closeSidebar();
       window.scrollTo({ top: 0, behavior: 'instant' });
       content.scrollTop = 0;
@@ -265,13 +310,14 @@ const App = {
   showAddAppointmentModal() { Appointments.showAddModal(); }
 };
 
-function navigateTo(page, params = {}) { App.navigateTo(page, params); }
+function navigateTo(page, params = {}, opts = {}) { App.navigateTo(page, params, opts); }
 
 function switchTab(btn, tabId) {
   const container = btn.closest('.tab-bar').parentElement;
   container.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
   container.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
   btn.classList.add('active');
+  try { btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); } catch {}
   const panel = document.getElementById(tabId);
   if (panel) { panel.classList.add('active'); UI.refreshIcons(panel); }
 }

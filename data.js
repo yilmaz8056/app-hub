@@ -164,16 +164,17 @@ window.APPHUB_DEFAULTS = {
       favorite: true,
       createdAt: '2026-12-09',
       updatedAt: '2026-12-26',
-      version: 'v3.0',
-      description: 'Veteriner hekimler ve öğrenciler için ICU yatış akış tahtası, canlı EKG monitörü, Web Audio kalp sesi sentezleyici, kan gazı analizörü, diferansiyel tanı, ilaç etkileşim kontrolcüsü ve offline PWA.',
-      tags: ['Vercel', 'PWA', 'ICU', 'EKG', 'Klinik', 'Veterinerlik'],
+      version: 'v3.5',
+      description: 'Veteriner hekimler ve öğrenciler için kurulabilir mobil PWA (Android & iOS), tam ekran EKG monitörü, Wake Lock CPR, ICU akış tahtası, Web Audio kalp sesi sentezleyici, kan gazı analizörü ve ilaç etkileşim kontrolcüsü.',
+      tags: ['Vercel', 'Mobil PWA', 'ICU', 'EKG', 'Klinik', 'Veterinerlik'],
       tasks: [
         { id: 't1', text: 'VetAssist Pro v3.0 (ICU, Canlı EKG, Kalp Sesleri, Kan Gazı) tamamlandı', done: true },
-        { id: 't2', text: 'Offline PWA manifest ve service worker eklendi', done: true },
-        { id: 't3', text: 'Standalone GitHub deposu ve Vercel yapılandırması hazırlandı', done: true }
+        { id: 't2', text: 'Offline PWA manifest, PNG ikonlar ve service worker eklendi', done: true },
+        { id: 't3', text: 'Standalone GitHub deposu ve Vercel canlı yayını açıldı', done: true },
+        { id: 't4', text: 'VetAssist Pro v3.5 native mobil arayüz, bottom dock, iOS kurulum rehberi ve tam ekran EKG eklendi', done: true }
       ],
       notes: [
-        { date: '2026-12-26', text: 'Vercel canlı yayına alındı: https://vetassist-pro-beta.vercel.app/' },
+        { date: '2026-12-26', text: 'v3.5 Native Mobile & Installable PWA sürümü yayınlandı: https://vetassist-pro-beta.vercel.app/' },
         { date: '2026-12-26', text: 'VetAssist Pro v3.0 yükseltmesi tamamlandı ve AppHub ile senkronize edildi.' }
       ]
     },

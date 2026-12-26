@@ -171,6 +171,7 @@ const ICUBoard = {
     const user = DB.users.getCurrentUser();
     const initials = (user?.name || 'VH').split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
     DB.icu.toggleTreatment(icuId, orderId, slot, initials);
+    if (typeof PWA !== 'undefined') PWA.haptic('success');
     UI.showToast(`Saat ${slot} güncellendi`, 'success', 1400);
     this.render(document.getElementById('page-content'));
   },
@@ -180,6 +181,7 @@ const ICUBoard = {
     if (!rec) return;
     rec.status = status;
     DB.icu.save(rec);
+    if (typeof App !== 'undefined') App.updateMobileICUBadge();
     UI.showToast(status === 'discharged' ? 'Hasta taburcu edildi' : 'Durum güncellendi', 'success');
     this.render(document.getElementById('page-content'));
   },
@@ -239,6 +241,7 @@ const ICUBoard = {
       vitals: []
     });
     UI.closeModal();
+    if (typeof App !== 'undefined') App.updateMobileICUBadge();
     UI.showToast('Hasta yatışı açıldı', 'success');
     this.render(document.getElementById('page-content'));
   },

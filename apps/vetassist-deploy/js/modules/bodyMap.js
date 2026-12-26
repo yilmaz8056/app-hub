@@ -15,6 +15,7 @@ const BodyMap = {
 
   zones: {
     head: {
+      short: 'Baş',
       title: 'Baş, Göz & Ağız Boşluğu',
       icon: 'eye',
       dog: { x: 77, y: 27 },
@@ -28,6 +29,7 @@ const BodyMap = {
       note: 'İkterik sklera → hepatobiliyer/hemolitik; Soluk mukoza → anemi/şok.'
     },
     lymph: {
+      short: 'Lenf',
       title: 'Periferik Lenf Nodları',
       icon: 'circle-dot',
       dog: { x: 64, y: 40 },
@@ -41,6 +43,7 @@ const BodyMap = {
       note: 'Jeneralize simetrik büyüme → Lenfoma (köpek), enfeksiyonlar (Leishmania, Ehrlichia).'
     },
     heart: {
+      short: 'Kalp',
       title: 'Kalp & Oskültasyon Odakları',
       icon: 'heart-pulse',
       dog: { x: 56, y: 52 },
@@ -54,6 +57,7 @@ const BodyMap = {
       note: 'Aşağıdaki Web Audio sentezi ile 4 farklı klinik kalp sesini doğrudan dinleyebilirsiniz.'
     },
     lung: {
+      short: 'Akciğer',
       title: 'Akciğer & Solunum Alanı',
       icon: 'wind',
       dog: { x: 46, y: 41 },
@@ -67,6 +71,7 @@ const BodyMap = {
       note: 'İstirahat uyku solunum hızı (SRR) <30/dk olmalıdır (kalp hastası ev izlemi).'
     },
     abdomen: {
+      short: 'Batın',
       title: 'Batın, Mide & Pankreas',
       icon: 'activity',
       dog: { x: 35, y: 50 },
@@ -80,6 +85,7 @@ const BodyMap = {
       note: 'Batın palpasyonu her zaman kibar ve kraniyalden kaudale sistemik yapılmalıdır.'
     },
     renal: {
+      short: 'Böbrek',
       title: 'Böbrek, Mesane & Ürogenital',
       icon: 'droplets',
       dog: { x: 24, y: 43 },
@@ -204,7 +210,7 @@ const BodyMap = {
                 <strong style="font-size:12px;display:flex;align-items:center;gap:6px;"><i data-lucide="volume-2" style="width:15px;height:15px;color:var(--accent);"></i>Web Audio Kalp Sesi Sentezleyici</strong>
                 <button class="btn btn-ghost btn-sm" id="bm-stop-audio" onclick="BodyMap.stopAudio()" style="${this.playingSound ? '' : 'display:none;'}color:var(--emergency);"><i data-lucide="square"></i>Durdur</button>
               </div>
-              <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">
+              <div class="bm-audio-grid">
                 ${[
                   { id: 'normal', label: 'Normal Sinüs (Lub-Dub)' },
                   { id: 'rsa', label: 'Sinüs Aritmisi (Fizyolojik)' },
@@ -235,7 +241,7 @@ const BodyMap = {
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:var(--space-4);">
               ${Object.entries(this.zones).map(([k, zd]) => `
-                <button class="chip ${k === this.selectedZone ? 'active' : ''}" onclick="BodyMap.selectZone('${k}')">${zd.title.split(' ')[0]}</button>
+                <button class="chip ${k === this.selectedZone ? 'active' : ''}" onclick="BodyMap.selectZone('${k}')">${zd.short || zd.title.split(',')[0].split(' ')[0]}</button>
               `).join('')}
             </div>
           </div>
@@ -253,6 +259,7 @@ const BodyMap = {
 
   selectZone(zone) {
     this.selectedZone = zone;
+    if (typeof PWA !== 'undefined') PWA.haptic('light');
     const el = document.getElementById('bm-tab-map');
     if (el) { el.innerHTML = this.renderMapTab(); UI.refreshIcons(el); }
   },
@@ -260,6 +267,7 @@ const BodyMap = {
   /* ---------- Web Audio Realistic Lub-Dub Heart Sound Synth ---------- */
   playHeartSound(mode) {
     this.stopAudio();
+    if (typeof PWA !== 'undefined') PWA.haptic('light');
     this.playingSound = mode;
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) { UI.showToast('Tarayıcı Web Audio desteklemiyor', 'warning'); return; }

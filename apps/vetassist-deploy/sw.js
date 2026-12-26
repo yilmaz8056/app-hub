@@ -2,16 +2,21 @@
    VetAssist Pro v3.0 – Offline PWA Service Worker
    =================================================== */
 
-const CACHE_NAME = 'vetassist-pro-v3';
+const CACHE_NAME = 'vetassist-pro-v4';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './assets/icon.svg',
+  './assets/icon-192.png',
+  './assets/icon-512.png',
+  './assets/icon-maskable-512.png',
+  './assets/apple-touch-icon.png',
   './css/main.css',
   './css/components.css',
   './css/modules.css',
   './css/pro.css',
+  './css/mobile.css',
   './js/data/medications.js',
   './js/data/diseases.js',
   './js/data/labParams.js',
@@ -35,6 +40,7 @@ const CORE_ASSETS = [
   './js/modules/quiz.js',
   './js/modules/notes.js',
   './js/modules/profile.js',
+  './js/pwa.js',
   './js/app.js'
 ];
 
@@ -55,6 +61,12 @@ self.addEventListener('activate', (event) => {
       ))
       .then(() => self.clients.claim())
   );
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener('fetch', (event) => {

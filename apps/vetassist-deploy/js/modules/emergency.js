@@ -445,6 +445,7 @@ const Emergency = {
       this.pauseCPR();
     } else {
       this.cprRunning = true;
+      if (typeof PWA !== 'undefined') PWA.requestWakeLock('cpr', true);
       if (this.cprElapsedSec === 0) {
         this.cprLogs.unshift({ time: '00:00', text: 'CPR başlatıldı' });
       }
@@ -461,6 +462,7 @@ const Emergency = {
 
   triggerBeat() {
     this.playClick();
+    if (typeof PWA !== 'undefined') PWA.haptic('beat');
     const ring = document.getElementById('cpr-ring');
     if (ring) {
       ring.classList.add('beat');
@@ -474,6 +476,7 @@ const Emergency = {
     clearInterval(this.metronomeId);
     this.cprTimerId = null;
     this.metronomeId = null;
+    if (typeof PWA !== 'undefined' && !this.ecgFullscreen) PWA.releaseWakeLock();
     this.refreshCPRUI();
   },
 
@@ -562,12 +565,17 @@ const Emergency = {
     if (this.cprTimerId) { clearInterval(this.cprTimerId); this.cprTimerId = null; }
     if (this.metronomeId) { clearInterval(this.metronomeId); this.metronomeId = null; }
     this.cprRunning = false;
+    this.ecgFullscreen = false;
     this.stopECG();
+    if (typeof PWA !== 'undefined') PWA.releaseWakeLock();
   },
 
   /* ---------- Live Animated Canvas ECG Rhythm Monitor ---------- */
   ecgRhythm: 'nsr',
+  ecgFullscreen: false,
   _ecgRafId: null,
+  _ecgResizeHandler: null,
+  _ecgResizeTimer: null,
   _ecgX: 0,
   _ecgPhase: 0,
   _ecgLastY: null,
@@ -583,16 +591,27 @@ const Emergency = {
 
   renderECGHTML() {
     const info = this.ecgRhythms[this.ecgRhythm] || this.ecgRhythms.nsr;
+    const wlActive = typeof PWA !== 'undefined' && !!PWA._wakeLock;
     return `
-      <div class="ecg-monitor-frame">
+      <div class="ecg-monitor-frame ${this.ecgFullscreen ? 'ecg-fullscreen' : ''}" id="ecg-monitor-frame">
         <div class="ecg-monitor-top">
           <div>
             <span class="ecg-lead-tag mono">LEAD II · 25 mm/sn</span>
             <span class="ecg-rhythm-name" id="ecg-rhythm-title">${info.name}</span>
           </div>
-          <div class="ecg-bpm-box">
-            <span style="font-size:10px;opacity:0.7;">HR (BPM)</span>
-            <div class="mono ecg-bpm-val" id="ecg-bpm-val" style="color:${info.color};">${info.bpm}</div>
+          <div class="ecg-top-right">
+            <div class="ecg-action-btns">
+              <button type="button" class="ecg-tool-btn ${wlActive ? 'active' : ''}" data-wakelock-btn onclick="PWA.toggleWakeLock('ecg')" title="Ekranı Açık Tut">
+                <i data-lucide="${wlActive ? 'sun' : 'sun-medium'}"></i><span>${wlActive ? 'Ekran Açık' : 'Açık Tut'}</span>
+              </button>
+              <button type="button" class="ecg-tool-btn ${this.ecgFullscreen ? 'active' : ''}" onclick="Emergency.toggleECGFullscreen()" title="Tam Ekran Monitör">
+                <i data-lucide="${this.ecgFullscreen ? 'minimize-2' : 'maximize-2'}"></i><span>${this.ecgFullscreen ? 'Çık' : 'Tam Ekran'}</span>
+              </button>
+            </div>
+            <div class="ecg-bpm-box">
+              <span style="font-size:10px;opacity:0.7;">HR (BPM)</span>
+              <div class="mono ecg-bpm-val" id="ecg-bpm-val" style="color:${info.color};">${info.bpm}</div>
+            </div>
           </div>
         </div>
         <canvas id="ecg-canvas" width="900" height="220" class="ecg-canvas"></canvas>
@@ -618,9 +637,25 @@ const Emergency = {
     `;
   },
 
+  toggleECGFullscreen() {
+    this.ecgFullscreen = !this.ecgFullscreen;
+    if (typeof PWA !== 'undefined') {
+      PWA.haptic('light');
+      if (this.ecgFullscreen) PWA.requestWakeLock('ecg', true);
+      else if (!this.cprRunning) PWA.releaseWakeLock();
+    }
+    const panel = document.getElementById('em-panel-ecg');
+    if (panel) {
+      panel.innerHTML = this.renderECGHTML();
+      UI.refreshIcons(panel);
+    }
+    setTimeout(() => this.startECG(), 30);
+  },
+
   setECGRhythm(key) {
     this.ecgRhythm = key;
     this._ecgPhase = 0;
+    if (typeof PWA !== 'undefined') PWA.haptic('light');
     const panel = document.getElementById('em-panel-ecg');
     if (panel) {
       panel.innerHTML = this.renderECGHTML();
@@ -650,14 +685,28 @@ const Emergency = {
 
   stopECG() {
     if (this._ecgRafId) { cancelAnimationFrame(this._ecgRafId); this._ecgRafId = null; }
+    if (this._ecgResizeTimer) { clearTimeout(this._ecgResizeTimer); this._ecgResizeTimer = null; }
+    if (this._ecgResizeHandler) {
+      window.removeEventListener('resize', this._ecgResizeHandler);
+      window.removeEventListener('orientationchange', this._ecgResizeHandler);
+      this._ecgResizeHandler = null;
+    }
   },
 
   startECG() {
     this.stopECG();
     const canvas = document.getElementById('ecg-canvas');
     if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const cssW = Math.max(260, Math.round(rect.width || 900));
+    const cssH = Math.max(150, Math.round(rect.height || 220));
+    canvas.width = Math.round(cssW * dpr);
+    canvas.height = Math.round(cssH * dpr);
+
     const ctx = canvas.getContext('2d');
-    const W = canvas.width, H = canvas.height;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const W = cssW, H = cssH;
     const midY = H * 0.56;
     const amp = H * 0.38;
 
@@ -673,9 +722,18 @@ const Emergency = {
     this._ecgX = 0;
     this._ecgLastY = midY;
 
+    this._ecgResizeHandler = () => {
+      clearTimeout(this._ecgResizeTimer);
+      this._ecgResizeTimer = setTimeout(() => {
+        if (document.getElementById('ecg-canvas')) this.startECG();
+      }, 180);
+    };
+    window.addEventListener('resize', this._ecgResizeHandler);
+    window.addEventListener('orientationchange', this._ecgResizeHandler);
+
     const step = () => {
       const info = this.ecgRhythms[this.ecgRhythm] || this.ecgRhythms.nsr;
-      const dx = 3;
+      const dx = W < 500 ? 2.2 : 3;
       // Clear sweeping bar ahead of cursor
       ctx.fillStyle = '#07131d';
       ctx.fillRect(this._ecgX, 0, 18, H);

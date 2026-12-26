@@ -728,8 +728,9 @@ const Cases = {
       <textarea id="owner-summary-text" rows="10" style="width:100%;padding:12px;border:1.5px solid var(--border);border-radius:var(--radius);background:var(--surface);color:var(--text-primary);font-size:13px;line-height:1.55;">${msg}</textarea>
     `, `
       <button class="btn btn-ghost" onclick="closeModal()">Kapat</button>
+      <button class="btn btn-outline" onclick="PWA.share({ title: 'VetAssist Bakım Özeti', text: document.getElementById('owner-summary-text').value })"><i data-lucide="share-2"></i>Paylaş</button>
       <button class="btn btn-outline" onclick="navigator.clipboard?.writeText(document.getElementById('owner-summary-text').value); UI.showToast('Özet kopyalandı','success')"><i data-lucide="copy"></i>Kopyala</button>
-      <a class="btn btn-success" href="${waUrl}" target="_blank" rel="noopener"><i data-lucide="message-circle"></i>WhatsApp'ta Gönder</a>
+      <a class="btn btn-success" href="${waUrl}" target="_blank" rel="noopener"><i data-lucide="message-circle"></i>WhatsApp</a>
     `);
   },
 
