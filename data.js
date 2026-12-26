@@ -20,6 +20,33 @@ window.APPHUB_DEFAULTS = {
   ],
   apps: [
     {
+      id: 'code-adventure',
+      name: 'Code Adventure',
+      folder: 'code-adventure',
+      localPath: './apps/code-adventure/',
+      liveUrl: '',
+      repoUrl: 'https://github.com/yilmaz8056/code-adventure/releases/latest',
+      icon: '🚀',
+      accent: '#4f46e5',
+      category: 'edu',
+      status: 'live',
+      pwa: true,
+      favorite: true,
+      createdAt: '2026-12-26',
+      updatedAt: '2026-12-26',
+      version: 'v1.0',
+      description: '6-14 yaş arası çocuklar için 5 dünya, 25 bölüm, Scratch blok motoru, canlı Python/Dart önizleme, Bilge Baykuş AI, Bölüm Atölyesi ve Ebeveyn Paneli sunan Flutter kodlama oyunu.',
+      tags: ['Flutter', 'PWA', 'APK', 'Kodlama', 'AI', 'Eğitim'],
+      tasks: [
+        { id: 't1', text: '5 dünya ve 25 bölüm 3 yıldızlı çözüm testleriyle tamamlandı', done: true },
+        { id: 't2', text: 'Android APK (v1.0.0) derlendi ve GitHub Release olarak yayınlandı', done: true },
+        { id: 't3', text: 'AppHub içine gömülerek mobil PWA olarak canlıya alındı', done: true }
+      ],
+      notes: [
+        { date: '2026-12-26', text: 'Android APK indir: https://github.com/yilmaz8056/code-adventure/releases/download/v1.0.0/CodeAdventure-v1.0.0.apk' }
+      ]
+    },
+    {
       id: 'kampus-patileri-3d',
       name: 'Kampüs Patileri 3D',
       folder: 'kampus-patileri-3d',
