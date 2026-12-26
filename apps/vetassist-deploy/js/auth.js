@@ -1,17 +1,20 @@
 /* ===================================================
-   VetAssist – Authentication Module
+   VetAssist Pro v2.0 – Authentication Module
    =================================================== */
 
 const Auth = {
+  _bound: false,
+
   init() {
-    // Login form
-    document.getElementById('login-form').addEventListener('submit', (e) => {
+    if (this._bound) return;
+    this._bound = true;
+
+    document.getElementById('login-form')?.addEventListener('submit', (e) => {
       e.preventDefault();
       this.login();
     });
 
-    // Register form
-    document.getElementById('register-form').addEventListener('submit', (e) => {
+    document.getElementById('register-form')?.addEventListener('submit', (e) => {
       e.preventDefault();
       this.register();
     });
@@ -62,8 +65,7 @@ const Auth = {
     const user = {
       id: DB.generateId(),
       name: `${firstName} ${lastName}`,
-      firstName, lastName,
-      email,
+      firstName, lastName, email,
       password: btoa(password),
       role,
       preferences: { theme: 'light', notifications: true },
@@ -76,7 +78,7 @@ const Auth = {
     App.launch(user);
   },
 
-  demoLogin() { showDemo(); },
+  demoLogin(role = 'vet') { showDemo(role); },
 
   logout() {
     DB.users.clearCurrentUser();
@@ -91,7 +93,6 @@ const Auth = {
   }
 };
 
-// Global auth helpers
 function selectRole(role, btn) {
   document.querySelectorAll('.role-card').forEach(c => c.classList.remove('active'));
   btn.classList.add('active');
@@ -101,7 +102,6 @@ function selectRole(role, btn) {
 function showView(viewId) {
   document.querySelectorAll('.auth-panel').forEach(p => p.classList.add('hidden'));
   document.getElementById(viewId)?.classList.remove('hidden');
-  // Clear errors
   document.querySelectorAll('.form-error').forEach(e => e.classList.add('hidden'));
   lucide.createIcons();
 }
@@ -110,37 +110,31 @@ function togglePasswordVisibility(inputId, btn) {
   const input = document.getElementById(inputId);
   const isPassword = input.type === 'password';
   input.type = isPassword ? 'text' : 'password';
-  btn.innerHTML = isPassword
-    ? '<i data-lucide="eye-off"></i>'
-    : '<i data-lucide="eye"></i>';
+  btn.innerHTML = isPassword ? '<i data-lucide="eye-off"></i>' : '<i data-lucide="eye"></i>';
   lucide.createIcons();
 }
 
-function showDemo() {
-  // Create or use demo account
+function showDemo(role = 'vet') {
   const demoEmail = 'demo@vetassist.com';
   let demo = DB.users.findByEmail(demoEmail);
   if (!demo) {
     demo = {
       id: 'demo',
-      name: 'Dr. Demo Kullanıcı',
-      firstName: 'Demo',
-      lastName: 'Kullanıcı',
+      name: role === 'student' ? 'Selin Yılmaz' : 'Dr. Demo Kullanıcı',
+      firstName: role === 'student' ? 'Selin' : 'Demo',
+      lastName: role === 'student' ? 'Yılmaz' : 'Kullanıcı',
       email: demoEmail,
       password: btoa('demo123'),
-      role: 'vet',
+      role,
       preferences: { theme: 'light', notifications: true },
       createdAt: new Date().toISOString()
     };
+    DB.users.save(demo);
+  } else {
+    demo = { ...demo, role };
     DB.users.save(demo);
   }
   DB.users.setCurrentUser(demo);
   DB.initDemoData();
   App.launch(demo);
-}
-
-function logout() {
-  if (confirm('Çıkış yapmak istediğinizden emin misiniz?')) {
-    Auth.logout();
-  }
 }

@@ -3,16 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="VetAssist – Veteriner hekimler ve veterinerlik öğrencileri için profesyonel dijital asistan. Hasta yönetimi, klinik hesaplamalar, ilaç bilgi bankası ve eğitim modülleri." />
-  <title>VetAssist | Veterinerlik Asistanı</title>
+  <meta name="description" content="VetAssist Pro – Veteriner hekimler ve veterinerlik öğrencileri için profesyonel dijital klinik asistanı. Acil triyaj, CPR metronomu, diferansiyel tanı, lab analizör, reçete ve eğitim platformu." />
+  <meta name="theme-color" content="#0e7c7b" />
+  <meta property="og:title" content="VetAssist Pro v3.0 | Veterinerlik Asistanı" />
+  <meta property="og:description" content="Yatış/ICU akış tahtası, canlı EKG monitörü, kalp sesi sentezleyici, kan gazı analizörü, diferansiyel tanı ve ilaç etkileşim kontrolcüsü." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
+  <link rel="apple-touch-icon" href="assets/icon.svg" />
+  <link rel="manifest" href="manifest.json" />
+  <title>VetAssist Pro v3.0 | Veterinerlik Asistanı</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link rel="stylesheet" href="css/main.css" />
   <link rel="stylesheet" href="css/components.css" />
   <link rel="stylesheet" href="css/modules.css" />
+  <link rel="stylesheet" href="css/pro.css" />
 </head>
 <body>
 
@@ -22,17 +31,15 @@
     <div class="splash-logo">
       <div class="logo-icon-large">
         <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="24" cy="24" r="22" fill="#0e7c7b" opacity="0.15"/>
-          <path d="M12 20 C12 14 16 10 20 10 C22 10 24 12 24 12 C24 12 26 10 28 10 C32 10 36 14 36 20 C36 26 24 38 24 38 C24 38 12 26 12 20Z" fill="#0e7c7b"/>
+          <circle cx="24" cy="24" r="22" fill="#0e7c7b" opacity="0.18"/>
+          <path d="M12 20 C12 14 16 10 20 10 C22 10 24 12 24 12 C24 12 26 10 28 10 C32 10 36 14 36 20 C36 26 24 38 24 38 C24 38 12 26 12 20Z" fill="#14a8a6"/>
           <path d="M24 18 L24 30 M18 24 L30 24" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
         </svg>
       </div>
-      <h1 class="splash-title">VetAssist</h1>
-      <p class="splash-sub">Veterinerlik Asistanı</p>
+      <h1 class="splash-title">VetAssist <span class="pro-badge" style="font-size:12px;">PRO</span></h1>
+      <p class="splash-sub">Klinik Karar & Eğitim Platformu</p>
     </div>
-    <div class="splash-loader">
-      <div class="loader-bar"></div>
-    </div>
+    <div class="splash-loader"><div class="loader-bar"></div></div>
   </div>
 </div>
 
@@ -44,51 +51,39 @@
       <div class="auth-brand">
         <div class="logo-mark">
           <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="24" cy="24" r="22" fill="#0e7c7b" opacity="0.15"/>
-            <path d="M12 20 C12 14 16 10 20 10 C22 10 24 12 24 12 C24 12 26 10 28 10 C32 10 36 14 36 20 C36 26 24 38 24 38 C24 38 12 26 12 20Z" fill="#0e7c7b"/>
+            <circle cx="24" cy="24" r="22" fill="#0e7c7b" opacity="0.2"/>
+            <path d="M12 20 C12 14 16 10 20 10 C22 10 24 12 24 12 C24 12 26 10 28 10 C32 10 36 14 36 20 C36 26 24 38 24 38 C24 38 12 26 12 20Z" fill="#14a8a6"/>
             <path d="M24 18 L24 30 M18 24 L30 24" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
           </svg>
         </div>
         <div>
-          <h2 class="brand-name">VetAssist</h2>
-          <p class="brand-tagline">Veterinerlik Asistanı</p>
+          <h2 class="brand-name">VetAssist <span class="pro-badge">PRO</span></h2>
+          <p class="brand-tagline">Klinik Karar & Eğitim Asistanı</p>
         </div>
       </div>
       <div class="auth-features">
         <div class="auth-feature-item">
-          <div class="feature-icon"><i data-lucide="stethoscope"></i></div>
-          <div>
-            <strong>Hasta Yönetimi</strong>
-            <span>Kapsamlı hasta profili ve klinik geçmiş</span>
-          </div>
+          <div class="feature-icon"><i data-lucide="siren"></i></div>
+          <div><strong>Acil Triyaj & CPR Merkezi</strong><span>Crash Cart, 110 BPM metronom & çikolata toksisitesi</span></div>
         </div>
         <div class="auth-feature-item">
-          <div class="feature-icon"><i data-lucide="calculator"></i></div>
-          <div>
-            <strong>Klinik Hesaplamalar</strong>
-            <span>Doz, sıvı ve beslenme hesaplayıcılar</span>
-          </div>
+          <div class="feature-icon"><i data-lucide="git-branch"></i></div>
+          <div><strong>Diferansiyel Tanı Motoru</strong><span>Belirti tabanlı ayırıcı tanı & kırmızı bayraklar</span></div>
         </div>
         <div class="auth-feature-item">
-          <div class="feature-icon"><i data-lucide="graduation-cap"></i></div>
-          <div>
-            <strong>Eğitim Modülü</strong>
-            <span>Flashcard, quiz ve vaka çalışmaları</span>
-          </div>
+          <div class="feature-icon"><i data-lucide="flask-conical"></i></div>
+          <div><strong>Canlı Lab Analizörü</strong><span>Referans sapma barları & otomatik IRIS yorumu</span></div>
         </div>
         <div class="auth-feature-item">
-          <div class="feature-icon"><i data-lucide="database"></i></div>
-          <div>
-            <strong>Bilgi Bankası</strong>
-            <span>İlaç, hastalık ve lab rehberleri</span>
-          </div>
+          <div class="feature-icon"><i data-lucide="shield-alert"></i></div>
+          <div><strong>İlaç Etkileşim & Rx Builder</strong><span>Alerji kalkanı ve yazdırılabilir klinik reçete</span></div>
         </div>
       </div>
     </div>
     <div class="auth-right">
       <div class="auth-form-container">
         <h2 class="auth-title">Hoş Geldiniz</h2>
-        <p class="auth-subtitle">Hesabınıza giriş yapın</p>
+        <p class="auth-subtitle">Hesabınıza giriş yapın veya demo modda hemen deneyin</p>
         <form id="login-form" class="auth-form">
           <div class="form-group">
             <label for="login-email">E-posta</label>
@@ -102,26 +97,18 @@
             <div class="input-with-icon">
               <i data-lucide="lock"></i>
               <input type="password" id="login-password" placeholder="••••••••" required />
-              <button type="button" class="toggle-password" onclick="togglePasswordVisibility('login-password', this)">
-                <i data-lucide="eye"></i>
-              </button>
+              <button type="button" class="toggle-password" onclick="togglePasswordVisibility('login-password', this)"><i data-lucide="eye"></i></button>
             </div>
           </div>
           <div id="login-error" class="form-error hidden"></div>
-          <button type="submit" class="btn btn-primary btn-full" id="login-btn">
-            <span>Giriş Yap</span>
-            <i data-lucide="arrow-right"></i>
-          </button>
+          <button type="submit" class="btn btn-primary btn-full" id="login-btn"><span>Giriş Yap</span><i data-lucide="arrow-right"></i></button>
         </form>
-        <div class="auth-divider"><span>veya</span></div>
-        <button class="btn btn-outline btn-full" onclick="showDemo()">
-          <i data-lucide="play-circle"></i>
-          Demo ile Dene
-        </button>
-        <p class="auth-switch">
-          Hesabınız yok mu?
-          <a href="#" onclick="showView('register-view')">Ücretsiz Kayıt Ol</a>
-        </p>
+        <div class="auth-divider"><span>hızlı demo</span></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <button class="btn btn-outline" onclick="showDemo('vet')"><i data-lucide="stethoscope"></i>Hekim Demo</button>
+          <button class="btn btn-outline" onclick="showDemo('student')"><i data-lucide="graduation-cap"></i>Öğrenci Demo</button>
+        </div>
+        <p class="auth-switch">Hesabınız yok mu? <a href="#" onclick="showView('register-view')">Ücretsiz Kayıt Ol</a></p>
       </div>
     </div>
   </div>
@@ -132,28 +119,25 @@
       <div class="auth-brand">
         <div class="logo-mark">
           <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="24" cy="24" r="22" fill="#0e7c7b" opacity="0.15"/>
-            <path d="M12 20 C12 14 16 10 20 10 C22 10 24 12 24 12 C24 12 26 10 28 10 C32 10 36 14 36 20 C36 26 24 38 24 38 C24 38 12 26 12 20Z" fill="#0e7c7b"/>
+            <circle cx="24" cy="24" r="22" fill="#0e7c7b" opacity="0.2"/>
+            <path d="M12 20 C12 14 16 10 20 10 C22 10 24 12 24 12 C24 12 26 10 28 10 C32 10 36 14 36 20 C36 26 24 38 24 38 C24 38 12 26 12 20Z" fill="#14a8a6"/>
             <path d="M24 18 L24 30 M18 24 L30 24" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
           </svg>
         </div>
         <div>
-          <h2 class="brand-name">VetAssist</h2>
-          <p class="brand-tagline">Veterinerlik Asistanı</p>
+          <h2 class="brand-name">VetAssist <span class="pro-badge">PRO</span></h2>
+          <p class="brand-tagline">Klinik Karar & Eğitim Asistanı</p>
         </div>
       </div>
       <div class="auth-quote">
-        <blockquote>
-          "Veteriner hekimlik; bilim, sanat ve sevginin kesiştiği eşsiz bir meslektir."
-        </blockquote>
-        <cite>– VetAssist</cite>
+        <blockquote>"Veteriner hekimlik; bilim, sanat ve sevginin kesiştiği eşsiz bir meslektir."</blockquote>
+        <cite>– VetAssist Pro</cite>
       </div>
     </div>
     <div class="auth-right">
       <div class="auth-form-container">
         <h2 class="auth-title">Hesap Oluştur</h2>
         <p class="auth-subtitle">Rolünüzü seçerek başlayın</p>
-
         <div class="role-selector" id="register-role-selector">
           <button type="button" class="role-card active" data-role="vet" onclick="selectRole('vet', this)">
             <div class="role-icon"><i data-lucide="stethoscope"></i></div>
@@ -162,50 +146,32 @@
           </button>
           <button type="button" class="role-card" data-role="student" onclick="selectRole('student', this)">
             <div class="role-icon"><i data-lucide="graduation-cap"></i></div>
-            <span class="role-name">Veterinerlik Öğrencisi</span>
-            <span class="role-desc">Eğitim & çalışma</span>
+            <span class="role-name">Öğrenci</span>
+            <span class="role-desc">Akademi & simülasyon</span>
           </button>
         </div>
-
         <form id="register-form" class="auth-form">
           <input type="hidden" id="register-role" value="vet" />
           <div class="form-row">
-            <div class="form-group">
-              <label for="register-firstname">Ad</label>
-              <input type="text" id="register-firstname" placeholder="Adınız" required />
-            </div>
-            <div class="form-group">
-              <label for="register-lastname">Soyad</label>
-              <input type="text" id="register-lastname" placeholder="Soyadınız" required />
-            </div>
+            <div class="form-group"><label for="register-firstname">Ad</label><input type="text" id="register-firstname" placeholder="Adınız" required /></div>
+            <div class="form-group"><label for="register-lastname">Soyad</label><input type="text" id="register-lastname" placeholder="Soyadınız" required /></div>
           </div>
           <div class="form-group">
             <label for="register-email">E-posta</label>
-            <div class="input-with-icon">
-              <i data-lucide="mail"></i>
-              <input type="email" id="register-email" placeholder="ornek@email.com" required />
-            </div>
+            <div class="input-with-icon"><i data-lucide="mail"></i><input type="email" id="register-email" placeholder="ornek@email.com" required /></div>
           </div>
           <div class="form-group">
             <label for="register-password">Şifre</label>
             <div class="input-with-icon">
               <i data-lucide="lock"></i>
               <input type="password" id="register-password" placeholder="En az 6 karakter" required minlength="6" />
-              <button type="button" class="toggle-password" onclick="togglePasswordVisibility('register-password', this)">
-                <i data-lucide="eye"></i>
-              </button>
+              <button type="button" class="toggle-password" onclick="togglePasswordVisibility('register-password', this)"><i data-lucide="eye"></i></button>
             </div>
           </div>
           <div id="register-error" class="form-error hidden"></div>
-          <button type="submit" class="btn btn-primary btn-full">
-            <span>Kayıt Ol</span>
-            <i data-lucide="arrow-right"></i>
-          </button>
+          <button type="submit" class="btn btn-primary btn-full"><span>Kayıt Ol</span><i data-lucide="arrow-right"></i></button>
         </form>
-        <p class="auth-switch">
-          Hesabınız var mı?
-          <a href="#" onclick="showView('login-view')">Giriş Yapın</a>
-        </p>
+        <p class="auth-switch">Hesabınız var mı? <a href="#" onclick="showView('login-view')">Giriş Yapın</a></p>
       </div>
     </div>
   </div>
@@ -213,22 +179,18 @@
 
 <!-- ========== MAIN APP ========== -->
 <div id="app" class="app-layout hidden">
-
-  <!-- Sidebar -->
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-header">
       <div class="sidebar-logo">
         <div class="logo-mark-sm">
           <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M12 20 C12 14 16 10 20 10 C22 10 24 12 24 12 C24 12 26 10 28 10 C32 10 36 14 36 20 C36 26 24 38 24 38 C24 38 12 26 12 20Z" fill="#0e7c7b"/>
+            <path d="M12 20 C12 14 16 10 20 10 C22 10 24 12 24 12 C24 12 26 10 28 10 C32 10 36 14 36 20 C36 26 24 38 24 38 C24 38 12 26 12 20Z" fill="#14a8a6"/>
             <path d="M24 18 L24 30 M18 24 L30 24" stroke="white" stroke-width="2" stroke-linecap="round"/>
           </svg>
         </div>
-        <span class="logo-text">VetAssist</span>
+        <span class="logo-text">VetAssist <span class="pro-badge">PRO</span></span>
       </div>
-      <button class="sidebar-toggle" id="sidebar-toggle" onclick="toggleSidebar()">
-        <i data-lucide="panel-left-close"></i>
-      </button>
+      <button class="sidebar-toggle" id="sidebar-toggle" onclick="toggleSidebar()"><i data-lucide="panel-left-close"></i></button>
     </div>
 
     <div class="sidebar-user" id="sidebar-user">
@@ -239,42 +201,47 @@
       </div>
     </div>
 
-    <nav class="sidebar-nav" id="sidebar-nav">
-      <!-- Dinamik olarak rolüne göre oluşturulacak -->
-    </nav>
+    <div class="role-switcher-wrap">
+      <div class="role-switcher">
+        <button type="button" class="role-switch-btn" id="role-btn-vet" onclick="App.switchWorkspaceRole('vet')">
+          <i data-lucide="stethoscope"></i>Klinik
+        </button>
+        <button type="button" class="role-switch-btn" id="role-btn-student" onclick="App.switchWorkspaceRole('student')">
+          <i data-lucide="graduation-cap"></i>Akademi
+        </button>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav" id="sidebar-nav"></nav>
 
     <div class="sidebar-footer">
-      <button class="nav-item" onclick="navigateTo('settings')">
-        <i data-lucide="settings"></i>
-        <span>Ayarlar</span>
-      </button>
-      <button class="nav-item" onclick="Profile.logout()">
-        <i data-lucide="log-out"></i>
-        <span>Çıkış</span>
-      </button>
+      <button class="nav-item" onclick="navigateTo('settings')"><i data-lucide="settings"></i><span>Ayarlar</span></button>
+      <button class="nav-item" onclick="Profile.logout()"><i data-lucide="log-out"></i><span>Çıkış</span></button>
     </div>
   </aside>
 
-  <!-- Mobile Nav Overlay -->
   <div class="nav-overlay hidden" id="nav-overlay" onclick="closeSidebar()"></div>
 
-  <!-- Main Content -->
   <main class="main-content" id="main-content">
-    <!-- Top Bar -->
     <header class="topbar" id="topbar">
       <div class="topbar-left">
-        <button class="mobile-menu-btn" onclick="openSidebar()">
-          <i data-lucide="menu"></i>
-        </button>
-        <div class="page-breadcrumb" id="page-breadcrumb">
-          <span>Ana Sayfa</span>
-        </div>
+        <button class="mobile-menu-btn" onclick="openSidebar()"><i data-lucide="menu"></i></button>
+        <div class="page-breadcrumb" id="page-breadcrumb"><span>VetAssist Pro</span></div>
       </div>
       <div class="topbar-right">
+        <span class="net-status-pill online" id="net-status-pill" title="PWA Bağlantı Durumu">
+          <span class="net-dot"></span><span>Çevrimiçi</span>
+        </span>
+        <button class="sos-btn" onclick="navigateTo('emergency')" title="Acil Triyaj, CPR & EKG">
+          <i data-lucide="siren"></i><span class="sos-label">ACİL</span>
+        </button>
         <div class="search-trigger" onclick="openGlobalSearch()">
           <i data-lucide="search"></i>
-          <span class="search-hint">Ara... (⌘K)</span>
+          <span class="search-hint">Komut / Ara... (⌘K)</span>
         </div>
+        <button class="theme-toggle-btn" id="topbar-theme-btn" onclick="UI.toggleTheme()" title="Tema Değiştir">
+          <i data-lucide="moon"></i>
+        </button>
         <button class="icon-btn" onclick="navigateTo('reminders')" title="Hatırlatıcılar">
           <i data-lucide="bell"></i>
           <span class="badge" id="reminder-badge" style="display:none">0</span>
@@ -285,56 +252,36 @@
       </div>
     </header>
 
-    <!-- Page Content -->
-    <div class="page-content" id="page-content">
-      <!-- Dinamik içerik buraya yüklenecek -->
-    </div>
+    <div class="page-content" id="page-content"></div>
   </main>
 
-  <!-- Mobile Bottom Nav -->
   <nav class="mobile-bottom-nav" id="mobile-bottom-nav">
-    <button class="mobile-nav-item active" data-page="dashboard" onclick="navigateTo('dashboard')">
-      <i data-lucide="layout-dashboard"></i>
-      <span>Anasayfa</span>
-    </button>
-    <button class="mobile-nav-item" data-page="patients" onclick="navigateTo('patients')" id="mobile-patients-btn">
-      <i data-lucide="heart-pulse"></i>
-      <span>Hastalar</span>
-    </button>
-    <button class="mobile-nav-item" data-page="calculator" onclick="navigateTo('calculator')">
-      <i data-lucide="calculator"></i>
-      <span>Hesaplayıcı</span>
-    </button>
-    <button class="mobile-nav-item" data-page="academy" onclick="navigateTo('academy')" id="mobile-academy-btn">
-      <i data-lucide="graduation-cap"></i>
-      <span>Eğitim</span>
-    </button>
-    <button class="mobile-nav-item" data-page="profile" onclick="navigateTo('profile')">
-      <i data-lucide="user"></i>
-      <span>Profil</span>
-    </button>
+    <button class="mobile-nav-item active" data-page="dashboard" onclick="navigateTo('dashboard')"><i data-lucide="layout-dashboard"></i><span>Anasayfa</span></button>
+    <button class="mobile-nav-item" data-page="patients" onclick="navigateTo('patients')" id="mobile-patients-btn"><i data-lucide="heart-pulse"></i><span>Hastalar</span></button>
+    <button class="mobile-nav-item" data-page="emergency" onclick="navigateTo('emergency')"><i data-lucide="siren"></i><span>Acil</span></button>
+    <button class="mobile-nav-item" data-page="academy" onclick="navigateTo('academy')" id="mobile-academy-btn"><i data-lucide="graduation-cap"></i><span>Eğitim</span></button>
+    <button class="mobile-nav-item" data-page="calculator" onclick="navigateTo('calculator')"><i data-lucide="calculator"></i><span>Hesapla</span></button>
   </nav>
 </div>
 
-<!-- ========== GLOBAL SEARCH MODAL ========== -->
-<div id="global-search-modal" class="modal-overlay hidden">
-  <div class="search-modal">
-    <div class="search-modal-header">
+<!-- ========== SPOTLIGHT COMMAND PALETTE (⌘K) ========== -->
+<div id="global-search-modal" class="modal-overlay hidden" onclick="if(event.target===this) CommandPalette.close()">
+  <div class="cmd-modal">
+    <div class="cmd-input-row">
       <i data-lucide="search"></i>
-      <input type="text" id="global-search-input" placeholder="Hasta, ilaç, hastalık, not ara..." autofocus />
-      <button onclick="closeGlobalSearch()" class="close-btn-sm"><i data-lucide="x"></i></button>
+      <input type="text" id="cmd-palette-input" placeholder="Komut çalıştır veya hasta, ilaç, hastalık, lab ara..." oninput="CommandPalette.render(this.value)" autocomplete="off" />
+      <button onclick="CommandPalette.close()" class="close-btn-sm"><i data-lucide="x"></i></button>
     </div>
-    <div class="search-modal-results" id="search-results">
-      <div class="search-empty">
-        <i data-lucide="search"></i>
-        <p>Aramak istediğinizi yazın</p>
-      </div>
+    <div class="cmd-results" id="cmd-palette-results"></div>
+    <div class="cmd-footer">
+      <div><span class="cmd-kbd">↑</span> <span class="cmd-kbd">↓</span> gezin · <span class="cmd-kbd">↵</span> aç</div>
+      <div><span class="cmd-kbd">ESC</span> kapat</div>
     </div>
   </div>
 </div>
 
 <!-- ========== GENERIC MODAL ========== -->
-<div id="generic-modal" class="modal-overlay hidden">
+<div id="generic-modal" class="modal-overlay hidden" onclick="if(event.target===this) closeModal()">
   <div class="modal-box" id="modal-box">
     <div class="modal-header" id="modal-header">
       <h3 id="modal-title">Başlık</h3>
@@ -359,6 +306,11 @@
 <script src="js/modules/dashboard.js"></script>
 <script src="js/modules/patients.js"></script>
 <script src="js/modules/cases.js"></script>
+<script src="js/modules/icuBoard.js"></script>
+<script src="js/modules/bodyMap.js"></script>
+<script src="js/modules/appointments.js"></script>
+<script src="js/modules/emergency.js"></script>
+<script src="js/modules/symptomChecker.js"></script>
 <script src="js/modules/calculator.js"></script>
 <script src="js/modules/labInfo.js"></script>
 <script src="js/modules/drugBank.js"></script>

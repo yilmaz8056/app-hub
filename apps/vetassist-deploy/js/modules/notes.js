@@ -108,7 +108,10 @@ const Notes = {
           <input type="text" id="note-title" placeholder="Not başlığı..." required />
         </div>
         <div class="form-group">
-          <label>İçerik</label>
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <label>İçerik</label>
+            <button type="button" class="btn btn-ghost btn-sm voice-btn" onclick="UI.startDictation('note-content', this)"><i data-lucide="mic"></i>Sesle Yaz</button>
+          </div>
           <textarea id="note-content" rows="6" placeholder="Not içeriği..." style="width:100%; resize: vertical; padding: 0.75rem; border: 1.5px solid var(--border); border-radius: var(--radius); font-family: inherit; font-size: var(--font-size-sm); outline: none; background: var(--surface);"></textarea>
         </div>
         <div class="form-row">
@@ -166,7 +169,10 @@ const Notes = {
           <input type="text" id="edit-note-title" value="${note.title}" style="width: 100%; padding: 0.75rem; border: 1.5px solid var(--border); border-radius: var(--radius); font-family: inherit; background: var(--surface);" />
         </div>
         <div class="form-group">
-          <label>İçerik</label>
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <label>İçerik</label>
+            <button type="button" class="btn btn-ghost btn-sm voice-btn" onclick="UI.startDictation('edit-note-content', this)"><i data-lucide="mic"></i>Sesle Yaz</button>
+          </div>
           <textarea id="edit-note-content" rows="8" style="width:100%; resize: vertical; padding: 0.75rem; border: 1.5px solid var(--border); border-radius: var(--radius); font-family: inherit; font-size: var(--font-size-sm); outline: none; background: var(--surface);">${note.content}</textarea>
         </div>
         <div style="margin-top: var(--space-3); font-size: 11px; color: var(--text-muted);">
@@ -257,7 +263,7 @@ const Reminders = {
           ${items.map(r => `
             <div class="list-item ${r.done ? 'opacity-50' : ''}">
               <div style="width: 40px; height: 40px; background: var(--${color}-ghost); color: var(--${color}); border-radius: var(--radius); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                <i data-lucide="${r.type === 'vaccine' ? 'syringe' : r.type === 'appointment' ? 'calendar' : 'bell'}"></i>
+                <i data-lucide="${(r.type === 'vaccine' || r.type === 'vaccination') ? 'syringe' : r.type === 'appointment' ? 'calendar' : r.type === 'medication' ? 'pill' : 'bell'}"></i>
               </div>
               <div class="list-item-body">
                 <div class="list-item-title">${r.message}</div>

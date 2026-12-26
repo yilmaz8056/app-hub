@@ -1,0 +1,28 @@
+{
+  "name": "VetAssist Pro v3.0 – Veterinerlik Asistanı",
+  "short_name": "VetAssist Pro",
+  "description": "Veteriner hekimler ve öğrenciler için hastane sınıfı klinik karar desteği, yatış/ICU akış tahtası, canlı EKG, kalp sesi sentezleyici, kan gazı analizörü ve eğitim platformu.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b1c30",
+  "theme_color": "#0e7c7b",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%230b1c30'/%3E%3Cpath d='M48 80 C48 56 64 40 80 40 C88 40 96 48 96 48 C96 48 104 40 112 40 C128 40 144 56 144 80 C144 104 96 152 96 152 C96 152 48 104 48 80Z' fill='%2314a8a6'/%3E%3Cpath d='M96 72 L96 120 M72 96 L120 96' stroke='white' stroke-width='10' stroke-linecap='round'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    }
+  ],
+  "shortcuts": [
+    { "name": "Acil Triyaj & EKG", "url": "./index.html#emergency", "icons": [{ "src": "./assets/icon.svg", "sizes": "any" }] },
+    { "name": "Yatış / ICU Akış", "url": "./index.html#icu-board", "icons": [{ "src": "./assets/icon.svg", "sizes": "any" }] },
+    { "name": "Klinik Hesaplayıcı", "url": "./index.html#calculator", "icons": [{ "src": "./assets/icon.svg", "sizes": "any" }] }
+  ]
+}

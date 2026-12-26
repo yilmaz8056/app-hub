@@ -151,29 +151,29 @@ window.APPHUB_DEFAULTS = {
     },
     {
       id: 'vetassist-deploy',
-      name: 'VetAssist',
+      name: 'VetAssist Pro',
       folder: 'vetassist-deploy',
       localPath: './apps/vetassist-deploy/index.html',
       liveUrl: '',
-      repoUrl: '',
+      repoUrl: 'https://github.com/yilmaz8056/vetassist-pro',
       icon: '🩺',
-      accent: '#0ea5e9',
+      accent: '#0e7c7b',
       category: 'vet',
       status: 'live',
-      pwa: false,
+      pwa: true,
       favorite: true,
       createdAt: '2026-12-09',
-      updatedAt: '2026-12-09',
-      version: 'v1.0',
-      description: 'Veteriner hekimler ve öğrenciler için hasta yönetimi, klinik hesaplamalar, ilaç bilgi bankası ve eğitim modülleri.',
-      tags: ['Netlify', 'Klinik', 'İlaç Dozu', 'Veterinerlik'],
+      updatedAt: '2026-12-26',
+      version: 'v3.0',
+      description: 'Veteriner hekimler ve öğrenciler için ICU yatış akış tahtası, canlı EKG monitörü, Web Audio kalp sesi sentezleyici, kan gazı analizörü, diferansiyel tanı, ilaç etkileşim kontrolcüsü ve offline PWA.',
+      tags: ['Vercel', 'PWA', 'ICU', 'EKG', 'Klinik', 'Veterinerlik'],
       tasks: [
-        { id: 't1', text: 'Netlify deploy yapılandırması hazırlandı', done: true },
-        { id: 't2', text: 'Canlı Netlify linkini buraya kaydet', done: false },
-        { id: 't3', text: 'PWA manifest ve offline destek ekle', done: false }
+        { id: 't1', text: 'VetAssist Pro v3.0 (ICU, Canlı EKG, Kalp Sesleri, Kan Gazı) tamamlandı', done: true },
+        { id: 't2', text: 'Offline PWA manifest ve service worker eklendi', done: true },
+        { id: 't3', text: 'Standalone GitHub deposu ve Vercel yapılandırması hazırlandı', done: true }
       ],
       notes: [
-        { date: '2026-12-09', text: 'Deploy paketi oluşturuldu (netlify.toml).' }
+        { date: '2026-12-26', text: 'VetAssist Pro v3.0 yükseltmesi tamamlandı ve AppHub ile senkronize edildi.' }
       ]
     },
     {
