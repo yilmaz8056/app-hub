@@ -154,7 +154,7 @@ window.APPHUB_DEFAULTS = {
       name: 'VetAssist Pro',
       folder: 'vetassist-deploy',
       localPath: './apps/vetassist-deploy/index.html',
-      liveUrl: '',
+      liveUrl: 'https://vetassist-pro-beta.vercel.app/',
       repoUrl: 'https://github.com/yilmaz8056/vetassist-pro',
       icon: '🩺',
       accent: '#0e7c7b',
@@ -173,6 +173,7 @@ window.APPHUB_DEFAULTS = {
         { id: 't3', text: 'Standalone GitHub deposu ve Vercel yapılandırması hazırlandı', done: true }
       ],
       notes: [
+        { date: '2026-12-26', text: 'Vercel canlı yayına alındı: https://vetassist-pro-beta.vercel.app/' },
         { date: '2026-12-26', text: 'VetAssist Pro v3.0 yükseltmesi tamamlandı ve AppHub ile senkronize edildi.' }
       ]
     },
