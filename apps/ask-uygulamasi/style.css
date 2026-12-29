@@ -2701,6 +2701,174 @@ button {
     .bento-tile strong { font-size: 9.5px; }
 }
 
+/* ============================================================
+   ETHEREAL v7.0 — LIVING SANCTUARY STUDIO STYLES
+   ============================================================ */
+
+/* Mood daily 1-line note */
+.mood-note-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+}
+.mood-note-row .ethereal-input {
+    padding: 8px 12px;
+    font-size: 12.5px;
+    border-radius: 999px;
+}
+.mood-day-dot { cursor: pointer; transition: transform 0.16s, border-color 0.18s; border: 1px solid transparent; }
+.mood-day-dot:hover { border-color: var(--c-primary); transform: translateY(-1px); }
+
+/* Living Botanical Garden */
+.garden-stage {
+    position: relative;
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid var(--border-subtle);
+    box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.25);
+}
+#garden-canvas {
+    width: 100%;
+    height: 230px;
+    display: block;
+    cursor: pointer;
+}
+.garden-tooltip {
+    position: absolute;
+    left: 50%;
+    bottom: 10px;
+    transform: translateX(-50%);
+    max-width: 90%;
+    padding: 7px 13px;
+    border-radius: 999px;
+    background: rgba(12, 10, 22, 0.88);
+    color: #fffaf2;
+    border: 1px solid rgba(226, 180, 120, 0.45);
+    font-size: 11.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    pointer-events: none;
+    animation: fadePop 0.22s var(--ease);
+}
+
+/* Voice Whispers Vault */
+.voice-wave-wrap {
+    padding: 10px;
+    border-radius: 16px;
+    background: var(--surface-soft);
+    border: 1px solid var(--border-subtle);
+}
+#voice-wave-canvas {
+    width: 100%;
+    height: 48px;
+    display: block;
+}
+.voice-row {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 11px 12px;
+    border-radius: 16px;
+    background: var(--surface-soft);
+    border: 1px solid var(--border-subtle);
+}
+.voice-play-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--c-primary), var(--c-accent));
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+}
+.voice-play-btn.playing { animation: gentleBeat 1.2s infinite ease-in-out; }
+.voice-play-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.voice-meta { flex: 1; min-width: 0; }
+.voice-meta strong { display: block; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.voice-meta small { font-size: 11px; color: var(--c-muted); }
+
+/* Vintage Passport Stamps */
+.stamps-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+.passport-stamp {
+    position: relative;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 2px dashed var(--c-primary);
+    background: var(--surface-soft);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 6px;
+    cursor: pointer;
+    transform: rotate(var(--st-rot, -4deg));
+    transition: transform 0.22s var(--ease), background 0.2s;
+}
+.passport-stamp:hover { transform: rotate(0deg) scale(1.05); }
+.passport-stamp.dream {
+    border-color: var(--c-subtle);
+    opacity: 0.65;
+}
+.passport-stamp.visited {
+    border-style: double;
+    border-width: 3px;
+    background: var(--surface-strong);
+    box-shadow: var(--shadow-sm);
+}
+.passport-stamp strong {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--c-primary);
+    line-height: 1.1;
+}
+.passport-stamp.dream strong { color: var(--c-muted); }
+.passport-stamp small {
+    font-size: 8.5px;
+    color: var(--c-muted);
+    margin-top: 3px;
+    font-weight: 700;
+}
+
+/* Celestial 8x8 Music Box */
+.melody-grid {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 5px;
+    padding: 10px;
+    border-radius: 18px;
+    background: rgba(10, 9, 18, 0.45);
+    border: 1px solid var(--border-subtle);
+}
+.mel-cell {
+    aspect-ratio: 1;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    transition: transform 0.12s, background 0.16s, box-shadow 0.16s;
+}
+.mel-cell.on {
+    background: linear-gradient(135deg, var(--c-primary), var(--c-accent));
+    border-color: #fff6e6;
+    box-shadow: 0 0 12px rgba(226, 180, 120, 0.55);
+}
+.mel-cell.playhead {
+    outline: 2px solid #fde68a;
+    transform: scale(1.06);
+}
+.mel-cell:active { transform: scale(0.88); }
+
 /* ---- Floating Hearts & Confetti ---- */
 .floating-heart {
     position: fixed;

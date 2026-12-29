@@ -8,9 +8,11 @@
 
     const STATE_KEY = 'ethereal_v4_state';
     const MEM_FALLBACK_KEY = 'ethereal_v4_mem_fallback';
+    const VOICE_FALLBACK_KEY = 'ethereal_v7_voice_fallback';
     const DB_NAME = 'EtherealMemoriesDB';
-    const DB_VERSION = 1;
+    const DB_VERSION = 2;
     const STORE_NAME = 'memories';
+    const VOICE_STORE = 'voices';
 
     function escapeHtml(str) {
         if (str === null || str === undefined) return '';
@@ -46,7 +48,7 @@
         const defaultMixer = {};
         (C.mixerChannels || []).forEach(ch => { defaultMixer[ch.id] = ch.defaultLevel; });
         return {
-            version: 6,
+            version: 7,
             profile: {
                 partner1: 'Sen',
                 partner2: 'Ben',
@@ -79,6 +81,9 @@
             moods: {},
             coupons: C.defaultCoupons.map(c => Object.assign({}, c)),
             promises: C.defaultPromises.map(p => Object.assign({}, p)),
+            stamps: (C.defaultStamps || []).map(s => Object.assign({}, s)),
+            garden: { streak: 0, lastWatered: null, waterCount: 0 },
+            melody: { hex: '0104102008024001', tempo: 380 },
             customReasons: [],
             favoriteQuotes: [],
             awards: {},
@@ -89,6 +94,7 @@
                 syncRituals: 0,
                 giftsSent: 0,
                 ritualsDone: 0,
+                voicesRecorded: 0,
                 fortunesCracked: 0,
                 wheelSpins: 0,
                 quizzesPlayed: 0,
@@ -106,7 +112,7 @@
         if (!raw || typeof raw !== 'object') return def;
 
         const merged = Object.assign({}, def, raw);
-        merged.version = 6;
+        merged.version = 7;
         merged.profile = Object.assign({}, def.profile, raw.profile || {});
         merged.aura = mapLegacyAura(raw.aura);
         merged.countdown = Object.assign({}, def.countdown, raw.countdown || {});
@@ -117,6 +123,9 @@
         merged.moods = raw.moods && typeof raw.moods === 'object' ? raw.moods : {};
         merged.coupons = Array.isArray(raw.coupons) && raw.coupons.length ? raw.coupons : def.coupons;
         merged.promises = Array.isArray(raw.promises) ? raw.promises : def.promises;
+        merged.stamps = Array.isArray(raw.stamps) ? raw.stamps : def.stamps;
+        merged.garden = Object.assign({}, def.garden, raw.garden || {});
+        merged.melody = Object.assign({}, def.melody, raw.melody || {});
         merged.customReasons = Array.isArray(raw.customReasons) ? raw.customReasons : [];
         merged.favoriteQuotes = Array.isArray(raw.favoriteQuotes) ? raw.favoriteQuotes : [];
         merged.awards = raw.awards && typeof raw.awards === 'object' && !Array.isArray(raw.awards) ? raw.awards : {};
@@ -211,6 +220,9 @@
                     const db = ev.target.result;
                     if (!db.objectStoreNames.contains(STORE_NAME)) {
                         db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+                    }
+                    if (!db.objectStoreNames.contains(VOICE_STORE)) {
+                        db.createObjectStore(VOICE_STORE, { keyPath: 'id' });
                     }
                 };
                 req.onsuccess = function (ev) { resolve(ev.target.result); };
@@ -361,13 +373,95 @@
         }
     }
 
+    function readFallbackVoices() {
+        return safeJsonParse(localStorage.getItem(VOICE_FALLBACK_KEY), []) || [];
+    }
+
+    function writeFallbackVoices(list) {
+        try {
+            localStorage.setItem(VOICE_FALLBACK_KEY, JSON.stringify(list));
+            return true;
+        } catch (e) {
+            return false;
+        }
+    }
+
+    async function getAllVoices() {
+        const db = await openDB();
+        if (!db || !db.objectStoreNames.contains(VOICE_STORE)) return readFallbackVoices();
+        return new Promise(resolve => {
+            try {
+                const tx = db.transaction(VOICE_STORE, 'readonly');
+                const req = tx.objectStore(VOICE_STORE).getAll();
+                req.onsuccess = () => {
+                    const rows = Array.isArray(req.result) ? req.result : [];
+                    rows.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+                    resolve(rows);
+                };
+                req.onerror = () => resolve(readFallbackVoices());
+            } catch (e) { resolve(readFallbackVoices()); }
+        });
+    }
+
+    async function putVoice(v) {
+        const item = Object.assign({ id: genId('vc'), createdAt: new Date().toISOString() }, v);
+        const db = await openDB();
+        if (!db || !db.objectStoreNames.contains(VOICE_STORE)) {
+            const list = readFallbackVoices().filter(x => x.id !== item.id);
+            list.unshift(item);
+            if (!writeFallbackVoices(list)) throw new Error('Ses kaydı için depolama alanı doldu.');
+            return item;
+        }
+        return new Promise((resolve, reject) => {
+            try {
+                const tx = db.transaction(VOICE_STORE, 'readwrite');
+                tx.objectStore(VOICE_STORE).put(item);
+                tx.oncomplete = () => resolve(item);
+                tx.onerror = () => reject(tx.error || new Error('Ses kaydedilemedi.'));
+            } catch (e) { reject(e); }
+        });
+    }
+
+    async function deleteVoice(id) {
+        const db = await openDB();
+        if (!db || !db.objectStoreNames.contains(VOICE_STORE)) {
+            writeFallbackVoices(readFallbackVoices().filter(x => x.id !== id));
+            return;
+        }
+        return new Promise(resolve => {
+            try {
+                const tx = db.transaction(VOICE_STORE, 'readwrite');
+                tx.objectStore(VOICE_STORE).delete(id);
+                tx.oncomplete = () => resolve();
+                tx.onerror = () => resolve();
+            } catch (e) { resolve(); }
+        });
+    }
+
+    async function clearVoices() {
+        const db = await openDB();
+        if (!db || !db.objectStoreNames.contains(VOICE_STORE)) {
+            localStorage.removeItem(VOICE_FALLBACK_KEY);
+            return;
+        }
+        return new Promise(resolve => {
+            try {
+                const tx = db.transaction(VOICE_STORE, 'readwrite');
+                tx.objectStore(VOICE_STORE).clear();
+                tx.oncomplete = () => resolve();
+                tx.onerror = () => resolve();
+            } catch (e) { resolve(); }
+        });
+    }
+
     async function init() {
         await openDB();
         const existingRaw = localStorage.getItem(STATE_KEY);
         if (existingRaw) {
             const state = normalizeState(safeJsonParse(existingRaw, null));
             const memories = await getAllMemories();
-            return { state, memories, migrated: false };
+            const voices = await getAllVoices();
+            return { state, memories, voices, migrated: false };
         }
 
         const { state, legacyMemories } = readLegacyMigration();
@@ -389,17 +483,20 @@
             }
         }
         const memories = await getAllMemories();
-        return { state, memories, migrated };
+        const voices = await getAllVoices();
+        return { state, memories, voices, migrated };
     }
 
     async function exportAll(state) {
         const memories = await getAllMemories();
+        const voices = await getAllVoices();
         const payload = {
             app: 'Ethereal',
-            version: 4,
+            version: 7,
             exportedAt: new Date().toISOString(),
             state,
-            memories
+            memories,
+            voices
         };
         const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
@@ -431,19 +528,28 @@
                     try {
                         await putMemory(m);
                         memoryCount++;
-                    } catch (e) {
-                        // continue restoring remaining items
-                    }
+                    } catch (e) { /* skip */ }
+                }
+            }
+        }
+        if (Array.isArray(parsed.voices)) {
+            await clearVoices();
+            for (let i = 0; i < parsed.voices.length; i++) {
+                const v = parsed.voices[i];
+                if (v && v.dataUrl) {
+                    try { await putVoice(v); } catch (e) { /* skip */ }
                 }
             }
         }
         const memories = await getAllMemories();
-        return { ok: true, state: nextState, memories, memoryCount };
+        const voices = await getAllVoices();
+        return { ok: true, state: nextState, memories, voices, memoryCount };
     }
 
     async function resetAll() {
         localStorage.removeItem(STATE_KEY);
         localStorage.removeItem(MEM_FALLBACK_KEY);
+        localStorage.removeItem(VOICE_FALLBACK_KEY);
         localStorage.removeItem('ethereal_cd');
         localStorage.removeItem('ethereal_mem');
         localStorage.removeItem('ethereal_let');
@@ -451,9 +557,10 @@
         localStorage.removeItem('ethereal_awd');
         localStorage.removeItem('ethereal_aura');
         await clearMemories();
+        await clearVoices();
         const state = getDefaultState();
         saveState(state);
-        return { state, memories: [] };
+        return { state, memories: [], voices: [] };
     }
 
     Ethereal.escapeHtml = escapeHtml;
@@ -470,6 +577,10 @@
         updateMemory: putMemory,
         deleteMemory,
         clearMemories,
+        getAllVoices,
+        addVoice: putVoice,
+        deleteVoice,
+        clearVoices,
         compressImage,
         exportAll,
         importAll,

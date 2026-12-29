@@ -734,6 +734,35 @@
         }
     }
 
+    function playMusicBoxNote(rowIdx) {
+        const audioCtx = ensureContext();
+        if (!audioCtx) return;
+        // High-to-low visual rows mapped to crystalline pentatonic C5..E6
+        const notes = [1318.51, 1174.66, 1046.50, 880.00, 783.99, 659.25, 587.33, 523.25];
+        const freq = notes[Math.max(0, Math.min(7, Number(rowIdx) || 0))];
+        const sc = sfxScale();
+        playSoftTone(audioCtx, audioCtx.destination, freq, 1.45, 0.055 * sc, 'sine');
+        playSoftTone(audioCtx, audioCtx.destination, freq * 2, 0.65, 0.016 * sc, 'triangle');
+    }
+
+    function playWaterDrop() {
+        const audioCtx = ensureContext();
+        if (!audioCtx) return;
+        const sc = sfxScale();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(420, now);
+        osc.frequency.exponentialRampToValueAtTime(980, now + 0.14);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.exponentialRampToValueAtTime(0.07 * sc, now + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.25);
+        setTimeout(() => playSoftTone(audioCtx, audioCtx.destination, 880, 0.7, 0.028 * sc, 'sine'), 90);
+    }
+
     function playTick() {
         const audioCtx = ensureContext();
         if (!audioCtx) return;
@@ -797,6 +826,8 @@
         playHarpNote,
         playPaperSlide,
         playBreathCue,
+        playMusicBoxNote,
+        playWaterDrop,
         playTick,
         playWaxBreak,
         getFrequencyData,

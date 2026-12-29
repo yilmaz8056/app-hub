@@ -397,8 +397,10 @@
             }
         }
 
+        let paused = false;
+
         function ensureLoop() {
-            if (!rafId) rafId = requestAnimationFrame(draw);
+            if (!rafId && !paused && !document.hidden) rafId = requestAnimationFrame(draw);
         }
 
         function init(canvasEl, cbs) {
@@ -454,7 +456,15 @@
             root.addEventListener('resize', resize);
         }
 
-        return { init, redraw: resize };
+        return {
+            init,
+            redraw: resize,
+            setPaused(isPaused) {
+                paused = Boolean(isPaused);
+                if (paused && rafId) { cancelAnimationFrame(rafId); rafId = null; }
+                else if (!paused) draw();
+            }
+        };
     })();
 
     // ---------------------------------------------------------
@@ -489,6 +499,9 @@
         }
 
         function encodeGift(raw) {
+            const mel = typeof raw.melody === 'string' && /^[0-9a-f]{16}$/i.test(raw.melody.trim())
+                ? raw.melody.trim().toLowerCase()
+                : '';
             const safe = {
                 v: 1,
                 from: String(raw.from || '').trim().slice(0, 32),
@@ -498,6 +511,7 @@
                 aura: String(raw.aura || 'noir').slice(0, 16),
                 couponTitle: String(raw.couponTitle || '').trim().slice(0, 50)
             };
+            if (mel) safe.melody = mel;
             const json = JSON.stringify(safe);
             return bytesToBase64Url(strToUtf8(json));
         }
@@ -510,6 +524,9 @@
                 const json = utf8ToStr(base64UrlToBytes(token));
                 const obj = JSON.parse(json);
                 if (!obj || typeof obj !== 'object' || !obj.msg) return null;
+                const mel = typeof obj.melody === 'string' && /^[0-9a-f]{16}$/i.test(obj.melody.trim())
+                    ? obj.melody.trim().toLowerCase()
+                    : '';
                 return {
                     v: 1,
                     from: String(obj.from || 'Aşkın').slice(0, 32),
@@ -517,7 +534,8 @@
                     msg: String(obj.msg || '').slice(0, 1200),
                     seal: String(obj.seal || 'rose').slice(0, 16),
                     aura: String(obj.aura || 'noir').slice(0, 16),
-                    couponTitle: String(obj.couponTitle || '').slice(0, 50)
+                    couponTitle: String(obj.couponTitle || '').slice(0, 50),
+                    melody: mel
                 };
             } catch (e) {
                 return null;
@@ -545,6 +563,9 @@
         function close() {
             const ov = document.getElementById('envelope-overlay');
             if (ov) ov.classList.add('hidden');
+            if (Ethereal.Studio && Ethereal.Studio.MelodyBox) {
+                Ethereal.Studio.MelodyBox.stop();
+            }
             currentOpts = null;
         }
 
@@ -574,22 +595,29 @@
             ctx.font = '600 22px "Plus Jakarta Sans", sans-serif';
             ctx.fillText(opts.dateLabel || '', 540, 314);
 
-            // Wrap letter paragraphs cleanly
+            // Wrap letter paragraphs cleanly preserving explicit newlines
             ctx.fillStyle = '#2b1b24';
             ctx.font = 'italic 500 40px "Cormorant Garamond", Georgia, serif';
-            const words = String(opts.content || '').replace(/\n/g, ' \n ').split(/\s+/);
+            const paragraphs = String(opts.content || '').split(/\r?\n/);
             const lines = [];
-            let line = '';
-            words.forEach(w => {
-                if (w === '\n') { lines.push(line); line = ''; return; }
-                const test = line ? line + ' ' + w : w;
-                if (ctx.measureText(test).width > 820 && line) { lines.push(line); line = w; }
-                else line = test;
+            paragraphs.forEach(p => {
+                const trimmed = p.trim();
+                if (!trimmed) { lines.push(''); return; }
+                const words = trimmed.split(/\s+/);
+                let line = '';
+                words.forEach(w => {
+                    const test = line ? line + ' ' + w : w;
+                    if (ctx.measureText(test).width > 820 && line) { lines.push(line); line = w; }
+                    else line = test;
+                });
+                if (line) lines.push(line);
             });
-            if (line) lines.push(line);
             const drawLines = lines.slice(0, 13);
             let y = 430;
-            drawLines.forEach(ln => { ctx.fillText(ln, 540, y); y += 54; });
+            drawLines.forEach(ln => {
+                if (ln) ctx.fillText(ln, 540, y);
+                y += ln ? 54 : 30;
+            });
 
             if (opts.from) {
                 ctx.fillStyle = '#b83b64';
@@ -667,6 +695,9 @@
                 setTimeout(() => {
                     wrap.classList.add('letter-out');
                     if (Ethereal.FX) Ethereal.FX.burstConfetti();
+                    if (opts.melody && Ethereal.Studio && Ethereal.Studio.MelodyBox) {
+                        Ethereal.Studio.MelodyBox.playHex(opts.melody, 400);
+                    }
                     if (typeof opts.onOpened === 'function') opts.onOpened();
                 }, 620);
             };

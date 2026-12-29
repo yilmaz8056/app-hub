@@ -190,6 +190,9 @@
     // ---------------------------------------------------------
     let state = null;
     let memories = [];
+    let voices = [];
+    let activeVoiceAudio = null;
+    let activeVoiceId = null;
     let activeTab = 'home';
     let dailyOffset = 0;
     let currentQuoteText = '';
@@ -339,6 +342,10 @@
 
         if (Ethereal.Magic && Ethereal.Magic.LivingOrb) {
             Ethereal.Magic.LivingOrb.setPaused(tabId !== 'home');
+            Ethereal.Magic.DualTouchSync.setPaused(tabId !== 'home');
+        }
+        if (Ethereal.Studio && Ethereal.Studio.LivingGarden) {
+            Ethereal.Studio.LivingGarden.setPaused(tabId !== 'vault');
         }
         if (tabId === 'home' && Ethereal.Magic) {
             setTimeout(() => {
@@ -353,6 +360,12 @@
             }, 60);
         } else if (tabId === 'timeline') {
             setTimeout(() => renderStarMap(), 60);
+        } else if (tabId === 'vault') {
+            setTimeout(() => {
+                if (Ethereal.Studio && Ethereal.Studio.LivingGarden) {
+                    Ethereal.Studio.LivingGarden.redraw();
+                }
+            }, 60);
         }
     }
 
@@ -624,7 +637,8 @@
         container.querySelectorAll('[data-mood-id]').forEach(btn => {
             btn.onclick = () => {
                 const moodId = btn.getAttribute('data-mood-id');
-                state.moods[todayKey] = { mood: moodId, updatedAt: new Date().toISOString() };
+                const existingNote = (state.moods[todayKey] && state.moods[todayKey].note) || '';
+                state.moods[todayKey] = { mood: moodId, note: existingNote, updatedAt: new Date().toISOString() };
                 save();
                 renderMoods();
                 vibrate(30);
@@ -635,6 +649,7 @@
 
         const badge = $('mood-today-badge');
         const replyBox = $('mood-reply-box');
+        const noteInp = $('mood-note-input');
         if (todayEntry) {
             const info = C.moods.find(x => x.id === todayEntry.mood);
             if (info) {
@@ -642,13 +657,14 @@
                 replyBox.classList.remove('hidden');
                 $('mood-feedback').textContent = info.message;
                 $('mood-action-hint').textContent = `Küçük öneri: ${info.action}`;
+                if (noteInp) noteInp.value = todayEntry.note || '';
             }
         } else {
             badge.textContent = 'Seçilmedi';
             replyBox.classList.add('hidden');
         }
 
-        // Last 7 days strip
+        // Last 7 days strip (tappable to view past mood + note)
         const strip = $('mood-week-strip');
         const dayNames = ['Pz', 'Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct'];
         const cells = [];
@@ -659,13 +675,23 @@
             const ent = state.moods[k];
             const info = ent ? C.moods.find(x => x.id === ent.mood) : null;
             cells.push(`
-                <div class="mood-day-dot" title="${formatTurkishDate(k)}">
+                <button type="button" class="mood-day-dot" data-mood-day="${k}" title="${formatTurkishDate(k)}">
                     <span class="md-e">${info ? info.emoji : '·'}</span>
                     <span class="md-l">${dayNames[d.getDay()]}</span>
-                </div>
+                </button>
             `);
         }
         strip.innerHTML = cells.join('');
+        strip.querySelectorAll('[data-mood-day]').forEach(btn => {
+            btn.onclick = () => {
+                const k = btn.getAttribute('data-mood-day');
+                const ent = state.moods[k];
+                if (!ent) return toast(`${formatTurkishDate(k)}: Kayıt yok`);
+                const info = C.moods.find(x => x.id === ent.mood);
+                const msg = `${formatTurkishDate(k)} • ${info ? info.emoji + ' ' + info.label : ''}${ent.note ? ' — “' + ent.note + '”' : ''}`;
+                toast(msg, { duration: 3800 });
+            };
+        });
     }
 
     // ---- Timeline & Capsule Renders ----
@@ -870,7 +896,7 @@
                 if (!l) return;
                 openConfirm('Mektubu Sil', `"${l.title}" kalıcı olarak silinsin mi?`, 'Sil', () => {
                     state.letters = state.letters.filter(x => x.id !== id);
-                    save(); renderLetters(); toast('Mektup silindi');
+                    save(); renderLetters(); syncOrbAndGarden(); toast('Mektup silindi');
                 }, true);
             };
         });
@@ -921,7 +947,7 @@
                 createdAt: new Date().toISOString(),
                 opened: false
             });
-            save(); closeModal(); renderLetters();
+            save(); closeModal(); renderLetters(); syncOrbAndGarden();
             Ethereal.Audio.playChime();
             toast('💌 Mektubun güvenle mühürlendi!');
             unlockAward('l_1');
@@ -1191,7 +1217,7 @@
                 if (!w) return;
                 w.done = !w.done;
                 w.doneAt = w.done ? new Date().toISOString() : null;
-                save(); renderWishes();
+                save(); renderWishes(); syncOrbAndGarden();
                 if (w.done) {
                     const r = e.target.getBoundingClientRect();
                     Ethereal.FX.burstConfetti(r.left + r.width / 2, r.top + r.height / 2);
@@ -1758,6 +1784,314 @@
         $('story-overlay').classList.add('hidden');
     }
 
+    // ---- Sync Helper for LivingOrb & LivingGarden ----
+    function syncOrbAndGarden() {
+        if (Ethereal.Magic && Ethereal.Magic.LivingOrb) {
+            Ethereal.Magic.LivingOrb.setStats({
+                memories: memories.length,
+                wishesDone: state.wishes.filter(w => w.done).length,
+                letters: state.letters.length
+            });
+        }
+        renderGardenCanvas();
+    }
+
+    // ---- Living Botanical Garden ----
+    function buildGardenItems() {
+        const items = [];
+        memories.slice(0, 10).forEach(m => {
+            items.push({ type: 'rose', label: `🌹 Anı: ${m.note || 'Güzel bir anımız'}`, sub: formatTurkishDate(m.date) });
+        });
+        state.wishes.filter(w => w.done).slice(0, 8).forEach(w => {
+            items.push({ type: 'lotus', label: `🪷 Gerçekleşen Hayal: ${w.text}`, sub: '' });
+        });
+        state.letters.slice(0, 6).forEach(l => {
+            items.push({ type: 'lavender', label: `🪻 Mektup: ${l.title}`, sub: formatTurkishDate(l.date) });
+        });
+        state.promises.filter(p => p.kept).slice(0, 4).forEach(p => {
+            items.push({ type: 'blossom', label: `🌸 Söz: ${p.text}`, sub: '' });
+        });
+        if ((state.garden.streak || 0) >= 3) {
+            items.push({ type: 'rare', label: `✨ Nadir Çiçek: ${state.garden.streak} günlük özen`, sub: '' });
+        }
+        if (!items.length) {
+            items.push({ type: 'blossom', label: '🌱 İlk tohumunuz — bir anı, hayal veya mektup ekleyin!', sub: '' });
+        }
+        return items;
+    }
+
+    function renderGardenCanvas() {
+        if (!Ethereal.Studio || !Ethereal.Studio.LivingGarden) return;
+        const badge = $('garden-streak-badge');
+        if (badge) badge.textContent = `${state.garden.streak || 0} gün seri`;
+        Ethereal.Studio.LivingGarden.setData(buildGardenItems(), state.garden.streak || 0);
+    }
+
+    function waterLivingGarden() {
+        const today = formatDateKey(new Date());
+        const last = state.garden.lastWatered;
+        if (last === today) {
+            Ethereal.Studio.LivingGarden.waterAnimation();
+            toast('💧 Bugün zaten suladın, çiçekler ferahladı!');
+            return;
+        }
+        const y = new Date(); y.setDate(y.getDate() - 1);
+        const yKey = formatDateKey(y);
+        state.garden.streak = (last === yKey) ? ((state.garden.streak || 0) + 1) : 1;
+        state.garden.lastWatered = today;
+        state.garden.waterCount = (state.garden.waterCount || 0) + 1;
+        save();
+        renderGardenCanvas();
+        Ethereal.Studio.LivingGarden.waterAnimation();
+        Ethereal.FX.burstConfetti();
+        toast(`💧 Bahçen sulandı! Seri: ${state.garden.streak} gün 🌸`);
+    }
+
+    // ---- Voice Whispers Vault ----
+    function formatDur(sec) {
+        const s = Math.max(0, Math.floor(sec || 0));
+        return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    }
+
+    function renderVoices() {
+        const list = $('voice-list');
+        if (!list) return;
+        if (!voices.length) {
+            list.innerHTML = `<div class="empty-state"><span class="es-emoji">🎙️</span>Henüz sesli fısıltı yok. İlk sesli notunu bırak!</div>`;
+            return;
+        }
+        const now = Date.now();
+        list.innerHTML = voices.map(v => {
+            const locked = v.unlockDate && now < parseLocalDate(v.unlockDate).getTime();
+            const isPlaying = activeVoiceId === v.id;
+            return `
+                <div class="voice-row">
+                    <button type="button" class="voice-play-btn ${isPlaying ? 'playing' : ''}" data-play-voice="${v.id}" ${locked ? 'disabled' : ''} aria-label="Oynat">
+                        <i class="fa-solid ${locked ? 'fa-lock' : (isPlaying ? 'fa-pause' : 'fa-play')}"></i>
+                    </button>
+                    <div class="voice-meta">
+                        <strong>${esc()(v.title)}</strong>
+                        <small>${locked ? `🔒 ${formatTurkishDate(v.unlockDate)} tarihinde açılacak` : `${esc()(v.mood || '💕')} • ${formatDur(v.durationSec)} • ${formatTurkishDate(String(v.createdAt || '').slice(0, 10))}`}</small>
+                    </div>
+                    <button type="button" class="micro-icon-btn danger" data-del-voice="${v.id}" aria-label="Sil">
+                        <i class="fa-regular fa-trash-can"></i>
+                    </button>
+                </div>
+            `;
+        }).join('');
+
+        list.querySelectorAll('[data-play-voice]').forEach(btn => {
+            btn.onclick = () => {
+                const id = btn.getAttribute('data-play-voice');
+                const v = voices.find(x => x.id === id);
+                if (!v) return;
+                if (activeVoiceAudio) {
+                    activeVoiceAudio.pause();
+                    activeVoiceAudio = null;
+                }
+                if (activeVoiceId === id) {
+                    activeVoiceId = null;
+                    renderVoices();
+                    return;
+                }
+                activeVoiceAudio = new Audio(v.dataUrl);
+                activeVoiceId = id;
+                activeVoiceAudio.onended = () => { activeVoiceId = null; activeVoiceAudio = null; renderVoices(); };
+                activeVoiceAudio.onerror = () => { activeVoiceId = null; activeVoiceAudio = null; toast('Ses kaydı oynatılamadı.'); renderVoices(); };
+                activeVoiceAudio.play().catch(() => { toast('Ses oynatılamadı.'); activeVoiceId = null; renderVoices(); });
+                renderVoices();
+            };
+        });
+
+        list.querySelectorAll('[data-del-voice]').forEach(btn => {
+            btn.onclick = () => {
+                const id = btn.getAttribute('data-del-voice');
+                const v = voices.find(x => x.id === id);
+                if (!v) return;
+                openConfirm('Ses Kaydını Sil', `"${v.title}" silinsin mi?`, 'Sil', async () => {
+                    if (activeVoiceId === id && activeVoiceAudio) { activeVoiceAudio.pause(); activeVoiceAudio = null; activeVoiceId = null; }
+                    await Ethereal.Storage.deleteVoice(id);
+                    voices = await Ethereal.Storage.getAllVoices();
+                    renderVoices();
+                    toast('Ses kaydı silindi');
+                }, true);
+            };
+        });
+    }
+
+    function openSaveVoiceModal(rec) {
+        openModal(`
+            <h3>Sesli Fısıltıyı Sakla</h3>
+            <p style="font-size:12.5px; color:var(--c-muted); margin-bottom:10px;">Süre: ${formatDur(rec.durationSec)}</p>
+            <div class="field-group">
+                <label>Başlık</label>
+                <input type="text" id="vc-in-title" class="ethereal-input" maxlength="60" placeholder="Örn: Yorgun Olduğunda Dinle 🌙">
+            </div>
+            <div class="feature-grid">
+                <div class="field-group">
+                    <label>Etiket</label>
+                    <input type="text" id="vc-in-mood" class="ethereal-input" maxlength="16" value="💕 Sevgi">
+                </div>
+                <div class="field-group">
+                    <label>Açılış Tarihi (opsiyonel)</label>
+                    <input type="date" id="vc-in-lock" class="ethereal-input">
+                </div>
+            </div>
+            <button type="button" class="liquid-btn full" id="vc-save-btn">Kasaya Kaydet</button>
+        `);
+        $('vc-save-btn').onclick = async () => {
+            const title = $('vc-in-title').value.trim() || 'Sesli Fısıltı';
+            try {
+                await Ethereal.Storage.addVoice({
+                    id: Ethereal.genId('vc'),
+                    title,
+                    mood: $('vc-in-mood').value.trim() || '💕 Sevgi',
+                    unlockDate: $('vc-in-lock').value || '',
+                    dataUrl: rec.dataUrl,
+                    mimeType: rec.mimeType,
+                    durationSec: rec.durationSec,
+                    createdAt: new Date().toISOString()
+                });
+                voices = await Ethereal.Storage.getAllVoices();
+                state.stats.voicesRecorded = (state.stats.voicesRecorded || 0) + 1;
+                save(); closeModal(); renderVoices();
+                toast('🎙️ Sesli fısıltın kaydedildi!');
+                unlockAward('v_1');
+            } catch (e) { toast(e.message || 'Ses kaydedilemedi.'); }
+        };
+    }
+
+    // ---- Vintage Passport Stamps ----
+    function renderStamps() {
+        const grid = $('stamps-grid');
+        if (!grid) return;
+        const custom = state.stamps || [];
+        const autoLocs = memories
+            .map(m => (m.location || '').trim())
+            .filter(Boolean)
+            .filter((loc, i, arr) => arr.findIndex(x => x.toLocaleLowerCase('tr-TR') === loc.toLocaleLowerCase('tr-TR')) === i)
+            .filter(loc => !custom.some(s => s.place.toLocaleLowerCase('tr-TR') === loc.toLocaleLowerCase('tr-TR')))
+            .map(loc => ({ id: 'auto_' + loc, place: loc, date: '', visited: true, auto: true }));
+
+        const all = custom.concat(autoLocs);
+        if (!all.length) {
+            grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">Henüz damga yok.</div>`;
+            return;
+        }
+        const rots = [-6, 4, -3, 7, -5, 2];
+        grid.innerHTML = all.map((st, idx) => `
+            <button type="button" class="passport-stamp ${st.visited ? 'visited' : 'dream'}" style="--st-rot:${rots[idx % rots.length]}deg;" data-stamp-id="${esc()(st.id)}">
+                <strong>${esc()(st.place)}</strong>
+                <small>${st.visited ? (st.date ? formatTurkishDate(st.date) : 'GİDİLDİ ✓') : 'HAYAL ✨'}</small>
+            </button>
+        `).join('');
+
+        grid.querySelectorAll('[data-stamp-id]').forEach(btn => {
+            btn.onclick = () => {
+                const id = btn.getAttribute('data-stamp-id');
+                if (id.startsWith('auto_')) return toast('Bu damga Polaroid albümündeki konumdan otomatik eklendi 📸');
+                const st = state.stamps.find(x => x.id === id);
+                if (!st) return;
+                if (!st.visited) {
+                    st.visited = true;
+                    st.date = formatDateKey(new Date());
+                    save(); renderStamps();
+                    Ethereal.FX.burstConfetti();
+                    Ethereal.Audio.playChime();
+                    toast(`🛂 ${st.place} pasaportuna damgalandı!`);
+                } else {
+                    const idx = state.stamps.findIndex(x => x.id === id);
+                    const removed = state.stamps.splice(idx, 1)[0];
+                    save(); renderStamps();
+                    toast('Damga silindi', {
+                        onUndo: () => { state.stamps.splice(idx, 0, removed); save(); renderStamps(); }
+                    });
+                }
+            };
+        });
+    }
+
+    function openAddStampModal() {
+        openModal(`
+            <h3>Yeni Pasaport Damgası</h3>
+            <div class="field-group">
+                <label>Şehir veya Mekân</label>
+                <input type="text" id="st-in-place" class="ethereal-input" maxlength="24" placeholder="Örn: Roma, Alaçatı, Kaş">
+            </div>
+            <div class="field-group">
+                <label>Tarih (opsiyonel)</label>
+                <input type="date" id="st-in-date" class="ethereal-input">
+            </div>
+            <label class="toggle-line">
+                <input type="checkbox" id="st-in-visited" checked>
+                <span>Gidildi olarak damgala (işaretsizse Hayal olur)</span>
+            </label>
+            <button type="button" class="liquid-btn full" id="st-save-btn">Damgayı Ekle</button>
+        `);
+        $('st-save-btn').onclick = () => {
+            const place = $('st-in-place').value.trim();
+            if (!place) return toast('Lütfen bir şehir/mekân yaz.');
+            state.stamps.unshift({
+                id: Ethereal.genId('st'),
+                place,
+                date: $('st-in-date').value || '',
+                visited: $('st-in-visited').checked
+            });
+            save(); closeModal(); renderStamps();
+            toast('🛂 Damga eklendi!');
+        };
+    }
+
+    // ---- Celestial 8x8 Music Box ----
+    let melodyPlayCol = -1;
+    function renderMelodyBox() {
+        if (!Ethereal.Studio || !Ethereal.Studio.MelodyBox) return;
+        const bar = $('melody-preset-bar');
+        const gridEl = $('melody-grid');
+        if (!bar || !gridEl) return;
+
+        const presets = Ethereal.CONTENT.melodyPresets || [];
+        bar.innerHTML = presets.map(p => `
+            <button type="button" class="filter-pill ${state.melody.hex === p.hex ? 'active' : ''}" data-mp="${p.id}">
+                ${p.icon} ${esc()(p.name)}
+            </button>
+        `).join('');
+        bar.querySelectorAll('[data-mp]').forEach(btn => {
+            btn.onclick = () => {
+                const p = presets.find(x => x.id === btn.getAttribute('data-mp'));
+                if (!p) return;
+                state.melody.hex = p.hex;
+                state.melody.tempo = p.tempo;
+                save(); renderMelodyBox();
+                toast(`🎼 "${p.name}" melodisi yüklendi`);
+            };
+        });
+
+        const grid = Ethereal.Studio.MelodyBox.decodeMelody(state.melody.hex);
+        const cells = [];
+        for (let r = 0; r < 8; r++) {
+            for (let c = 0; c < 8; c++) {
+                cells.push(`<button type="button" class="mel-cell ${grid[r][c] ? 'on' : ''} ${c === melodyPlayCol ? 'playhead' : ''}" data-mr="${r}" data-mc="${c}" aria-label="Nota ${r + 1}-${c + 1}"></button>`);
+            }
+        }
+        gridEl.innerHTML = cells.join('');
+        gridEl.querySelectorAll('.mel-cell').forEach(btn => {
+            btn.onclick = () => {
+                const r = Number(btn.getAttribute('data-mr'));
+                const c = Number(btn.getAttribute('data-mc'));
+                grid[r][c] = !grid[r][c];
+                state.melody.hex = Ethereal.Studio.MelodyBox.encodeMelody(grid);
+                save();
+                if (grid[r][c]) Ethereal.Audio.playMusicBoxNote(r);
+                btn.classList.toggle('on', grid[r][c]);
+            };
+        });
+
+        $('melody-tempo-btn').textContent = state.melody.tempo <= 330 ? 'Tempo: Orta' : 'Tempo: Yavaş';
+        const isPlay = Ethereal.Studio.MelodyBox.isPlaying();
+        $('melody-play-btn').innerHTML = isPlay ? '<i class="fa-solid fa-stop"></i> Durdur' : '<i class="fa-solid fa-play"></i> Çal';
+    }
+
     // ---- Zero-Backend Shareable Surprise Link Builder ----
     function openGiftBuilderModal() {
         let pickedSeal = 'rose';
@@ -1788,6 +2122,10 @@
                     ${Ethereal.CONTENT.waxSeals.map(s => `<button type="button" class="emoji-choice ${s.id === pickedSeal ? 'active' : ''}" data-gseal="${s.id}">${s.emoji}</button>`).join('')}
                 </div>
             </div>
+            <label class="toggle-line">
+                <input type="checkbox" id="gift-in-melody" checked>
+                <span>🎼 Müzik Kutumuz’daki melodiyi de zarfa ekle</span>
+            </label>
             <button type="button" class="liquid-btn full" id="gift-create-btn"><i class="fa-solid fa-link"></i> Mühürlü Linki Oluştur</button>
             <div id="gift-result-area" class="hidden" style="margin-top:12px;">
                 <input type="text" id="gift-url-out" class="ethereal-input" readonly>
@@ -1812,7 +2150,8 @@
                 msg,
                 seal: pickedSeal,
                 aura: state.aura,
-                couponTitle: $('gift-in-cpn').value.trim()
+                couponTitle: $('gift-in-cpn').value.trim(),
+                melody: $('gift-in-melody').checked ? (state.melody && state.melody.hex) : ''
             });
             $('gift-url-out').value = url;
             $('gift-result-area').classList.remove('hidden');
@@ -1853,6 +2192,7 @@
             dateLabel: 'Sana Bir Sürpriz Geldi ✨',
             sealEmoji: sealObj.emoji,
             couponTitle: gift.couponTitle,
+            melody: gift.melody,
             onOpened: () => unlockAward('e_1'),
             onSave: () => {
                 state.letters.push({
@@ -2130,6 +2470,93 @@
                 toast(mins > 0 ? `🌙 Uyku zamanlayıcısı: ${mins} dk` : 'Uyku zamanlayıcısı kapatıldı');
             };
         });
+
+        // Living Garden, Voice Whispers, Stamps, Music Box & Mood Notes
+        $('garden-water-btn').onclick = waterLivingGarden;
+        $('garden-export-btn').onclick = async () => {
+            try {
+                await Ethereal.Studio.LivingGarden.exportPoster(coupleLabel());
+                toast('🌸 Bahçen PNG olarak indirildi!');
+            } catch (e) { toast('Görsel oluşturulamadı.'); }
+        };
+
+        $('mood-note-save-btn').onclick = () => {
+            const todayKey = formatDateKey(new Date());
+            if (!state.moods[todayKey]) return toast('Önce bugünkü ruh halini seç.');
+            state.moods[todayKey].note = $('mood-note-input').value.trim();
+            save();
+            toast('📝 Bugünün notu kaydedildi!');
+        };
+
+        $('voice-record-btn').onclick = async () => {
+            if (!Ethereal.Studio.VoiceRecorder.isSupported()) {
+                return toast('Tarayıcın mikrofon kaydını desteklemiyor.');
+            }
+            try {
+                $('voice-record-btn').classList.add('hidden');
+                $('voice-wave-wrap').classList.remove('hidden');
+                await Ethereal.Studio.VoiceRecorder.start(
+                    $('voice-wave-canvas'),
+                    (sec) => { $('voice-timer-badge').textContent = `● ${formatDur(sec)} / 1:00`; },
+                    () => { $('voice-stop-btn').click(); }
+                );
+            } catch (err) {
+                $('voice-record-btn').classList.remove('hidden');
+                $('voice-wave-wrap').classList.add('hidden');
+                $('voice-timer-badge').textContent = 'Hazır';
+                toast('Mikrofon izni verilmedi veya erişilemiyor.');
+            }
+        };
+        $('voice-cancel-btn').onclick = () => {
+            Ethereal.Studio.VoiceRecorder.cancel();
+            $('voice-record-btn').classList.remove('hidden');
+            $('voice-wave-wrap').classList.add('hidden');
+            $('voice-timer-badge').textContent = 'Hazır';
+        };
+        $('voice-stop-btn').onclick = async () => {
+            try {
+                const rec = await Ethereal.Studio.VoiceRecorder.stop();
+                $('voice-record-btn').classList.remove('hidden');
+                $('voice-wave-wrap').classList.add('hidden');
+                $('voice-timer-badge').textContent = 'Hazır';
+                openSaveVoiceModal(rec);
+            } catch (err) {
+                $('voice-record-btn').classList.remove('hidden');
+                $('voice-wave-wrap').classList.add('hidden');
+                $('voice-timer-badge').textContent = 'Hazır';
+            }
+        };
+
+        $('add-stamp-btn').onclick = openAddStampModal;
+
+        $('melody-play-btn').onclick = () => {
+            if (Ethereal.Studio.MelodyBox.isPlaying()) {
+                Ethereal.Studio.MelodyBox.stop();
+                melodyPlayCol = -1;
+                renderMelodyBox();
+            } else {
+                unlockAward('b_1');
+                Ethereal.Studio.MelodyBox.playHex(state.melody.hex, state.melody.tempo, (col) => {
+                    melodyPlayCol = col;
+                    document.querySelectorAll('#melody-grid .mel-cell').forEach(el => {
+                        el.classList.toggle('playhead', Number(el.getAttribute('data-mc')) === col);
+                    });
+                });
+                $('melody-play-btn').innerHTML = '<i class="fa-solid fa-stop"></i> Durdur';
+            }
+        };
+        $('melody-tempo-btn').onclick = () => {
+            state.melody.tempo = state.melody.tempo <= 330 ? 410 : 300;
+            save();
+            renderMelodyBox();
+        };
+        $('melody-clear-btn').onclick = () => {
+            Ethereal.Studio.MelodyBox.stop();
+            melodyPlayCol = -1;
+            state.melody.hex = '0000000000000000';
+            save();
+            renderMelodyBox();
+        };
 
         // Story Cinema, Gift Builder, Night Ritual, Favorites & Reason Jar
         $('open-story-btn').onclick = openStoryCinema;
@@ -2619,6 +3046,9 @@
                     Ethereal.Magic.EnvelopeTheater.close();
                     Ethereal.Magic.NightRitualMode.close();
                 }
+                if (Ethereal.Studio && Ethereal.Studio.MelodyBox) {
+                    Ethereal.Studio.MelodyBox.stop();
+                }
                 toggleMusicDrawer(false);
                 $('aura-popover').classList.add('hidden');
             }
@@ -2634,7 +3064,10 @@
         renderStarMap();
         renderLetters();
         renderMemories();
+        renderVoices();
+        renderStamps();
         renderWishes();
+        renderMelodyBox();
         setupWheel();
         renderCoupons();
         renderCoupleQuiz();
@@ -2642,6 +3075,7 @@
         renderFortuneCount();
         refreshShareCard();
         renderGarden();
+        renderGardenCanvas();
         renderAwards();
         renderAudioLists();
         renderMixerUI();
@@ -2663,6 +3097,7 @@
             const loaded = await Ethereal.Storage.init();
             state = loaded.state;
             memories = loaded.memories;
+            voices = loaded.voices || [];
 
             Ethereal.Audio.init();
             Ethereal.Audio.setVolume(state.audioPrefs.volume);
@@ -2677,12 +3112,23 @@
                     letters: state.letters.length
                 });
             }
+            if (Ethereal.Studio && Ethereal.Studio.LivingGarden) {
+                Ethereal.Studio.LivingGarden.init($('garden-canvas'), (flower) => {
+                    const tip = $('garden-tooltip');
+                    if (!tip) return;
+                    tip.textContent = flower.sub ? `${flower.label} • ${flower.sub}` : flower.label;
+                    tip.classList.remove('hidden');
+                    clearTimeout(tip._t);
+                    tip._t = setTimeout(() => tip.classList.add('hidden'), 3200);
+                });
+            }
 
             applyAura(state.aura, false);
             setupEvents();
             renderAll();
             setInterval(tickLiveClocks, 1000);
             registerServiceWorker();
+            root.addEventListener('hashchange', checkIncomingGiftHash);
 
             const openedGift = checkIncomingGiftHash();
             const reduced = root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -2699,7 +3145,7 @@
             }
 
             if (loaded.migrated) {
-                toast('✨ Eski verilerin Ethereal v6.0’a güvenle taşındı!');
+                toast('✨ Eski verilerin Ethereal v7.0’a güvenle taşındı!');
             }
             if (document.fonts && document.fonts.ready) {
                 document.fonts.ready.then(() => {

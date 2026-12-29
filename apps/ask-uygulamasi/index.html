@@ -17,7 +17,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="./style.css?v=6.0">
+    <link rel="stylesheet" href="./style.css?v=7.0">
 </head>
 <body data-aura="noir">
     <!-- Subtle tactile silk/film grain overlay -->
@@ -230,6 +230,10 @@
                     <div class="mood-reply hidden" id="mood-reply-box">
                         <p id="mood-feedback"></p>
                         <small id="mood-action-hint"></small>
+                        <div class="mood-note-row">
+                            <input type="text" id="mood-note-input" class="ethereal-input" maxlength="90" placeholder="Bugüne dair 1 satırlık not...">
+                            <button type="button" class="pill-action-btn" id="mood-note-save-btn">Kaydet</button>
+                        </div>
                     </div>
                     <div class="mood-history">
                         <span class="mini-section-lbl">Son 7 Gün</span>
@@ -347,6 +351,44 @@
                     </div>
                 </article>
 
+                <!-- Voice Whispers Vault -->
+                <article class="glass-card">
+                    <div class="card-head">
+                        <span class="card-label"><i class="fa-solid fa-microphone-lines"></i> Sesli Fısıltılar</span>
+                        <span class="soft-badge tabular" id="voice-timer-badge">Hazır</span>
+                    </div>
+                    <p class="hint-text left">İkiniz için küçük sesli notlar kaydet veya gelecekteki bir tarihe kilitle.</p>
+                    <div class="voice-rec-bar">
+                        <button type="button" class="liquid-btn full" id="voice-record-btn">
+                            <i class="fa-solid fa-microphone"></i> Ses Kaydet (maks. 60 sn)
+                        </button>
+                        <div class="voice-wave-wrap hidden" id="voice-wave-wrap">
+                            <canvas id="voice-wave-canvas"></canvas>
+                            <div class="feature-grid" style="margin-top:8px;">
+                                <button type="button" class="liquid-btn soft" id="voice-cancel-btn">İptal</button>
+                                <button type="button" class="liquid-btn danger" id="voice-stop-btn"><i class="fa-solid fa-stop"></i> Bitir &amp; Kaydet</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stack-list" id="voice-list" style="margin-top:12px;">
+                        <!-- Injected by JS -->
+                    </div>
+                </article>
+
+                <!-- Vintage Passport Stamps -->
+                <article class="glass-card">
+                    <div class="card-head">
+                        <span class="card-label"><i class="fa-solid fa-stamp"></i> Pasaport Damgalarımız</span>
+                        <button type="button" class="pill-action-btn" id="add-stamp-btn">
+                            <i class="fa-solid fa-plus"></i> Damga
+                        </button>
+                    </div>
+                    <p class="hint-text left">Birlikte gittiğiniz veya hayalini kurduğunuz şehirleri damgalayın.</p>
+                    <div class="stamps-grid" id="stamps-grid">
+                        <!-- Injected by JS -->
+                    </div>
+                </article>
+
                 <!-- Wish Jar -->
                 <article class="glass-card">
                     <div class="card-head">
@@ -384,6 +426,27 @@
 
             <!-- ============ TAB 4: KEŞFET (PLAY & STUDIO) ============ -->
             <section class="tab-view" id="view-play" data-view="play" aria-label="Keşfet">
+                <!-- Celestial Music Box (8x8 Pentatonic) -->
+                <article class="glass-card">
+                    <div class="card-head">
+                        <span class="card-label"><i class="fa-solid fa-music"></i> Müzik Kutumuz</span>
+                        <button type="button" class="pill-action-btn" id="melody-play-btn">
+                            <i class="fa-solid fa-play"></i> Çal
+                        </button>
+                    </div>
+                    <p class="hint-text left">Yıldızlara dokunup kendi melodini bestele — sürpriz aşk linklerine ekleyebilirsin!</p>
+                    <div class="filter-pills scrollable" id="melody-preset-bar">
+                        <!-- Injected by JS -->
+                    </div>
+                    <div class="melody-grid" id="melody-grid" aria-label="8x8 müzik kutusu">
+                        <!-- Injected by JS -->
+                    </div>
+                    <div class="feature-grid" style="margin-top:12px;">
+                        <button type="button" class="liquid-btn soft" id="melody-tempo-btn">Tempo: Yavaş</button>
+                        <button type="button" class="liquid-btn soft" id="melody-clear-btn">Temizle</button>
+                    </div>
+                </article>
+
                 <!-- Date Wheel Oracle -->
                 <article class="glass-card">
                     <div class="card-head">
@@ -530,6 +593,27 @@
 
             <!-- ============ TAB 5: BAHÇE (VAULT, AWARDS & SETTINGS) ============ -->
             <section class="tab-view" id="view-vault" data-view="vault" aria-label="Bahçe">
+                <!-- Living Botanical Watercolor Garden -->
+                <article class="glass-card garden-card">
+                    <div class="card-head">
+                        <span class="card-label"><i class="fa-solid fa-leaf"></i> Yaşayan Bahçemiz</span>
+                        <span class="soft-badge tabular" id="garden-streak-badge">0 gün seri</span>
+                    </div>
+                    <div class="garden-stage">
+                        <canvas id="garden-canvas" aria-label="Anılarınızla büyüyen yaşayan bahçe"></canvas>
+                        <div class="garden-tooltip hidden" id="garden-tooltip"></div>
+                    </div>
+                    <p class="hint-text">Her anı bir gül, her hayal bir lotus, her mektup bir lavanta büyütür. Çiçeklere dokun! 🌸</p>
+                    <div class="feature-grid" style="margin-top:12px;">
+                        <button type="button" class="liquid-btn" id="garden-water-btn">
+                            <i class="fa-solid fa-droplet"></i> Bahçeyi Sula
+                        </button>
+                        <button type="button" class="liquid-btn soft" id="garden-export-btn">
+                            <i class="fa-solid fa-download"></i> PNG İndir
+                        </button>
+                    </div>
+                </article>
+
                 <!-- Secret Garden Lock -->
                 <article class="glass-card" id="garden-lock">
                     <div class="card-head">
@@ -579,7 +663,7 @@
                 <article class="glass-card">
                     <div class="card-head">
                         <span class="card-label"><i class="fa-solid fa-award"></i> Aşk Rozetleri</span>
-                        <span class="soft-badge tabular" id="awards-progress-badge">0 / 12</span>
+                        <span class="soft-badge tabular" id="awards-progress-badge">0 / 14</span>
                     </div>
                     <div class="rank-banner">
                         <span class="rank-icon" id="rank-icon">🕯️</span>
@@ -822,11 +906,12 @@
     <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
     <!-- Classic ordered scripts (works on BOTH file:// and HTTP/HTTPS) -->
-    <script defer src="./js/content.js?v=6.0"></script>
-    <script defer src="./js/storage.js?v=6.0"></script>
-    <script defer src="./js/audio.js?v=6.0"></script>
-    <script defer src="./js/canvas-fx.js?v=6.0"></script>
-    <script defer src="./js/magic.js?v=6.0"></script>
-    <script defer src="./js/app.js?v=6.0"></script>
+    <script defer src="./js/content.js?v=7.0"></script>
+    <script defer src="./js/storage.js?v=7.0"></script>
+    <script defer src="./js/audio.js?v=7.0"></script>
+    <script defer src="./js/canvas-fx.js?v=7.0"></script>
+    <script defer src="./js/magic.js?v=7.0"></script>
+    <script defer src="./js/studio.js?v=7.0"></script>
+    <script defer src="./js/app.js?v=7.0"></script>
 </body>
 </html>

@@ -401,7 +401,7 @@ window.APPHUB_DEFAULTS = {
       id: 'ask-uygulamasi',
       name: 'Ethereal | Bizim Dünyamız',
       folder: 'ask-uygulamasi',
-      localPath: './apps/ask-uygulamasi/index.html?v=6.0',
+      localPath: './apps/ask-uygulamasi/index.html?v=7.0',
       liveUrl: '',
       repoUrl: '',
       icon: '💞',
@@ -412,16 +412,16 @@ window.APPHUB_DEFAULTS = {
       favorite: true,
       createdAt: '2026-04-15',
       updatedAt: '2026-12-29',
-      version: 'v6.0',
-      description: 'Şampanya Noir couture tasarımlı, canlı etkileşimli yıldız küresi, iki parmak buluşması, 3D mum mühürlü zarf, sürpriz aşk linkleri (#gift=), gece nefes ritüeli, kaydırmalı Polaroid deste ve astronomik yıldız haritalı Ethereal v6.0.',
-      tags: ['PWA', 'Couture', 'Yıldız Haritası', 'Web Audio', '3D Zarf'],
+      version: 'v7.0',
+      description: 'Yaşayan sulu boya bahçesi, sesli fısıltı kasası, 8x8 gökyüzü müzik kutusu (mühürlü zarflarda çalan!), pasaport damgaları, 3D mum zarf, yıldız haritası ve Şampanya Noir tasarımlı Ethereal v7.0.',
+      tags: ['PWA', 'Couture', 'Müzik Kutusu', 'Ses Kaydı', 'Yaşayan Bahçe'],
       tasks: [
-        { id: 't1', text: 'v5.0 Yıldız Haritası, Hikâye Sineması, Çift Quizi ve Mikser tamamlandı', done: true },
-        { id: 't2', text: 'v6.0 Şampanya Noir tasarım, Canlı Küre, İki Parmak Buluşması ve 3D Zarf eklendi', done: true },
-        { id: 't3', text: 'Sürpriz aşk linkleri (#gift=), Gece Ritüeli ve Kaydırmalı Polaroid Deste eklendi', done: true }
+        { id: 't1', text: 'v6.0 Şampanya Noir, Canlı Küre, İki Parmak Buluşması ve 3D Zarf tamamlandı', done: true },
+        { id: 't2', text: 'v7.0 Yaşayan Bahçe, Sesli Fısıltılar ve 8x8 Müzik Kutusu eklendi', done: true },
+        { id: 't3', text: 'Pasaport Damgaları, Günlük Ruh Hali Notu ve zarfa gömülü melodi eklendi', done: true }
       ],
       notes: [
-        { date: '2026-12-29', text: 'Ethereal v6.0 Haute-Couture imza yeniden tasarımı tamamlandı ve her iki Vercel reposuna yayınlandı.' }
+        { date: '2026-12-29', text: 'Ethereal v7.0 The Living Sanctuary yükseltmesi tamamlandı ve her iki Vercel reposuna yayınlandı.' }
       ]
     },
     {

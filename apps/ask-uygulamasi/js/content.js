@@ -254,15 +254,29 @@
             { id: 's_1', name: 'Yıldız Gözlemcisi', icon: '🌌', desc: 'O gecenin gökyüzü haritasını keşfettin.', hint: 'Yıldız haritasını indir veya incele' },
             { id: 'q_1', name: 'Ruh Okuyucu', icon: '🔮', desc: 'Çift uyum quizini birlikte tamamladınız.', hint: 'Keşfet’te Çift Quizini bitir' },
             { id: 'e_1', name: 'Sürpriz Elçisi', icon: '💌', desc: 'Mühürlü bir sürpriz aşk linki oluşturdun veya açtın.', hint: 'Partnerine sürpriz aşk linki gönder' },
-            { id: 'r_1', name: 'Gece Huzuru', icon: '🌙', desc: 'Gece Ritüeli ile birlikte dingin nefes aldınız.', hint: 'Gece Ritüeli’ni deneyimle' }
+            { id: 'r_1', name: 'Gece Huzuru', icon: '🌙', desc: 'Gece Ritüeli ile birlikte dingin nefes aldınız.', hint: 'Gece Ritüeli’ni deneyimle' },
+            { id: 'v_1', name: 'Ses Fısıltısı', icon: '🎙️', desc: 'İlk sesli fısıltı kaydını zaman kasasına sakladın.', hint: 'Anılar’da bir sesli fısıltı kaydet' },
+            { id: 'b_1', name: 'Aşk Bestecisi', icon: '🎼', desc: 'Müzik Kutusu’nda kendi melodini çaldın veya besteledin.', hint: 'Keşfet’te Müzik Kutusu’nu çal' }
         ],
 
         ranks: [
             { min: 0, title: 'İlk Kıvılcım', icon: '🕯️' },
             { min: 3, title: 'Kalp Arkadaşı', icon: '🌷' },
             { min: 6, title: 'Ruh Eşi', icon: '🌙' },
-            { min: 9, title: 'Yıldız Çifti', icon: '✨' },
-            { min: 12, title: 'Sonsuz Aşk', icon: '👑' }
+            { min: 10, title: 'Yıldız Çifti', icon: '✨' },
+            { min: 14, title: 'Sonsuz Aşk', icon: '👑' }
+        ],
+
+        melodyPresets: [
+            { id: 'ayisigi', name: 'Ay Işığı', icon: '🌙', hex: '0104102008024001', tempo: 410 },
+            { id: 'paris', name: 'Paris Valsi', icon: '🌧️', hex: '0408100420080201', tempo: 360 },
+            { id: 'yildiz', name: 'Yıldız Yağmuru', icon: '✨', hex: '8040201008040281', tempo: 310 },
+            { id: 'kahve', name: 'Sabah Kahvesi', icon: '☕', hex: '0102041004082004', tempo: 380 }
+        ],
+
+        defaultStamps: [
+            { id: 'st_1', place: 'İlk Buluşmamız', date: '2023-10-15', visited: true },
+            { id: 'st_2', place: 'Kapadokya', date: '', visited: false }
         ],
 
         ritualWhispers: [

@@ -1,7 +1,7 @@
 /* ============================================================
-   ETHEREAL v6.0 — Service Worker (Offline Resilient)
+   ETHEREAL v7.0 — Service Worker (Offline Resilient)
    ============================================================ */
-const CACHE_NAME = 'ethereal-love-v60';
+const CACHE_NAME = 'ethereal-love-v70';
 const CORE_ASSETS = [
     './',
     './index.html',
@@ -15,6 +15,7 @@ const CORE_ASSETS = [
     './js/audio.js',
     './js/canvas-fx.js',
     './js/magic.js',
+    './js/studio.js',
     './js/app.js'
 ];
 
