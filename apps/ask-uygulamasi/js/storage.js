@@ -36,8 +36,8 @@
 
     function mapLegacyAura(a) {
         if (!a || a === 'default') return 'rose';
-        const valid = ['rose', 'stars', 'paris', 'beach', 'aurora'];
-        return valid.indexOf(a) >= 0 ? a : 'rose';
+        const valid = ['noir', 'rose', 'stars', 'paris', 'beach', 'aurora'];
+        return valid.indexOf(a) >= 0 ? a : 'noir';
     }
 
     function getDefaultState() {
@@ -46,7 +46,7 @@
         const defaultMixer = {};
         (C.mixerChannels || []).forEach(ch => { defaultMixer[ch.id] = ch.defaultLevel; });
         return {
-            version: 5,
+            version: 6,
             profile: {
                 partner1: 'Sen',
                 partner2: 'Ben',
@@ -57,7 +57,7 @@
                 secretHint: 'İkimizin zamanı aşan kelimesi...',
                 secretMessage: 'Kalbimin en derin, en huzurlu yerindesin. Her geçen gün sana yeniden âşık oluyorum...'
             },
-            aura: 'rose',
+            aura: 'noir',
             countdown: {
                 title: 'Kavuşmamıza',
                 date: `${nextYear}-02-14T20:00`,
@@ -65,6 +65,7 @@
             },
             milestones: C.defaultMilestones.map(m => Object.assign({}, m)),
             letters: [],
+            receivedGifts: [],
             wishes: [
                 {
                     id: genId('w'),
@@ -85,6 +86,9 @@
             stats: {
                 heartbeats: 0,
                 supernovas: 0,
+                syncRituals: 0,
+                giftsSent: 0,
+                ritualsDone: 0,
                 fortunesCracked: 0,
                 wheelSpins: 0,
                 quizzesPlayed: 0,
@@ -102,12 +106,13 @@
         if (!raw || typeof raw !== 'object') return def;
 
         const merged = Object.assign({}, def, raw);
-        merged.version = 5;
+        merged.version = 6;
         merged.profile = Object.assign({}, def.profile, raw.profile || {});
         merged.aura = mapLegacyAura(raw.aura);
         merged.countdown = Object.assign({}, def.countdown, raw.countdown || {});
         merged.milestones = Array.isArray(raw.milestones) && raw.milestones.length ? raw.milestones : def.milestones;
         merged.letters = Array.isArray(raw.letters) ? raw.letters : [];
+        merged.receivedGifts = Array.isArray(raw.receivedGifts) ? raw.receivedGifts : [];
         merged.wishes = Array.isArray(raw.wishes) ? raw.wishes : def.wishes;
         merged.moods = raw.moods && typeof raw.moods === 'object' ? raw.moods : {};
         merged.coupons = Array.isArray(raw.coupons) && raw.coupons.length ? raw.coupons : def.coupons;

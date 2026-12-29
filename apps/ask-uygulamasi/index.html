@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Ethereal | Bizim Dünyamız</title>
     <meta name="description" content="İkinize özel anılar, zaman kapsülü mektupları, aşk kuponları ve romantik atmosfer dünyası.">
-    <meta name="theme-color" content="#fdf2f6" id="meta-theme-color">
+    <meta name="theme-color" content="#0a0910" id="meta-theme-color">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Ethereal">
     <link rel="icon" type="image/svg+xml" href="./icon.svg">
     <link rel="apple-touch-icon" href="./icon-192.png">
@@ -17,9 +17,22 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="./style.css?v=5.0">
+    <link rel="stylesheet" href="./style.css?v=6.0">
 </head>
-<body data-aura="rose">
+<body data-aura="noir">
+    <!-- Subtle tactile silk/film grain overlay -->
+    <div class="grain-overlay" aria-hidden="true"></div>
+
+    <!-- Velvet Entrance Curtain (once per session, tap to skip) -->
+    <div class="entrance-curtain hidden" id="entrance-curtain" role="presentation">
+        <div class="curtain-inner">
+            <div class="curtain-monogram" id="curtain-monogram">S&amp;B</div>
+            <p class="curtain-kicker">ETHEREAL</p>
+            <h2 class="curtain-title">Bizim Dünyamız</h2>
+            <span class="curtain-line"></span>
+        </div>
+    </div>
+
     <!-- Full-viewport living aura particle canvas -->
     <canvas id="aura-canvas" aria-hidden="true"></canvas>
 
@@ -56,9 +69,12 @@
         <main class="views-container">
             <!-- ============ TAB 1: BİZ (HOME) ============ -->
             <section class="tab-view active" id="view-home" data-view="home" aria-label="Biz">
-                <!-- Cinematic Hero -->
+                <!-- Sanctuary Hero with Live Interactive Constellation Orb -->
                 <article class="glass-card hero-card specular-card">
                     <div class="hero-glow" aria-hidden="true"></div>
+                    <div class="hero-orb-wrap">
+                        <canvas id="hero-orb-canvas" aria-label="İkinizin etkileşimli takımyıldızı"></canvas>
+                    </div>
                     <div class="couple-avatars" id="hero-avatars">
                         <div class="avatar-ring" id="hero-avatar-1">S</div>
                         <span class="avatar-heart">💕</span>
@@ -83,14 +99,33 @@
                             <i class="fa-regular fa-clock"></i>
                             <span id="hero-live-hms">00:00:00</span>
                         </div>
-                        <button type="button" class="pill-action-btn story-launch-btn" id="open-story-btn">
-                            <i class="fa-solid fa-play"></i> Hikâyemiz
-                        </button>
+                        <span class="orb-hint-badge">Yıldızlara dokun ✨</span>
                     </div>
                 </article>
 
-                <!-- Günün Notu -->
-                <article class="glass-card note-card">
+                <!-- 4-Tile Haute-Couture Bento Quick Dock -->
+                <div class="bento-dock">
+                    <button type="button" class="bento-tile featured" id="open-story-btn">
+                        <span class="bt-icon"><i class="fa-solid fa-play"></i></span>
+                        <strong>Hikâyemiz</strong>
+                    </button>
+                    <button type="button" class="bento-tile" id="open-gift-builder-btn">
+                        <span class="bt-icon">💌</span>
+                        <strong>Sürpriz Link</strong>
+                    </button>
+                    <button type="button" class="bento-tile" id="open-ritual-btn">
+                        <span class="bt-icon">🌙</span>
+                        <strong>Gece Ritüeli</strong>
+                    </button>
+                    <button type="button" class="bento-tile" id="btn-go-wheel">
+                        <span class="bt-icon">🎡</span>
+                        <strong>Plan Çarkı</strong>
+                    </button>
+                </div>
+
+                <!-- French Cotton Stationery Daily Note -->
+                <article class="glass-card note-card stationery-card">
+                    <div class="stationery-corner-seal" aria-hidden="true">✦</div>
                     <div class="card-head">
                         <span class="card-label"><i class="fa-solid fa-feather-pointed"></i> Günün Notu</span>
                         <div class="card-head-actions">
@@ -155,37 +190,24 @@
                     <p class="card-footnote" id="cd-target-meta"></p>
                 </article>
 
-                <!-- Interactive Heartbeat Pad -->
-                <article class="glass-card heartbeat-card">
+                <!-- Interactive Dual-Touch Energy Bond & Heartbeat -->
+                <article class="glass-card heartbeat-card sync-card">
                     <div class="card-head">
-                        <span class="card-label"><i class="fa-solid fa-heart-pulse"></i> Aşk Nabzı</span>
+                        <span class="card-label"><i class="fa-solid fa-heart-pulse"></i> İki Parmak Buluşması</span>
                         <span class="soft-badge tabular" id="heartbeat-count-badge">0 atış</span>
                     </div>
-                    <div class="heartbeat-stage">
-                        <div class="hb-ring r1" aria-hidden="true"></div>
-                        <div class="hb-ring r2" aria-hidden="true"></div>
-                        <svg class="hb-charge-svg" viewBox="0 0 116 116" aria-hidden="true">
-                            <circle class="hb-charge-bg" cx="58" cy="58" r="50"></circle>
-                            <circle class="hb-charge-fg" id="hb-charge-circle" cx="58" cy="58" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16"></circle>
-                        </svg>
-                        <button type="button" class="heartbeat-pad" id="haptic-heart" aria-label="Kalp atışı gönder veya süpernova için basılı tut">
-                            <i class="fa-solid fa-heart"></i>
-                        </button>
+                    <div class="sync-pad-wrap">
+                        <canvas id="sync-pad-canvas" aria-label="İki parmakla dokun veya basılı tut"></canvas>
                     </div>
-                    <p class="hint-text" id="heartbeat-hint">Dokun veya süpernova için basılı tut ✨</p>
+                    <p class="sync-whisper hidden" id="sync-whisper-line"></p>
+                    <p class="hint-text" id="heartbeat-hint">İki parmağınızla aynı anda dokunun veya basılı tutun ✨</p>
                 </article>
 
-                <!-- Quick Love Note & Plan Shortcut -->
-                <div class="feature-grid">
-                    <button type="button" class="action-tile primary" id="btn-quote">
-                        <i class="fa-solid fa-sparkles"></i>
-                        <span>Sevgi Notu</span>
-                    </button>
-                    <button type="button" class="action-tile secondary" id="btn-go-wheel">
-                        <i class="fa-solid fa-dharmachakra"></i>
-                        <span>Plan Çarkı</span>
-                    </button>
-                </div>
+                <!-- Quick Love Note CTA -->
+                <button type="button" class="action-tile primary full-tile" id="btn-quote">
+                    <i class="fa-solid fa-sparkles"></i>
+                    <span>Sana Bir Sevgi Notu Çıkar</span>
+                </button>
 
                 <!-- Reveal Quote Area -->
                 <article class="glass-card reveal-card hidden" id="reveal-area">
@@ -298,10 +320,18 @@
                 <article class="glass-card">
                     <div class="card-head">
                         <span class="card-label"><i class="fa-solid fa-camera-retro"></i> Polaroid Albümümüz</span>
-                        <label for="upload-mem" class="pill-action-btn" role="button" tabindex="0">
-                            <i class="fa-solid fa-plus"></i> Anı Ekle
-                        </label>
-                        <input type="file" id="upload-mem" accept="image/*" class="hidden">
+                        <div class="card-head-actions">
+                            <button type="button" class="micro-icon-btn active" id="mem-view-grid-btn" title="Izgara görünümü" aria-label="Izgara görünümü">
+                                <i class="fa-solid fa-grip"></i>
+                            </button>
+                            <button type="button" class="micro-icon-btn" id="mem-view-deck-btn" title="Deste görünümü" aria-label="Deste görünümü">
+                                <i class="fa-solid fa-layer-group"></i>
+                            </button>
+                            <label for="upload-mem" class="pill-action-btn" role="button" tabindex="0">
+                                <i class="fa-solid fa-plus"></i> Ekle
+                            </label>
+                            <input type="file" id="upload-mem" accept="image/*" class="hidden">
+                        </div>
                     </div>
 
                     <div class="filter-pills" id="memory-filter-bar">
@@ -310,6 +340,10 @@
 
                     <div class="polaroid-grid" id="memory-list">
                         <!-- Injected by JS -->
+                    </div>
+
+                    <div class="polaroid-deck-wrap hidden" id="memory-deck-stage">
+                        <!-- Swipeable Polaroid deck injected by JS -->
                     </div>
                 </article>
 
@@ -545,7 +579,7 @@
                 <article class="glass-card">
                     <div class="card-head">
                         <span class="card-label"><i class="fa-solid fa-award"></i> Aşk Rozetleri</span>
-                        <span class="soft-badge tabular" id="awards-progress-badge">0 / 8</span>
+                        <span class="soft-badge tabular" id="awards-progress-badge">0 / 12</span>
                     </div>
                     <div class="rank-banner">
                         <span class="rank-icon" id="rank-icon">🕯️</span>
@@ -568,6 +602,14 @@
                         <span class="card-label"><i class="fa-solid fa-gear"></i> Bizim Ayarlar &amp; Yedek</span>
                     </div>
                     <div class="settings-list">
+                        <button type="button" class="setting-row" id="vault-open-gift-btn">
+                            <i class="fa-solid fa-paper-plane"></i>
+                            <div>
+                                <strong>Sürpriz Aşk Linki Oluştur</strong>
+                                <small>Mühürlü mektup &amp; kupon linki paylaş</small>
+                            </div>
+                            <i class="fa-solid fa-chevron-right muted-chev"></i>
+                        </button>
                         <button type="button" class="setting-row" id="vault-open-favs-btn">
                             <i class="fa-solid fa-bookmark"></i>
                             <div>
@@ -754,14 +796,37 @@
         <div class="story-stage" id="story-stage"></div>
     </div>
 
+    <!-- 3D Wax-Sealed Linen Envelope Theater -->
+    <div id="envelope-overlay" class="envelope-overlay hidden" role="dialog" aria-modal="true" aria-label="Mühürlü mektup">
+        <button type="button" class="story-close-btn" id="envelope-close-btn" aria-label="Kapat">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+        <div class="envelope-stage" id="envelope-stage"></div>
+    </div>
+
+    <!-- Guided Night Breathing Sanctuary -->
+    <div id="ritual-overlay" class="ritual-overlay hidden" role="dialog" aria-modal="true" aria-label="Gece ritüeli">
+        <canvas id="ritual-canvas"></canvas>
+        <button type="button" class="story-close-btn" id="ritual-close-btn" aria-label="Kapat">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+        <div class="ritual-hud">
+            <span class="story-kicker">Gece Ritüeli • 4 - 4 - 6</span>
+            <h2 class="ritual-phase" id="ritual-phase-label">Derin Nefes Al</h2>
+            <p class="ritual-whisper" id="ritual-whisper-text">Omuzlarını bırak... Şu an sadece ikimiz ve bu sessizlik var.</p>
+            <small class="ritual-hint">Yıldız halkası için ekrana dokun ✨</small>
+        </div>
+    </div>
+
     <!-- Floating Toast Notifications -->
     <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
     <!-- Classic ordered scripts (works on BOTH file:// and HTTP/HTTPS) -->
-    <script defer src="./js/content.js?v=5.0"></script>
-    <script defer src="./js/storage.js?v=5.0"></script>
-    <script defer src="./js/audio.js?v=5.0"></script>
-    <script defer src="./js/canvas-fx.js?v=5.0"></script>
-    <script defer src="./js/app.js?v=5.0"></script>
+    <script defer src="./js/content.js?v=6.0"></script>
+    <script defer src="./js/storage.js?v=6.0"></script>
+    <script defer src="./js/audio.js?v=6.0"></script>
+    <script defer src="./js/canvas-fx.js?v=6.0"></script>
+    <script defer src="./js/magic.js?v=6.0"></script>
+    <script defer src="./js/app.js?v=6.0"></script>
 </body>
 </html>

@@ -689,6 +689,51 @@
         playSoftTone(audioCtx, audioCtx.destination, 659.25, 0.55, 0.025 * sfxScale(), 'sine');
     }
 
+    function playHarpNote(idx) {
+        const audioCtx = ensureContext();
+        if (!audioCtx) return;
+        const pent = [392.00, 440.00, 523.25, 587.33, 659.25, 783.99, 880.00, 1046.50];
+        const f = pent[Math.abs(Number(idx) || 0) % pent.length];
+        playSoftTone(audioCtx, audioCtx.destination, f, 1.35, 0.032 * sfxScale(), 'sine');
+        playSoftTone(audioCtx, audioCtx.destination, f * 2, 0.85, 0.01 * sfxScale(), 'triangle');
+    }
+
+    function playPaperSlide() {
+        const audioCtx = ensureContext();
+        if (!audioCtx) return;
+        const dur = 0.24;
+        const buf = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate * dur), audioCtx.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < d.length; i++) {
+            const env = Math.sin((i / d.length) * Math.PI);
+            d[i] = (Math.random() * 2 - 1) * env * 0.22;
+        }
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+        const bp = audioCtx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(1100, audioCtx.currentTime);
+        bp.frequency.exponentialRampToValueAtTime(2400, audioCtx.currentTime + dur);
+        bp.Q.value = 1.1;
+        const g = audioCtx.createGain();
+        g.gain.value = 0.14 * sfxScale();
+        src.connect(bp); bp.connect(g); g.connect(audioCtx.destination);
+        src.start();
+    }
+
+    function playBreathCue(phase) {
+        const audioCtx = ensureContext();
+        if (!audioCtx) return;
+        const sc = sfxScale();
+        if (phase === 'inhale') {
+            playSoftTone(audioCtx, audioCtx.destination, 261.63, 3.6, 0.032 * sc, 'sine');
+            playSoftTone(audioCtx, audioCtx.destination, 392.00, 3.6, 0.020 * sc, 'sine');
+        } else if (phase === 'exhale') {
+            playSoftTone(audioCtx, audioCtx.destination, 196.00, 5.2, 0.030 * sc, 'sine');
+            playSoftTone(audioCtx, audioCtx.destination, 293.66, 5.2, 0.018 * sc, 'sine');
+        }
+    }
+
     function playTick() {
         const audioCtx = ensureContext();
         if (!audioCtx) return;
@@ -749,6 +794,9 @@
         playChime,
         playSupernova,
         playSlideSoft,
+        playHarpNote,
+        playPaperSlide,
+        playBreathCue,
         playTick,
         playWaxBreak,
         getFrequencyData,

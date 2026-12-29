@@ -224,6 +224,8 @@
     let storySlides = [];
 
     let quizState = { phase: 'intro', questions: [], p1: [], p2: [], idx: 0 };
+    let memViewMode = 'grid'; // 'grid' | 'deck'
+    let memDeckIdx = 0;
 
     // ---- Toast Notifications (supports interactive Undo action) ----
     function toast(msg, opts) {
@@ -335,7 +337,15 @@
         });
         root.scrollTo({ top: 0, behavior: 'smooth' });
 
-        if (tabId === 'play') {
+        if (Ethereal.Magic && Ethereal.Magic.LivingOrb) {
+            Ethereal.Magic.LivingOrb.setPaused(tabId !== 'home');
+        }
+        if (tabId === 'home' && Ethereal.Magic) {
+            setTimeout(() => {
+                Ethereal.Magic.LivingOrb.redraw();
+                Ethereal.Magic.DualTouchSync.redraw();
+            }, 60);
+        } else if (tabId === 'play') {
             setTimeout(() => {
                 Ethereal.FX.DateWheel.redraw();
                 mountActiveCouponScratch();
@@ -409,6 +419,15 @@
             av2.innerHTML = state.profile.avatar2
                 ? `<img src="${esc()(state.profile.avatar2)}" alt="${p2}">`
                 : esc()((p2Raw[0] || 'B').toUpperCase());
+        }
+        const curtainMono = $('curtain-monogram');
+        if (curtainMono) curtainMono.textContent = initialsLabel();
+        if (Ethereal.Magic && Ethereal.Magic.LivingOrb) {
+            Ethereal.Magic.LivingOrb.setStats({
+                memories: memories.length,
+                wishesDone: state.wishes.filter(w => w.done).length,
+                letters: state.letters.length
+            });
         }
 
         const hr = new Date().getHours();
@@ -817,18 +836,29 @@
                     toast(`🔒 ${formatLockRemain(targetMs - Date.now())}`);
                     return;
                 }
-                if (!l.opened) {
-                    l.opened = true;
-                    save();
-                    Ethereal.Audio.playWaxBreak();
-                    Ethereal.FX.burstConfetti();
-                    renderLetters();
+                const sealObj = Ethereal.CONTENT.waxSeals.find(s => s.id === l.seal) || Ethereal.CONTENT.waxSeals[0];
+                if (Ethereal.Magic && Ethereal.Magic.EnvelopeTheater) {
+                    Ethereal.Magic.EnvelopeTheater.open({
+                        title: l.title,
+                        content: l.content,
+                        dateLabel: `Açılış: ${formatTurkishDate(l.date)}`,
+                        from: coupleLabel(),
+                        sealEmoji: sealObj.emoji,
+                        onOpened: () => {
+                            if (!l.opened) {
+                                l.opened = true;
+                                save();
+                                renderLetters();
+                            }
+                        }
+                    });
+                } else {
+                    openModal(`
+                        <h3>${esc()(l.title)}</h3>
+                        <small style="color:var(--c-muted);">Açılış Tarihi: ${esc()(formatTurkishDate(l.date))}</small>
+                        <div class="letter-parchment">${esc()(l.content)}</div>
+                    `);
                 }
-                openModal(`
-                    <h3>${esc()(l.title)}</h3>
-                    <small style="color:var(--c-muted);">Açılış Tarihi: ${esc()(formatTurkishDate(l.date))}</small>
-                    <div class="letter-parchment">${esc()(l.content)}</div>
-                `);
             };
         });
 
@@ -918,7 +948,84 @@
     function renderMemories() {
         renderMemoryFilters();
         const grid = $('memory-list');
+        const deck = $('memory-deck-stage');
+        const gridBtn = $('mem-view-grid-btn');
+        const deckBtn = $('mem-view-deck-btn');
+        if (gridBtn) gridBtn.classList.toggle('active', memViewMode === 'grid');
+        if (deckBtn) deckBtn.classList.toggle('active', memViewMode === 'deck');
+
         const list = getFilteredMemories();
+        if (Ethereal.Magic && Ethereal.Magic.LivingOrb) {
+            Ethereal.Magic.LivingOrb.setStats({ memories: memories.length });
+        }
+
+        if (memViewMode === 'deck' && deck) {
+            grid.classList.add('hidden');
+            deck.classList.remove('hidden');
+            if (!list.length) {
+                deck.innerHTML = `<div class="empty-state"><span class="es-emoji">📷</span>Bu kategoride henüz anı yok. İlk fotoğrafınızı ekleyin!</div>`;
+                return;
+            }
+            memDeckIdx = ((memDeckIdx % list.length) + list.length) % list.length;
+            const visibleCount = Math.min(3, list.length);
+            const cardsHtml = [];
+            for (let offset = visibleCount - 1; offset >= 0; offset--) {
+                const idx = (memDeckIdx + offset) % list.length;
+                const m = list[idx];
+                const rot = offset === 0 ? 0 : (offset === 1 ? 3.5 : -4);
+                const scale = 1 - offset * 0.05;
+                const ty = offset * 10;
+                cardsHtml.push(`
+                    <figure class="deck-card" data-deck-offset="${offset}" data-deck-idx="${idx}"
+                        style="transform: translateY(${ty}px) scale(${scale}) rotate(${rot}deg); opacity:${1 - offset * 0.16}; z-index:${10 - offset};">
+                        <img src="${esc()(m.img)}" alt="${esc()(m.note || 'Anı')}">
+                        <figcaption class="dc-cap">${esc()(m.note || 'Güzel bir anımız 💕')}</figcaption>
+                        <div class="dc-date">${esc()(formatTurkishDate(m.date))}</div>
+                    </figure>
+                `);
+            }
+            deck.innerHTML = cardsHtml.join('') + `<span class="deck-nav-hint">${memDeckIdx + 1} / ${list.length} • Kaydırarak değiştir ✨</span>`;
+
+            const topCard = deck.querySelector('[data-deck-offset="0"]');
+            if (topCard) {
+                let startX = null, dx = 0;
+                topCard.addEventListener('pointerdown', (e) => {
+                    startX = e.clientX; dx = 0;
+                    topCard.style.transition = 'none';
+                    try { topCard.setPointerCapture(e.pointerId); } catch (err) { /* noop */ }
+                });
+                topCard.addEventListener('pointermove', (e) => {
+                    if (startX === null) return;
+                    dx = e.clientX - startX;
+                    topCard.style.transform = `translateX(${dx}px) rotate(${dx * 0.06}deg)`;
+                });
+                const finish = () => {
+                    if (startX === null) return;
+                    topCard.style.transition = '';
+                    if (Math.abs(dx) > 75 && list.length > 1) {
+                        const dir = dx > 0 ? 1 : -1;
+                        topCard.style.transform = `translateX(${dir * 420}px) rotate(${dir * 18}deg)`;
+                        topCard.style.opacity = '0';
+                        Ethereal.Audio.playPaperSlide();
+                        setTimeout(() => {
+                            memDeckIdx = (memDeckIdx + (dx < 0 ? 1 : -1) + list.length) % list.length;
+                            renderMemories();
+                        }, 210);
+                    } else if (Math.abs(dx) < 8) {
+                        openLightbox(Number(topCard.getAttribute('data-deck-idx')));
+                    } else {
+                        topCard.style.transform = 'translateY(0) scale(1) rotate(0deg)';
+                    }
+                    startX = null; dx = 0;
+                };
+                topCard.addEventListener('pointerup', finish);
+                topCard.addEventListener('pointercancel', finish);
+            }
+            return;
+        }
+
+        if (deck) deck.classList.add('hidden');
+        grid.classList.remove('hidden');
         if (!list.length) {
             grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><span class="es-emoji">📷</span>Bu kategoride henüz anı yok. İlk fotoğrafınızı ekleyin!</div>`;
             return;
@@ -1651,6 +1758,134 @@
         $('story-overlay').classList.add('hidden');
     }
 
+    // ---- Zero-Backend Shareable Surprise Link Builder ----
+    function openGiftBuilderModal() {
+        let pickedSeal = 'rose';
+        openModal(`
+            <h3>Sürpriz Aşk Linki Oluştur 💌</h3>
+            <p style="font-size:12.5px; color:var(--c-muted); margin-bottom:12px;">
+                Bu link açıldığında partnerin karşısına <strong>3D mum mühürlü gerçek bir zarf</strong> çıkacak!
+            </p>
+            <div class="field-group">
+                <label>Kimden?</label>
+                <input type="text" id="gift-in-from" class="ethereal-input" maxlength="32" value="${esc()(state.profile.partner1 || '')}" placeholder="Adın">
+            </div>
+            <div class="field-group">
+                <label>Başlık</label>
+                <input type="text" id="gift-in-title" class="ethereal-input" maxlength="80" placeholder="Örn: Bugünü Güzelleştirmek İçin">
+            </div>
+            <div class="field-group">
+                <label>Mektubun</label>
+                <textarea id="gift-in-msg" class="ethereal-textarea" rows="4" maxlength="1000" placeholder="Kalbinden geçen en güzel sözleri yaz..."></textarea>
+            </div>
+            <div class="field-group">
+                <label>Sürpriz Kupon Ekle (isteğe bağlı)</label>
+                <input type="text" id="gift-in-cpn" class="ethereal-input" maxlength="50" placeholder="Örn: Bir Akşam Kahve &amp; Tatlı Benden">
+            </div>
+            <div class="field-group">
+                <label>Mühür Seç</label>
+                <div class="emoji-picker-row" id="gift-seal-picker">
+                    ${Ethereal.CONTENT.waxSeals.map(s => `<button type="button" class="emoji-choice ${s.id === pickedSeal ? 'active' : ''}" data-gseal="${s.id}">${s.emoji}</button>`).join('')}
+                </div>
+            </div>
+            <button type="button" class="liquid-btn full" id="gift-create-btn"><i class="fa-solid fa-link"></i> Mühürlü Linki Oluştur</button>
+            <div id="gift-result-area" class="hidden" style="margin-top:12px;">
+                <input type="text" id="gift-url-out" class="ethereal-input" readonly>
+                <div class="modal-btn-row">
+                    <button type="button" class="liquid-btn soft flex-1" id="gift-copy-btn"><i class="fa-regular fa-copy"></i> Kopyala</button>
+                    <button type="button" class="liquid-btn flex-1" id="gift-share-btn"><i class="fa-solid fa-share-nodes"></i> Paylaş</button>
+                </div>
+            </div>
+        `);
+        document.querySelectorAll('#gift-seal-picker .emoji-choice').forEach(btn => {
+            btn.onclick = () => {
+                pickedSeal = btn.getAttribute('data-gseal');
+                document.querySelectorAll('#gift-seal-picker .emoji-choice').forEach(b => b.classList.toggle('active', b === btn));
+            };
+        });
+        $('gift-create-btn').onclick = () => {
+            const msg = $('gift-in-msg').value.trim();
+            if (!msg) return toast('Lütfen mektup metnini yaz.');
+            const url = Ethereal.Magic.GiftLinkCodec.buildShareUrl({
+                from: $('gift-in-from').value.trim() || coupleLabel(),
+                title: $('gift-in-title').value.trim() || 'Sana Özel Bir Mektup',
+                msg,
+                seal: pickedSeal,
+                aura: state.aura,
+                couponTitle: $('gift-in-cpn').value.trim()
+            });
+            $('gift-url-out').value = url;
+            $('gift-result-area').classList.remove('hidden');
+            state.stats.giftsSent = (state.stats.giftsSent || 0) + 1;
+            save();
+            unlockAward('e_1');
+            toast('✨ Mühürlü sürpriz linkin hazır!');
+        };
+        $('gift-copy-btn').onclick = () => {
+            const url = $('gift-url-out').value;
+            if (!url) return;
+            if (navigator.clipboard) navigator.clipboard.writeText(url).catch(() => {});
+            toast('📋 Link panoya kopyalandı!');
+        };
+        $('gift-share-btn').onclick = async () => {
+            const url = $('gift-url-out').value;
+            if (!url) return;
+            if (navigator.share) {
+                try {
+                    await navigator.share({ title: 'Sana Özel Mühürlü Mektup 💌', text: 'Bu linki aç ve mum mührü kır!', url });
+                    return;
+                } catch (e) { /* cancelled */ }
+            }
+            $('gift-copy-btn').click();
+        };
+    }
+
+    function checkIncomingGiftHash() {
+        if (!location.hash || !location.hash.includes('gift=') || !Ethereal.Magic) return false;
+        const gift = Ethereal.Magic.GiftLinkCodec.decodeGift(location.hash);
+        if (!gift) return false;
+        const sealObj = Ethereal.CONTENT.waxSeals.find(s => s.id === gift.seal) || Ethereal.CONTENT.waxSeals[0];
+        if (gift.aura) applyAura(gift.aura, false);
+        Ethereal.Magic.EnvelopeTheater.open({
+            title: gift.title,
+            content: gift.msg,
+            from: gift.from,
+            dateLabel: 'Sana Bir Sürpriz Geldi ✨',
+            sealEmoji: sealObj.emoji,
+            couponTitle: gift.couponTitle,
+            onOpened: () => unlockAward('e_1'),
+            onSave: () => {
+                state.letters.push({
+                    id: Ethereal.genId('let'),
+                    title: gift.title,
+                    content: gift.msg + (gift.from ? `\n\n— ${gift.from}` : ''),
+                    date: formatDateKey(new Date()) + 'T00:00',
+                    seal: gift.seal,
+                    createdAt: new Date().toISOString(),
+                    opened: true
+                });
+                if (gift.couponTitle) {
+                    state.coupons.unshift({
+                        id: Ethereal.genId('cpn'),
+                        title: gift.couponTitle,
+                        desc: `${gift.from} tarafından sürpriz linkle hediye edildi.`,
+                        icon: '🎁',
+                        tag: 'Sürpriz',
+                        scratched: true,
+                        redeemed: false
+                    });
+                }
+                state.receivedGifts.unshift({ title: gift.title, from: gift.from, at: new Date().toISOString() });
+                save();
+                renderLetters();
+                renderCoupons();
+                toast('💌 Sürpriz mektup Bizim Dünyamıza kaydedildi!');
+                try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* noop */ }
+            }
+        });
+        return true;
+    }
+
     function openProfileSettingsModal() {
         let nextAv1 = state.profile.avatar1 || null;
         let nextAv2 = state.profile.avatar2 || null;
@@ -1896,8 +2131,19 @@
             };
         });
 
-        // Story Cinema, Favorites & Reason Jar
+        // Story Cinema, Gift Builder, Night Ritual, Favorites & Reason Jar
         $('open-story-btn').onclick = openStoryCinema;
+        $('open-gift-builder-btn').onclick = openGiftBuilderModal;
+        $('vault-open-gift-btn').onclick = openGiftBuilderModal;
+        $('open-ritual-btn').onclick = () => {
+            Ethereal.Magic.NightRitualMode.open(() => {
+                state.stats.ritualsDone = (state.stats.ritualsDone || 0) + 1;
+                save();
+                unlockAward('r_1');
+            });
+        };
+        $('ritual-close-btn').onclick = () => Ethereal.Magic.NightRitualMode.close();
+        $('envelope-close-btn').onclick = () => Ethereal.Magic.EnvelopeTheater.close();
         $('story-close-btn').onclick = closeStoryCinema;
         $('story-prev-zone').onclick = () => {
             if (storyIdx > 0) { storyIdx--; storyProgress = 0; renderStorySlide(); }
@@ -1906,6 +2152,8 @@
             if (storyIdx < storySlides.length - 1) { storyIdx++; storyProgress = 0; renderStorySlide(); }
             else closeStoryCinema();
         };
+        $('mem-view-grid-btn').onclick = () => { memViewMode = 'grid'; renderMemories(); };
+        $('mem-view-deck-btn').onclick = () => { memViewMode = 'deck'; renderMemories(); };
         $('open-favs-btn').onclick = openFavoritesModal;
         $('vault-open-favs-btn').onclick = openFavoritesModal;
         $('draw-reason-btn').onclick = drawReasonFromJar;
@@ -1962,73 +2210,35 @@
             };
         };
 
-        // Hold-to-Charge Supernova Heartbeat (unified Pointer Events, zero double-fire)
-        const hbCard = document.querySelector('.heartbeat-card');
-        const hbBtn = $('haptic-heart');
-        const hbRing = $('hb-charge-circle');
-        const hbCircumference = 314.16;
-        let holdFiredSupernova = false;
-        let pointerActive = false;
-
-        const stopHoldCharge = () => {
-            pointerActive = false;
-            hbCard.classList.remove('holding');
-            clearInterval(holdTimer); holdTimer = null;
-            if (chargeRaf) { cancelAnimationFrame(chargeRaf); chargeRaf = null; }
-            if (hbRing) hbRing.setAttribute('stroke-dashoffset', hbCircumference.toFixed(2));
-        };
-
-        const tickCharge = (now) => {
-            if (!pointerActive || holdFiredSupernova) return;
-            const prog = Math.min(1, (now - chargeStartTs) / 2200);
-            if (hbRing) hbRing.setAttribute('stroke-dashoffset', (hbCircumference * (1 - prog)).toFixed(2));
-            if (prog >= 1) {
-                holdFiredSupernova = true;
-                stopHoldCharge();
-                const rect = hbBtn.getBoundingClientRect();
-                Ethereal.FX.burstConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2, 52);
-                Ethereal.FX.spawnFloatingHearts(18);
-                Ethereal.Audio.playSupernova();
-                vibrate([100, 40, 120, 40, 160]);
-                state.stats.supernovas = (state.stats.supernovas || 0) + 1;
-                state.stats.heartbeats = (state.stats.heartbeats || 0) + 5;
-                save(); renderHeartbeatStats();
-                toast('💥 Süpernova Aşk Patlaması! Seni sonsuz seviyorum!');
-                if (state.stats.heartbeats >= 10) unlockAward('h_1');
-                return;
-            }
-            chargeRaf = requestAnimationFrame(tickCharge);
-        };
-
-        hbBtn.addEventListener('pointerdown', (e) => {
-            e.preventDefault();
-            if (pointerActive) return;
-            pointerActive = true;
-            holdFiredSupernova = false;
-            chargeStartTs = performance.now();
-            try { hbBtn.setPointerCapture(e.pointerId); } catch (err) { /* noop */ }
-
-            hbCard.classList.add('holding', 'pulsing');
-            setTimeout(() => hbCard.classList.remove('pulsing'), 1150);
-            Ethereal.Audio.playHeartbeat(0.15);
-            vibrate([65, 45, 50]);
-            Ethereal.FX.spawnFloatingHearts(6);
-            state.stats.heartbeats = (state.stats.heartbeats || 0) + 1;
-            save(); renderHeartbeatStats();
-            if (state.stats.heartbeats >= 10) unlockAward('h_1');
-
-            clearInterval(holdTimer);
-            holdTimer = setInterval(() => {
-                if (!pointerActive) return;
-                Ethereal.Audio.playHeartbeat(0.5);
-                vibrate([45, 35, 45]);
-                Ethereal.FX.spawnFloatingHearts(3);
-            }, 680);
-            chargeRaf = requestAnimationFrame(tickCharge);
-        });
-        hbBtn.addEventListener('pointerup', stopHoldCharge);
-        hbBtn.addEventListener('pointercancel', stopHoldCharge);
-        hbBtn.addEventListener('lostpointercapture', stopHoldCharge);
+        // Interactive Dual-Touch Energy Bond & Heartbeat Canvas
+        if (Ethereal.Magic && Ethereal.Magic.DualTouchSync) {
+            Ethereal.Magic.DualTouchSync.init($('sync-pad-canvas'), {
+                onTapBeat: () => {
+                    Ethereal.Audio.playHeartbeat(0.2);
+                    vibrate([60, 40, 45]);
+                    Ethereal.FX.spawnFloatingHearts(5);
+                    state.stats.heartbeats = (state.stats.heartbeats || 0) + 1;
+                    save(); renderHeartbeatStats();
+                    if (state.stats.heartbeats >= 10) unlockAward('h_1');
+                },
+                onFusion: (info) => {
+                    Ethereal.FX.burstConfetti(info.screenX, info.screenY, 56);
+                    Ethereal.FX.spawnFloatingHearts(18);
+                    Ethereal.Audio.playSupernova();
+                    vibrate([100, 40, 120, 40, 160]);
+                    state.stats.supernovas = (state.stats.supernovas || 0) + 1;
+                    state.stats.syncRituals = (state.stats.syncRituals || 0) + 1;
+                    state.stats.heartbeats = (state.stats.heartbeats || 0) + 5;
+                    save(); renderHeartbeatStats();
+                    const vows = Ethereal.CONTENT.syncVows || [];
+                    const vow = vows[Math.floor(Math.random() * vows.length)] || 'Kalplerimiz aynı ritimde attı!';
+                    const wh = $('sync-whisper-line');
+                    if (wh) { wh.textContent = `“${vow}”`; wh.classList.remove('hidden'); }
+                    toast(info.twoFinger ? '💞 İki Parmak Buluşması: Ruhlar Senkronize!' : '💥 Süpernova Aşk Patlaması!');
+                    if (state.stats.heartbeats >= 10) unlockAward('h_1');
+                }
+            });
+        }
 
         // Star Map controls & drag spin
         document.querySelectorAll('#starmap-date-bar .filter-pill').forEach(pill => {
@@ -2405,6 +2615,10 @@
                 closeModal();
                 closeLightbox();
                 closeStoryCinema();
+                if (Ethereal.Magic) {
+                    Ethereal.Magic.EnvelopeTheater.close();
+                    Ethereal.Magic.NightRitualMode.close();
+                }
                 toggleMusicDrawer(false);
                 $('aura-popover').classList.add('hidden');
             }
@@ -2456,6 +2670,13 @@
 
             Ethereal.FX.AuraCanvas.init($('aura-canvas'), state.aura);
             Ethereal.FX.AudioVisualizer.init($('audio-visualizer-canvas'));
+            if (Ethereal.Magic && Ethereal.Magic.LivingOrb) {
+                Ethereal.Magic.LivingOrb.init($('hero-orb-canvas'), {
+                    memories: memories.length,
+                    wishesDone: state.wishes.filter(w => w.done).length,
+                    letters: state.letters.length
+                });
+            }
 
             applyAura(state.aura, false);
             setupEvents();
@@ -2463,8 +2684,22 @@
             setInterval(tickLiveClocks, 1000);
             registerServiceWorker();
 
+            const openedGift = checkIncomingGiftHash();
+            const reduced = root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const curtain = $('entrance-curtain');
+            if (!openedGift && !reduced && curtain && !sessionStorage.getItem('ethereal_curtain_seen')) {
+                sessionStorage.setItem('ethereal_curtain_seen', '1');
+                curtain.classList.remove('hidden');
+                const dismiss = () => {
+                    curtain.classList.add('fade-out');
+                    setTimeout(() => curtain.classList.add('hidden'), 780);
+                };
+                curtain.onclick = dismiss;
+                setTimeout(dismiss, 1450);
+            }
+
             if (loaded.migrated) {
-                toast('✨ Eski verilerin Ethereal v5.0’a güvenle taşındı!');
+                toast('✨ Eski verilerin Ethereal v6.0’a güvenle taşındı!');
             }
             if (document.fonts && document.fonts.ready) {
                 document.fonts.ready.then(() => {

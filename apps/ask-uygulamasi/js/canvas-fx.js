@@ -65,7 +65,44 @@
             time += 0.014;
             ctx.clearRect(0, 0, w, h);
 
-            if (aura === 'rose') {
+            if (aura === 'noir') {
+                // Brushed champagne-gold embers + velvet rose-gold nebula glows
+                const neb = [
+                    { bx: w * 0.22, by: h * 0.16, col: 'rgba(226, 180, 120, 0.10)', rad: 220 },
+                    { bx: w * 0.80, by: h * 0.34, col: 'rgba(228, 102, 144, 0.08)', rad: 200 },
+                    { bx: w * 0.50, by: h * 0.86, col: 'rgba(226, 180, 120, 0.07)', rad: 240 }
+                ];
+                neb.forEach((n, i) => {
+                    const dx = Math.sin(time * 0.22 + i * 2) * 28;
+                    const dy = Math.cos(time * 0.18 + i) * 20;
+                    const grad = ctx.createRadialGradient(n.bx + dx, n.by + dy, 0, n.bx + dx, n.by + dy, n.rad);
+                    grad.addColorStop(0, n.col);
+                    grad.addColorStop(1, 'rgba(0,0,0,0)');
+                    ctx.fillStyle = grad;
+                    ctx.beginPath(); ctx.arc(n.bx + dx, n.by + dy, n.rad, 0, Math.PI * 2); ctx.fill();
+                });
+                particles.forEach((p, idx) => {
+                    p.y -= p.vy * 0.38;
+                    p.x += Math.sin(time * 0.7 + p.phase) * 0.26;
+                    if (p.y < -18) { p.y = h + 18; p.x = Math.random() * w; }
+                    const shimmer = 0.22 + 0.58 * Math.abs(Math.sin(time * 1.1 + p.phase));
+                    ctx.globalAlpha = shimmer * p.alpha;
+                    ctx.fillStyle = idx % 5 === 0 ? '#f6d5a4' : (idx % 3 === 0 ? '#f3a6c0' : '#e2b478');
+                    const rr = idx % 8 === 0 ? p.r * 0.65 : p.r * 0.38;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, Math.max(0.7, rr), 0, Math.PI * 2);
+                    ctx.fill();
+                    if (idx % 10 === 0 && shimmer > 0.65) {
+                        ctx.strokeStyle = 'rgba(255, 238, 204, 0.5)';
+                        ctx.lineWidth = 0.8;
+                        ctx.beginPath();
+                        ctx.moveTo(p.x - 6, p.y); ctx.lineTo(p.x + 6, p.y);
+                        ctx.moveTo(p.x, p.y - 6); ctx.lineTo(p.x, p.y + 6);
+                        ctx.stroke();
+                    }
+                });
+                ctx.globalAlpha = 1;
+            } else if (aura === 'rose') {
                 // Soft warm bokeh orbs + fluttering translucent rose petals
                 for (let i = 0; i < 6; i++) {
                     const bx = (Math.sin(time * 0.28 + i * 1.9) * 0.35 + 0.5) * w;

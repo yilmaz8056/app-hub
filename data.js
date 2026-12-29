@@ -401,27 +401,27 @@ window.APPHUB_DEFAULTS = {
       id: 'ask-uygulamasi',
       name: 'Ethereal | Bizim Dünyamız',
       folder: 'ask-uygulamasi',
-      localPath: './apps/ask-uygulamasi/index.html?v=5.0',
+      localPath: './apps/ask-uygulamasi/index.html?v=6.0',
       liveUrl: '',
       repoUrl: '',
       icon: '💞',
-      accent: '#db2777',
+      accent: '#e2b478',
       category: 'life',
       status: 'live',
       pwa: true,
       favorite: true,
       createdAt: '2026-04-15',
-      updatedAt: '2026-12-25',
-      version: 'v5.0',
-      description: '5 canlı aura, gerçek astronomik yıldız haritası, sinematik hikâye sunumu, süpernova kalp atışı, 2 kişilik çift quizi, 5 kanallı ses mikseri, kazı-kazan kupon ve Polaroid albümlü Ethereal v5.0 Pro.',
-      tags: ['PWA', 'Çift', 'Yıldız Haritası', 'Web Audio', 'Canvas'],
+      updatedAt: '2026-12-29',
+      version: 'v6.0',
+      description: 'Şampanya Noir couture tasarımlı, canlı etkileşimli yıldız küresi, iki parmak buluşması, 3D mum mühürlü zarf, sürpriz aşk linkleri (#gift=), gece nefes ritüeli, kaydırmalı Polaroid deste ve astronomik yıldız haritalı Ethereal v6.0.',
+      tags: ['PWA', 'Couture', 'Yıldız Haritası', 'Web Audio', '3D Zarf'],
       tasks: [
-        { id: 't1', text: 'v4.0 5-Aura cam tasarım sistemi ve 5 sekmeli mimari tamamlandı', done: true },
-        { id: 't2', text: 'Gerçek astronomik yıldız haritası, hikâye sineması ve çift quizi eklendi', done: true },
-        { id: 't3', text: '5 kanallı ses mikseri, sebep kavanozu ve süpernova kalp atışı eklendi', done: true }
+        { id: 't1', text: 'v5.0 Yıldız Haritası, Hikâye Sineması, Çift Quizi ve Mikser tamamlandı', done: true },
+        { id: 't2', text: 'v6.0 Şampanya Noir tasarım, Canlı Küre, İki Parmak Buluşması ve 3D Zarf eklendi', done: true },
+        { id: 't3', text: 'Sürpriz aşk linkleri (#gift=), Gece Ritüeli ve Kaydırmalı Polaroid Deste eklendi', done: true }
       ],
       notes: [
-        { date: '2026-12-25', text: 'Ethereal v5.0 Ultra yükseltmesi tamamlandı, 13 hata düzeltildi ve her iki Vercel reposuna yayınlandı.' }
+        { date: '2026-12-29', text: 'Ethereal v6.0 Haute-Couture imza yeniden tasarımı tamamlandı ve her iki Vercel reposuna yayınlandı.' }
       ]
     },
     {

@@ -16,32 +16,60 @@
     --c-danger: #e11d48;
 }
 
-/* ---- 1. Gül Şafağı (Default Light Silk Rose) ---- */
+/* ---- 0. Şampanya Noir (Haute-Couture Signature Dark Default) ---- */
+body[data-aura="noir"] {
+    color-scheme: dark;
+    --bg-base: #0a0910;
+    --bg-grad: radial-gradient(circle at 18% 10%, rgba(226, 180, 120, 0.16) 0%, transparent 46%),
+               radial-gradient(circle at 86% 24%, rgba(228, 102, 144, 0.13) 0%, transparent 44%),
+               radial-gradient(circle at 50% 94%, rgba(120, 82, 130, 0.14) 0%, transparent 50%),
+               #0a0910;
+    --c-primary: #e2b478;
+    --c-primary-strong: #c89452;
+    --c-accent: #e46690;
+    --c-gold: #f0cf99;
+    --c-text: #f7f1ea;
+    --c-muted: rgba(247, 241, 234, 0.68);
+    --c-subtle: rgba(247, 241, 234, 0.44);
+    --surface: rgba(20, 17, 28, 0.72);
+    --surface-strong: rgba(16, 14, 24, 0.96);
+    --surface-soft: rgba(226, 180, 120, 0.11);
+    --border: rgba(226, 180, 120, 0.22);
+    --border-subtle: rgba(226, 180, 120, 0.24);
+    --input-bg: rgba(12, 10, 18, 0.84);
+    --shadow: 0 18px 46px rgba(0, 0, 0, 0.52);
+    --shadow-sm: 0 8px 22px rgba(0, 0, 0, 0.36);
+    --dock-bg: rgba(14, 12, 22, 0.86);
+    --paper-bg: #faf5ec;
+    --paper-text: #2a1c22;
+}
+
+/* ---- 1. İpek Gül (Warm Alabaster Ivory & Antique Velvet Rose) ---- */
 body[data-aura="rose"] {
     color-scheme: light;
-    --bg-base: #fdf2f6;
-    --bg-grad: radial-gradient(circle at 12% 8%, #ffe1ec 0%, transparent 45%),
-               radial-gradient(circle at 90% 18%, #f3e8ff 0%, transparent 42%),
-               radial-gradient(circle at 50% 92%, #ffedd5 0%, transparent 48%),
-               #fdf2f6;
-    --c-primary: #d9467a;
-    --c-primary-strong: #b83263;
-    --c-accent: #f59e0b;
-    --c-gold: #b8892a;
-    --c-text: #2a1826;
-    --c-muted: rgba(42, 24, 38, 0.62);
-    --c-subtle: rgba(42, 24, 38, 0.42);
-    --surface: rgba(255, 255, 255, 0.72);
-    --surface-strong: rgba(255, 255, 255, 0.92);
-    --surface-soft: rgba(217, 70, 122, 0.08);
-    --border: rgba(255, 255, 255, 0.85);
-    --border-subtle: rgba(217, 70, 122, 0.16);
-    --input-bg: rgba(255, 255, 255, 0.85);
-    --shadow: 0 12px 36px rgba(184, 50, 99, 0.10);
-    --shadow-sm: 0 6px 18px rgba(184, 50, 99, 0.08);
-    --dock-bg: rgba(255, 255, 255, 0.82);
-    --paper-bg: #fffdf9;
-    --paper-text: #2c1b29;
+    --bg-base: #fbf5f2;
+    --bg-grad: radial-gradient(circle at 12% 8%, #f8e3e6 0%, transparent 46%),
+               radial-gradient(circle at 90% 18%, #f4ece3 0%, transparent 42%),
+               radial-gradient(circle at 50% 92%, #f9e9dc 0%, transparent 48%),
+               #fbf5f2;
+    --c-primary: #b83b64;
+    --c-primary-strong: #962a4f;
+    --c-accent: #b88b4a;
+    --c-gold: #a37538;
+    --c-text: #2a1b22;
+    --c-muted: rgba(42, 27, 34, 0.62);
+    --c-subtle: rgba(42, 27, 34, 0.42);
+    --surface: rgba(255, 252, 249, 0.78);
+    --surface-strong: rgba(255, 252, 248, 0.96);
+    --surface-soft: rgba(184, 59, 100, 0.08);
+    --border: rgba(184, 139, 74, 0.20);
+    --border-subtle: rgba(184, 59, 100, 0.16);
+    --input-bg: rgba(255, 253, 250, 0.90);
+    --shadow: 0 14px 36px rgba(120, 48, 72, 0.09);
+    --shadow-sm: 0 6px 18px rgba(120, 48, 72, 0.07);
+    --dock-bg: rgba(255, 252, 248, 0.86);
+    --paper-bg: #fffdf8;
+    --paper-text: #2a1b22;
 }
 
 /* ---- 2. Yıldızlı Gece (True Dark Cosmos) ---- */
@@ -2234,6 +2262,443 @@ button {
 
 @media (min-width: 720px) {
     .app-shell { padding-top: 22px; }
+}
+
+/* ============================================================
+   ETHEREAL v6.0 — HAUTE-COUTURE SIGNATURE STYLES
+   ============================================================ */
+
+/* Subtle tactile silk/film grain micro-texture */
+.grain-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Velvet Silk Entrance Curtain */
+.entrance-curtain {
+    position: fixed;
+    inset: 0;
+    z-index: 5000;
+    background: radial-gradient(circle at 50% 35%, #24192c 0%, #0a0910 72%);
+    color: #f7f1ea;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: opacity 0.75s var(--ease), transform 0.75s var(--ease);
+}
+.entrance-curtain.fade-out {
+    opacity: 0;
+    transform: scale(1.04);
+    pointer-events: none;
+}
+.curtain-inner { text-align: center; animation: fadePop 0.7s var(--ease); }
+.curtain-monogram {
+    width: 86px;
+    height: 86px;
+    border-radius: 50%;
+    margin: 0 auto 18px;
+    border: 1.5px solid rgba(226, 180, 120, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-serif);
+    font-size: 32px;
+    font-weight: 700;
+    color: #f0cf99;
+    box-shadow: 0 0 42px rgba(226, 180, 120, 0.22);
+}
+.curtain-kicker {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 5px;
+    color: rgba(226, 180, 120, 0.85);
+}
+.curtain-title {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 36px;
+    font-weight: 600;
+    margin-top: 6px;
+}
+.curtain-line {
+    display: block;
+    width: 56px;
+    height: 1px;
+    margin: 18px auto 0;
+    background: linear-gradient(90deg, transparent, #e2b478, transparent);
+}
+
+/* Living Hero Constellation Orb */
+.hero-orb-wrap {
+    margin: -10px -8px 4px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+#hero-orb-canvas {
+    width: 100%;
+    height: 162px;
+    display: block;
+    cursor: crosshair;
+    touch-action: none;
+}
+.orb-hint-badge {
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: var(--surface-soft);
+    border: 1px solid var(--border-subtle);
+    color: var(--c-primary);
+}
+
+/* 4-Tile Bento Quick Dock */
+.bento-dock {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+}
+.bento-tile {
+    padding: 13px 6px;
+    border-radius: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    transition: transform 0.2s var(--ease), border-color 0.2s;
+}
+.bento-tile .bt-icon { font-size: 18px; line-height: 1; }
+.bento-tile strong { font-size: 10.5px; font-weight: 700; color: var(--c-text); white-space: nowrap; }
+.bento-tile.featured {
+    background: linear-gradient(135deg, var(--c-primary), var(--c-accent));
+    border-color: transparent;
+}
+.bento-tile.featured .bt-icon, .bento-tile.featured strong { color: #fff; }
+.bento-tile:active { transform: scale(0.94); }
+
+/* French Cotton Stationery Note Card */
+.stationery-card {
+    background: var(--paper-bg);
+    color: var(--paper-text);
+    border: 1px solid rgba(184, 139, 74, 0.28);
+    border-left: 1px solid rgba(184, 139, 74, 0.28);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.14);
+}
+.stationery-card .editorial-quote { color: var(--paper-text); }
+.stationery-card .card-label { color: #a37538; }
+.stationery-card .micro-icon-btn {
+    background: rgba(184, 139, 74, 0.10);
+    color: #8c5c26;
+    border-color: rgba(184, 139, 74, 0.24);
+}
+.stationery-card .micro-icon-btn.active { background: #b83b64; color: #fff; border-color: transparent; }
+.stationery-corner-seal {
+    position: absolute;
+    bottom: 8px;
+    right: 14px;
+    font-size: 20px;
+    color: rgba(184, 139, 74, 0.35);
+    pointer-events: none;
+}
+
+/* Dual-Touch Sync Pad */
+.sync-pad-wrap {
+    border-radius: 22px;
+    background: radial-gradient(circle at 50% 50%, rgba(228, 102, 144, 0.12), rgba(10, 9, 16, 0.35));
+    border: 1px solid var(--border-subtle);
+    overflow: hidden;
+}
+#sync-pad-canvas {
+    width: 100%;
+    height: 168px;
+    display: block;
+    touch-action: none;
+    cursor: pointer;
+}
+.sync-whisper {
+    margin-top: 10px;
+    text-align: center;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--c-primary);
+    animation: fadePop 0.35s var(--ease);
+}
+.full-tile { width: 100%; flex-direction: row; padding: 15px 18px; }
+
+/* Swipeable Polaroid Deck */
+.polaroid-deck-wrap {
+    position: relative;
+    height: 356px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 8px 0;
+    touch-action: pan-y;
+}
+.deck-card {
+    position: absolute;
+    width: 82%;
+    max-width: 280px;
+    background: var(--paper-bg);
+    color: var(--paper-text);
+    padding: 10px 10px 16px;
+    border-radius: 12px;
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.26);
+    cursor: grab;
+    transition: transform 0.35s var(--ease), opacity 0.35s;
+    user-select: none;
+}
+.deck-card:active { cursor: grabbing; }
+.deck-card img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 8px;
+    pointer-events: none;
+}
+.deck-card .dc-cap {
+    font-family: var(--font-hand);
+    font-size: 23px;
+    font-weight: 700;
+    text-align: center;
+    margin-top: 10px;
+}
+.deck-card .dc-date {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: rgba(42, 27, 34, 0.55);
+    text-align: center;
+    margin-top: 2px;
+}
+.deck-nav-hint {
+    position: absolute;
+    bottom: 0;
+    font-size: 11px;
+    color: var(--c-muted);
+    font-weight: 600;
+}
+
+/* 3D Wax-Sealed Linen Envelope Theater */
+.envelope-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 3600;
+    background: radial-gradient(circle at 50% 35%, rgba(36, 26, 44, 0.96), rgba(8, 7, 14, 0.98));
+    backdrop-filter: blur(12px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+.envelope-stage {
+    width: 100%;
+    max-width: 390px;
+    perspective: 1200px;
+}
+.env-wrap {
+    position: relative;
+    width: 100%;
+    min-height: 280px;
+    margin: 70px auto 0;
+}
+.env-back {
+    position: absolute;
+    inset: 0;
+    border-radius: 16px;
+    background: #e9dfd1;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+.env-front-pocket {
+    position: absolute;
+    inset: 0;
+    border-radius: 16px;
+    background: linear-gradient(160deg, #f3ebdf, #e3d6c4);
+    clip-path: polygon(0 18%, 50% 58%, 100% 18%, 100% 100%, 0 100%);
+    z-index: 4;
+    border: 1px solid rgba(184, 139, 74, 0.25);
+    pointer-events: none;
+}
+.env-flap {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 62%;
+    background: linear-gradient(180deg, #efe5d6, #ddd0bc);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transform-origin: top center;
+    transition: transform 0.65s var(--ease);
+    z-index: 5;
+    border-radius: 16px 16px 0 0;
+    filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.16));
+}
+.env-wrap.flap-open .env-flap {
+    transform: rotateX(-178deg);
+    z-index: 1;
+}
+.env-seal-btn {
+    position: absolute;
+    top: 52%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 30%, #d9467a, #8b1e3f);
+    border: 3px solid rgba(240, 207, 153, 0.72);
+    box-shadow: 0 10px 26px rgba(139, 30, 63, 0.55);
+    font-size: 28px;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 6;
+    transition: transform 0.3s var(--ease), opacity 0.3s;
+}
+.env-seal-btn:hover { transform: translate(-50%, -50%) scale(1.08); }
+.env-seal-btn.cracked { transform: translate(-50%, -50%) scale(1.35); opacity: 0; pointer-events: none; }
+.env-tap-hint {
+    position: absolute;
+    bottom: -44px;
+    width: 100%;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: #f0cf99;
+    transition: opacity 0.3s;
+}
+.env-letter-sheet {
+    position: relative;
+    z-index: 2;
+    margin: 0 14px;
+    padding: 24px 20px 20px;
+    border-radius: 14px;
+    background: #fdf9f2;
+    color: #2a1c22;
+    border: 1px solid rgba(184, 139, 74, 0.30);
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.32);
+    transform: translateY(10px) scale(0.92);
+    opacity: 0;
+    transition: transform 0.7s var(--ease), opacity 0.5s ease;
+    max-height: 74vh;
+    overflow-y: auto;
+    text-align: center;
+}
+.env-wrap.letter-out .env-letter-sheet {
+    transform: translateY(-72px) scale(1);
+    opacity: 1;
+    z-index: 10;
+}
+.env-l-kicker {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #a37538;
+}
+.env-l-title {
+    font-family: var(--font-serif);
+    font-size: 28px;
+    font-weight: 700;
+    margin: 6px 0 14px;
+    line-height: 1.15;
+}
+.env-l-body {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 19px;
+    line-height: 1.62;
+    white-space: pre-wrap;
+    text-align: left;
+    padding: 12px 0;
+    border-top: 1px solid rgba(184, 139, 74, 0.22);
+    border-bottom: 1px solid rgba(184, 139, 74, 0.22);
+}
+.env-coupon-pill {
+    margin-top: 12px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    background: rgba(184, 59, 100, 0.10);
+    color: #962a4f;
+    font-size: 12.5px;
+    font-weight: 700;
+}
+.env-l-sign {
+    font-family: var(--font-hand);
+    font-size: 30px;
+    font-weight: 700;
+    color: #b83b64;
+    margin: 12px 0;
+    text-align: right;
+}
+.env-l-actions { display: flex; gap: 8px; margin-top: 12px; }
+
+/* Guided Night Breathing Sanctuary */
+.ritual-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 3700;
+    background: radial-gradient(circle at 50% 42%, #1d1432, #07060d 72%);
+    color: #f7f1ea;
+    overflow: hidden;
+}
+#ritual-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: pointer;
+}
+.ritual-hud {
+    position: relative;
+    z-index: 5;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 36px 24px calc(58px + var(--safe-bottom));
+    text-align: center;
+    pointer-events: none;
+}
+.ritual-phase {
+    font-family: var(--font-serif);
+    font-size: 40px;
+    font-weight: 700;
+    color: #f0cf99;
+    margin: 4px 0 8px;
+}
+.ritual-whisper {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 21px;
+    max-width: 340px;
+    line-height: 1.45;
+    color: rgba(247, 241, 234, 0.88);
+    min-height: 58px;
+}
+.ritual-hint {
+    margin-top: 18px;
+    font-size: 11px;
+    color: rgba(247, 241, 234, 0.5);
+    letter-spacing: 0.4px;
+}
+
+@media (max-width: 360px) {
+    .bento-dock { gap: 5px; }
+    .bento-tile strong { font-size: 9.5px; }
 }
 
 /* ---- Floating Hearts & Confetti ---- */

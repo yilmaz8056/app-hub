@@ -9,11 +9,20 @@
     Ethereal.CONTENT = {
         auras: [
             {
+                id: 'noir',
+                name: 'Şampanya Noir',
+                icon: '🥂',
+                subtitle: 'Obsidyen kadife & şampanya altını',
+                themeColor: '#0a0910',
+                soundscapeId: 'hearth-lofi',
+                isDark: true
+            },
+            {
                 id: 'rose',
-                name: 'Gül Şafağı',
+                name: 'İpek Gül',
                 icon: '🌸',
-                subtitle: 'İpek pembe & şampanya ışığı',
-                themeColor: '#fdf2f6',
+                subtitle: 'Fildişi keten & antika gül',
+                themeColor: '#fbf5f2',
                 soundscapeId: 'rain-piano',
                 isDark: false
             },
@@ -243,15 +252,45 @@
             { id: 'a_1', name: 'Müzik Ruhu', icon: '🎵', desc: 'Bir atmosfer sesi, mikser veya radyo dinledin.', hint: 'Müzik panelinden ses başlat' },
             { id: 'c_1', name: 'Kupon Avcısı', icon: '🎟️', desc: 'İlk kazı-kazan aşk kuponunu keşfettin.', hint: 'Bir aşk kuponunu tamamen kazı' },
             { id: 's_1', name: 'Yıldız Gözlemcisi', icon: '🌌', desc: 'O gecenin gökyüzü haritasını keşfettin.', hint: 'Yıldız haritasını indir veya incele' },
-            { id: 'q_1', name: 'Ruh Okuyucu', icon: '🔮', desc: 'Çift uyum quizini birlikte tamamladınız.', hint: 'Keşfet’te Çift Quizini bitir' }
+            { id: 'q_1', name: 'Ruh Okuyucu', icon: '🔮', desc: 'Çift uyum quizini birlikte tamamladınız.', hint: 'Keşfet’te Çift Quizini bitir' },
+            { id: 'e_1', name: 'Sürpriz Elçisi', icon: '💌', desc: 'Mühürlü bir sürpriz aşk linki oluşturdun veya açtın.', hint: 'Partnerine sürpriz aşk linki gönder' },
+            { id: 'r_1', name: 'Gece Huzuru', icon: '🌙', desc: 'Gece Ritüeli ile birlikte dingin nefes aldınız.', hint: 'Gece Ritüeli’ni deneyimle' }
         ],
 
         ranks: [
             { min: 0, title: 'İlk Kıvılcım', icon: '🕯️' },
-            { min: 2, title: 'Kalp Arkadaşı', icon: '🌷' },
-            { min: 4, title: 'Ruh Eşi', icon: '🌙' },
-            { min: 7, title: 'Yıldız Çifti', icon: '✨' },
-            { min: 10, title: 'Sonsuz Aşk', icon: '👑' }
+            { min: 3, title: 'Kalp Arkadaşı', icon: '🌷' },
+            { min: 6, title: 'Ruh Eşi', icon: '🌙' },
+            { min: 9, title: 'Yıldız Çifti', icon: '✨' },
+            { min: 12, title: 'Sonsuz Aşk', icon: '👑' }
+        ],
+
+        ritualWhispers: [
+            'Omuzlarını bırak... Şu an sadece ikimiz ve bu sessizlik var.',
+            'Aldığın her nefes, kalbimize huzur olarak dönüyor.',
+            'Günün bütün telaşı dışarıda kaldı; içerisi sadece sıcaklık.',
+            'Gözlerini kapat ve sevildiğin o en güvenli anı hatırla.',
+            'Aynı gökyüzünün altında nefes almak bile bir mucize.',
+            'Hiçbir şeyi yetiştirmek zorunda değilsin; burada zaman yavaş.',
+            'Birlikte kurduğumuz bu sığınak hep senin yanında.',
+            'Kalbinin ritmiyle evrenin ritmi şu an aynı çizgide.',
+            'Bütün güzel dileklerimizi bu dingin geceye bırakalım.',
+            'Gülümse... Bugün de her şeye rağmen çok güzel başardın.',
+            'Sıkı bir sarılmanın sıcaklığını hayal et ve yavaşça ver.',
+            'İyi geceler kalbim... Yarın da seninle daha güzel olacak.'
+        ],
+
+        syncVows: [
+            'İki ayrı yıldız değil, aynı yörüngede parlayan tek ışığız.',
+            'Dokunuşumuz birleştiğinde zaman bir anlığına nefesini tuttu.',
+            'Kalplerimiz aynı frekansta buluştu — iyi ki varsın.',
+            'Mesafeler yalnızca sayı; enerjimiz tam şu an yan yana.',
+            'En derin fısıltımız bile bu bağda yankılanıyor.',
+            'Senin ışığınla benim ışığım birleştiğinde gece gündüz oluyor.',
+            'Bu anı sakla: iki ruh aynı ritimde attı.',
+            'Binlerce ihtimal içinden yine birbirimizi bulduk.',
+            'Aynı gökyüzüne değil, aynı geleceğe bakıyoruz.',
+            'Sonsuzluk, parmak uçlarımızın buluştuğu bu küçük saniyede saklı.'
         ],
 
         mixerChannels: [
